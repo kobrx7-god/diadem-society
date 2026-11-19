@@ -13,3 +13,7 @@ services:
         sync: false
       - key: SECRETARIAT_EMAILS
         sync: false
+      - key: SECRETARIAT_ID
+        value: DIA-SEC01
+      - key: SECRETARIAT_PASSWORD
+        sync: false

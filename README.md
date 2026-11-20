@@ -8,7 +8,7 @@ One small Node app (no dependencies). The same code runs on **Render** (a normal
 | main (homepage, sign in, sign up) | everyone |
 | committees (list, next committee) | everyone |
 | du, page `/about` (about BP debate) | everyone |
-| training, sessions, munsoc, du, allotments, newsletter, forum, applications | OneDIADEM account holders |
+| training, sessions, munsoc, du, allotments, newsletter, applications | OneDIADEM account holders |
 | eb (dashboard, `/controls`) | EB members |
 | adjudication (dashboard, `/controls`) | adjudicators |
 | secretariat (dashboard) | secretariat, with per-person permissions |

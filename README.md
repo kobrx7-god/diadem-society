@@ -15,6 +15,13 @@ One small Node app (no dependencies). The same code runs on **Render** (a normal
 
 Anything a visitor may not open returns a plain "Page not found". There are no links to it.
 
+## Executive Board and adjudication workspaces
+- **Executive Board:** next-committee brief, agenda, date and venue, assigned portfolio roster, preparation checklist, and live committee controls.
+- **Committee controls:** session title/status/chair note, speakers list, active speaker, speaking clock, caucus timer, vote tally, and awards. Changes are reflected on the public committee display.
+- **Adjudication:** published motions, BP role register, Matter/Manner/Method framework, comparative team ranking guidance, and a step-by-step adjudication workflow.
+- **Debate controls:** live speaking order and speech clock, interval timer, four-team ranking, adjudication feedback, and awards. Results appear on the public debate display.
+- **Public displays:** `/sessions/committee` and `/sessions/debate` show the live session information without exposing the control interface.
+
 ## What the Secretariat can do without touching code
 - **Homepage widgets:** open the homepage, press Edit this page. Add, move, edit or remove Hero, Text, Notice (important notices), Countdown, Cards and the Practice room. Needs the `site` permission.
 - **Committees:** Dashboard, Committees. Add, rename or remove committees any time, and set which is next.

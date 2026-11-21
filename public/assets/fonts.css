@@ -1,0 +1,5 @@
+/* The only four typefaces used on DIADEM. Served from /assets/fonts. */
+@font-face{font-family:"SF Pro DU";src:url(/assets/fonts/SFPro-Variable.woff2) format("woff2");font-weight:1 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"New York DU";src:url(/assets/fonts/NewYork-Variable.woff2) format("woff2");font-weight:400 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"Anthropic Serif Display DU";src:url(/assets/fonts/AnthropicSerifDisplay-Extrabold.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Anthropic Serif Text DU";src:url(/assets/fonts/AnthropicSerifText-Regular.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}

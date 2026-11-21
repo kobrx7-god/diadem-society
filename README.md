@@ -1,22 +1,39 @@
-# OneDIADEM site
+# DIADEM site (Render / Vercel)
 
-Five DIADEM pages in one project, linked together, with one shared account (sign in once, works on every page).
+One site, one account system, four staff roles. Public visitors see only the Society page; everything else is behind sign-in.
 
-    public/index.html            Society (home)         public/sessions/   Sessions
-    public/training/             Training               public/placards/   Placards
-    public/notices/              Notices                public/assets/onediadem.js   account widget + page switcher
-    api/account.js               sign up / sign in / sign out / session (Postgres)
-    server.js + render.yaml      Render                 vercel.json        Vercel
+## Roles (no delegate accounts)
+| Role | Opens |
+|---|---|
+| **EB** Executive Board | Training, Sessions, Notices (read), DIADEM.ai |
+| **Adj** Adjudication | Training, Notices (read), DIADEM.ai |
+| **USG** | all of the above + Placards, Registrations, post notices |
+| **SG** Secretary-General | everything, including **Admin** (accounts + site editor) |
 
-## Environment variables (both hosts)
+Change who can open what in one place: `ACCESS` / `WRITERS` in `lib/core.js`.
+
+## Signing in
+There is no sign-in button. Open the page with
+`/?login=True&type=<eb|adj|usg|sg>&dragon=ok`
+(`type` must match the account's role). Accounts are created only by an SG in **Admin > Accounts**.
+First run creates two SG accounts, `@diadem-sec-01` (Anmol Kabra) and `@diadem-sec-02` (Khushagra Singh), with the default password you gave me. Both must change it at first sign-in.
+
+Passwords are stored only as salted scrypt hashes. Five wrong tries lock an account for 15 minutes. Sessions are signed HttpOnly cookies.
+
+## Environment variables
 - `DATABASE_URL`: any Postgres (Render Blueprint creates one; on Vercel add Neon from the Marketplace)
-- `SESSION_SECRET`: long random string (Render generates it; on Vercel set it yourself)
-- `SECRETARIAT_KEY`: the existing Secretariat password. Anyone who enters it when creating an account becomes Secretariat, and Secretariat sessions open the Placards, Sessions and Notices gates automatically.
+- `SESSION_SECRET`: long random string (Render generates it)
+- `GEMINI_API_KEYS`: your free-tier Google API keys, comma-separated. Server-side only; never sent to the browser.
+- optional `GEMINI_MODELS`: comma-separated model list, tried in order (default `gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite`)
 
 ## Deploy
-- **Render:** push to GitHub, New > Blueprint, pick the repo, fill in `SECRETARIAT_KEY`.
+- **Render:** push to GitHub, New > Blueprint, pick the repo, paste `GEMINI_API_KEYS`.
 - **Vercel:** import the repo (framework: Other), add the three variables, deploy.
 
-## Still needed
-- `public/training/`: add `style.css`, `app.js` and `fonts.css` (the Google Fonts stylesheet). They were not in the upload, so Training shows only its saved home screen, unstyled.
-- Notices: the page calls `/api/notices` and `/api/files`, which lived on Netlify Database. Those two endpoints need porting; until then the board can't load or save notices.
+## What the SG can edit in Admin
+Accounts, committees and agenda topics, debate motions, documents, Training modules. New committees, motions and documents appear on the public Society page at once. The five built-in committees and four built-in documents are part of the page itself and are not editable from Admin.
+
+## Notes
+- Fonts (only these four): Anthropic Serif Display Extrabold, Anthropic Serif Text Regular, SF Pro, New York, served from `/assets/fonts`. SF Pro is trimmed to Latin and symbols. Devanagari (Hindi) is in none of them, so Hindi text uses the device font.
+- Notices, uploads and registrations are stored in Postgres. Vercel caps a single response at 4.5 MB, so very large attachments download best through Render.
+- SF Pro and New York are Apple fonts; check their licence allows public web hosting.

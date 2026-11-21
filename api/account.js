@@ -1,57 +1,35 @@
-// OneDIADEM accounts: Postgres + scrypt passwords + signed httpOnly cookie. Works as a Vercel function and under Express.
-const crypto = require('crypto'), { Pool } = require('pg');
-let pool, ready;
-const db = () => pool || (pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 3,
-  ssl: /localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL || '') ? false : { rejectUnauthorized: false } }));
-const init = () => ready || (ready = db().query(`create table if not exists users(
-  id serial primary key, email text unique not null, name text not null, pass text not null,
-  role text not null default 'member', legacy text, created_at timestamptz default now())`));
-const hmac = d => crypto.createHmac('sha256', process.env.SESSION_SECRET).update(d).digest('base64url');
-const sign = p => { const d = Buffer.from(JSON.stringify(p)).toString('base64url'); return d + '.' + hmac(d); };
-const same = (a, b) => { const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest(); return crypto.timingSafeEqual(x, y); };
-const verify = t => { const [d, s] = String(t || '').split('.'); if (!d || !s || !same(s, hmac(d))) return null;
-  const p = JSON.parse(Buffer.from(d, 'base64url')); return p.exp > Date.now() ? p : null; };
-const hash = (pw, salt = crypto.randomBytes(16).toString('hex')) => salt + ':' + crypto.scryptSync(pw, salt, 64).toString('hex');
-const ok = (pw, h) => same(hash(pw, h.split(':')[0]), h);
-const jar = req => Object.fromEntries((req.headers.cookie || '').split(/;\s*/).map(c => { const i = c.indexOf('='); return [c.slice(0, i), c.slice(i + 1)]; }));
-const pub = u => u && { id: u.id, name: u.name, email: u.email, role: u.role, legacy: u.legacy,
-  key: u.role === 'secretariat' ? process.env.SECRETARIAT_KEY : undefined };
-const cookie = (res, v, age) => res.setHeader('Set-Cookie', `od_session=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${age}` +
-  (process.env.NODE_ENV === 'production' || process.env.VERCEL ? '; Secure' : ''));
-
+const C = require('../lib/core');
+const BAD = { error: 'Handle or password is incorrect.' };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (c, o) => res.status(c).json(o);
   try {
     if (!process.env.SESSION_SECRET || !process.env.DATABASE_URL) return send(500, { error: 'Account service is not configured.' });
-    await init();
-    const b = req.body || {}, a = (req.query && req.query.a) || b.a;
-    if (a === 'me') {
-      const s = verify(jar(req).od_session); if (!s) return send(200, { user: null });
-      const { rows: [u] } = await db().query('select * from users where id=$1', [s.id]);
-      return send(200, { user: pub(u) || null });
-    }
-    if (a === 'logout') { cookie(res, '', 0); return send(200, { ok: true }); }
-    const email = String(b.email || '').trim().toLowerCase(), pw = String(b.password || '');
-    if (!/^\S+@\S+\.\S+$/.test(email) || pw.length < 8) return send(400, { error: 'Enter a valid email and a password of at least 8 characters.' });
-    const session = u => { cookie(res, sign({ id: u.id, exp: Date.now() + 30 * 864e5 }), 2592000); return send(200, { user: pub(u) }); };
-    if (a === 'signup') {
-      const name = String(b.name || '').trim().slice(0, 80); if (!name) return send(400, { error: 'Enter your name.' });
-      let role = 'member', legacy = null;
-      if (b.secretariatKey) {
-        if (!process.env.SECRETARIAT_KEY || !same(b.secretariatKey, process.env.SECRETARIAT_KEY) || !['ak', 'ks'].includes(b.legacy))
-          return send(403, { error: "That Secretariat key isn't right." });
-        role = 'secretariat'; legacy = b.legacy;
-      }
-      try {
-        const { rows: [u] } = await db().query('insert into users(email,name,pass,role,legacy) values($1,$2,$3,$4,$5) returning *', [email, name, hash(pw), role, legacy]);
-        return session(u);
-      } catch (e) { if (e.code === '23505') return send(409, { error: 'An account with that email already exists.' }); throw e; }
-    }
+    await C.init();
+    const b = req.method === 'POST' ? await C.bodyOf(req) : {}, a = (req.query && req.query.a) || b.a, D = C.db();
+    if (a === 'me') return send(200, { user: C.pub(await C.userOf(req)) });
+    if (a === 'logout') { C.setCookie(res, '', 0); return send(200, { ok: true }); }
     if (a === 'login') {
-      const { rows: [u] } = await db().query('select * from users where email=$1', [email]);
-      if (!u || !ok(pw, u.pass)) return send(401, { error: 'Email or password is incorrect.' });
-      return session(u);
+      const handle = String(b.login || '').trim().toLowerCase().replace(/^@/, ''), pw = String(b.password || ''), type = String(b.type || '');
+      if (!C.ROLES.includes(type) || !handle || !pw) return send(400, { error: 'Enter your handle and password.' });
+      if (C.limited('login:' + (req.headers['x-forwarded-for'] || req.socket.remoteAddress), 30, 15 * 60e3)) return send(429, { error: 'Too many attempts. Try again later.' });
+      const { rows: [u] } = await D.query('select * from users where handle=$1', [handle]);
+      if (!u || !u.active) { await C.checkPw(pw, C.DUMMY); return send(401, BAD); }
+      if (u.locked_until && new Date(u.locked_until) > new Date()) return send(429, { error: 'Account locked for 15 minutes after repeated failures.' });
+      if (!(await C.checkPw(pw, u.pass)) || type !== u.role) {
+        const f = u.fails + 1; await D.query('update users set fails=$2, locked_until=$3 where id=$1', [u.id, f >= 5 ? 0 : f, f >= 5 ? new Date(Date.now() + 15 * 60e3) : null]);
+        return send(401, BAD);
+      }
+      await D.query('update users set fails=0, locked_until=null where id=$1', [u.id]);
+      C.startSession(res, u); return send(200, { user: C.pub(u) });
+    }
+    if (a === 'password') {
+      const u = await C.userOf(req); if (!u) return send(401, { error: 'Sign in required.' });
+      const cur = String(b.current || ''), next = String(b.next || '');
+      if (!(await C.checkPw(cur, u.pass))) return send(401, { error: 'Current password is incorrect.' });
+      if (next.length < 8 || next === cur || next === 'diademadmin09') return send(400, { error: 'Choose a new password of at least 8 characters.' });
+      const { rows: [n] } = await D.query('update users set pass=$2, pv=pv+1, must_change=false, fails=0 where id=$1 returning *', [u.id, await C.hashPw(next)]);
+      C.startSession(res, n); return send(200, { user: C.pub(n) });
     }
     send(400, { error: 'Unknown action.' });
   } catch (e) { console.error(e); send(500, { error: 'Account service error.' }); }

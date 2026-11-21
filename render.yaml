@@ -1,6 +1,8 @@
 databases:
   - name: diadem-db
     plan: free
+    databaseName: diadem
+    user: diadem
 services:
   - type: web
     name: diadem
@@ -8,10 +10,13 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: node server.js
+    healthCheckPath: /
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase: { name: diadem-db, property: connectionString }
+        fromDatabase:
+          name: diadem-db
+          property: connectionString
       - key: SESSION_SECRET
         generateValue: true

@@ -1,5 +1,5 @@
 
-<html><head><script src="/assets/diadem-auth.js"></script><style>html{padding-top:var(--od-h,0px)}</style><link rel="stylesheet" href="/assets/fonts.css"><link rel="preload" href="/assets/fonts/SFPro-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/AnthropicSerifDisplay-Extrabold.woff2" as="font" type="font/woff2" crossorigin><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<html><head><script src="/assets/onediadem.js"></script><style>html{padding-top:var(--od-h,0px)}</style><link rel="stylesheet" href="/assets/fonts.css"><link rel="preload" href="/assets/fonts/SFPro-Variable.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/AnthropicSerifDisplay-Extrabold.woff2" as="font" type="font/woff2" crossorigin><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>DIADEM Placards</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0e0608">
@@ -551,7 +551,7 @@ function sha256(str){
   }
   return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
 }
-const ADMIN_HASH = "";  /* legacy shared password retired: sign in with a DIADEM Secretariat account */
+const ADMIN_HASH = "";  /* legacy shared password retired: sign in with a OneDIADEM Secretariat account */
 
 const ACCOUNTS = [
   { id: "ak", name: "Anmol Kabra", title: "Co-Secretary-General", account: true },
@@ -1271,4 +1271,4 @@ $("#countryList").innerHTML = COUNTRIES.map(c => `<option value="${esc(c.name)}"
 $("#charList").innerHTML = CHARS.map(c => `<option value="${esc(c[0])}"></option>`).join("");
 assets(); show();
 </script>
-<script src="/assets/site-editor.js"></script></body></html>
+</body></html>

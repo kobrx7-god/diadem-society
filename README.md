@@ -21,14 +21,16 @@ First run creates two SG accounts, `@diadem-sec-01` (Anmol Kabra) and `@diadem-s
 Passwords are stored only as salted scrypt hashes. Five wrong tries lock an account for 15 minutes. Sessions are signed HttpOnly cookies.
 
 ## Environment variables
-- `DATABASE_URL`: any Postgres (Render Blueprint creates one; on Vercel add Neon from the Marketplace)
-- `SESSION_SECRET`: long random string (Render generates it)
-- `GEMINI_API_KEYS`: your free-tier Google API keys, comma-separated. Server-side only; never sent to the browser.
+- `DATABASE_URL` (Render) or `POSTGRES_URL` / `POSTGRES_PRISMA_URL` (Vercel): PostgreSQL connection string. A database is required for accounts, sessions, notices, uploads and registrations.
+- `SESSION_SECRET`: optional on Vercel; DIADEM derives a stable signing key from the server-side database connection string when omitted. Render generates a dedicated secret automatically.
+- `GEMINI_API_KEYS`: optional, comma-separated Google AI API keys. DIADEM.ai stays unavailable until supplied; the rest of the site and account system work without it. Keys remain server-side.
 - optional `GEMINI_MODELS`: comma-separated model list, tried in order (default `gemini-3.6-flash,gemini-3.5-flash,gemini-3.5-flash-lite`)
 
 ## Deploy
-- **Render:** push to GitHub, New > Blueprint, pick the repo, paste `GEMINI_API_KEYS`.
-- **Vercel:** import the repo (framework: Other), add the three variables, deploy.
+- **Render (recommended, one Blueprint):** push this folder to a GitHub repository, then in Render choose **New > Blueprint** and select the repository. `render.yaml` provisions the web service, PostgreSQL database and session secret. No Gemini key is required for deployment.
+- **Vercel:** import this folder as a project (framework: Other). Connect a PostgreSQL provider such as Neon from the Vercel Marketplace and ensure its connection string is exposed as `POSTGRES_URL` (or `POSTGRES_PRISMA_URL`). No separate `SESSION_SECRET` is required, although setting one is recommended. Vercel cannot provision an external database from this ZIP alone, so the database integration requires one-time account-owner approval.
+
+The API handlers are compatible with Vercel Node functions and the Express server entry point is used by Render. Both platforms serve the same `public/` and `private/` site assets..
 
 ## What the SG can edit in Admin
 Accounts, committees and agenda topics, debate motions, documents, Training modules. New committees, motions and documents appear on the public Society page at once. The five built-in committees and four built-in documents are part of the page itself and are not editable from Admin.

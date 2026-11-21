@@ -4,7 +4,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (c, o) => res.status(c).json(o);
   try {
-    if (!process.env.SESSION_SECRET || !process.env.DATABASE_URL) return send(500, { error: 'Account service is not configured.' });
+    if (!C.databaseUrl()) return send(503, { error: 'Account service needs a PostgreSQL database. Configure DATABASE_URL on Render or POSTGRES_URL on Vercel.' });
     await C.init();
     const b = req.method === 'POST' ? await C.bodyOf(req) : {}, a = (req.query && req.query.a) || b.a, D = C.db();
     if (a === 'me') return send(200, { user: C.pub(await C.userOf(req)) });

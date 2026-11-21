@@ -1,6 +1,0 @@
-{
-  "framework": null,
-  "outputDirectory": "public",
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
-  "functions": { "api/index.js": { "maxDuration": 10 } }
-}

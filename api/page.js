@@ -8,7 +8,7 @@ const pageHtml = (p, settings, committees, motions, req) => {
   const draft = !p.published;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>${esc(title)} · DIADEM Society</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="theme-color" content="#0e0608"><meta name="color-scheme" content="dark">${draft ? '<meta name="robots" content="noindex,nofollow">' : ''}${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
-    <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><style>:root{--nav-on:${esc(settings.accent || '#ff3d9a')}}@font-face{font-display:swap}</style>
+    <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><style>:root{--nav-on:${esc(settings.accent || '#d8263b')}}@font-face{font-display:swap}</style>
     <script src="/assets/onediadem.js"></script><script defer src="/assets/blocks.js"></script></head><body class="dp-body">
     ${B.siteHeaderHtml(settings)}${draft ? '<div class="dp-draft" role="status">Preview only · this page is not published</div>' : ''}
     <main class="dp ${draft?'dp-draft-on':''}" id="main">${B.render(data.blocks,{committees,motions})}</main>${B.footHtml()}

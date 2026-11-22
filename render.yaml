@@ -1,8 +1,3 @@
-databases:
-  - name: diadem-db
-    plan: free
-    databaseName: diadem
-    user: diadem
 services:
   - type: web
     name: diadem
@@ -10,13 +5,16 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: node server.js
-    healthCheckPath: /
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: diadem-db
-          property: connectionString
+        sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: SG_INITIAL_PASSWORD_1
+        sync: false
+      - key: SG_INITIAL_PASSWORD_2
+        sync: false

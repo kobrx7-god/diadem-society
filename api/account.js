@@ -4,7 +4,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (c, o) => res.status(c).json(o);
   try {
-    if (!C.databaseUrl()) return send(503, { error: 'Account service needs a PostgreSQL database. Configure DATABASE_URL on Render or POSTGRES_URL on Vercel.' });
+    if (!process.env.SESSION_SECRET || !process.env.DATABASE_URL) return send(500, { error: 'Account service is not configured.' });
     await C.init();
     const b = req.method === 'POST' ? await C.bodyOf(req) : {}, a = (req.query && req.query.a) || b.a, D = C.db();
     if (a === 'me') return send(200, { user: C.pub(await C.userOf(req)) });
@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
       const u = await C.userOf(req); if (!u) return send(401, { error: 'Sign in required.' });
       const cur = String(b.current || ''), next = String(b.next || '');
       if (!(await C.checkPw(cur, u.pass))) return send(401, { error: 'Current password is incorrect.' });
-      if (next.length < 8 || next === cur || next === 'diademadmin09') return send(400, { error: 'Choose a new password of at least 8 characters.' });
+      if (next.length < 16 || next === cur) return send(400, { error: 'Choose a new password of at least 16 characters, different from your current password.' });
       const { rows: [n] } = await D.query('update users set pass=$2, pv=pv+1, must_change=false, fails=0 where id=$1 returning *', [u.id, await C.hashPw(next)]);
       C.startSession(res, n); return send(200, { user: C.pub(n) });
     }

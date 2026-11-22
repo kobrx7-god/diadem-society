@@ -1,5 +1,5 @@
 :root{--ink:#0e0608;--wine:#1a0b0f;--wine2:#2a1117;--paper:#f3e9d6;--brass:#d4a94a;--mute:#b49c9a;--line:rgba(243,233,214,.14);--ok:#5fd39a;--bad:#ff7a7a;--display:"Anthropic Serif Display DU","Anthropic Serif Text DU",serif;--body:"SF Pro DU",sans-serif;--serif:"New York DU","Anthropic Serif Text DU",serif}
-*{box-sizing:border-box}html{background:var(--ink);padding-top:var(--od-h,0px)}
+*{box-sizing:border-box}html{background:var(--ink);padding-top:calc(env(safe-area-inset-top,0px) + var(--od-h,0px));scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--od-h,0px))}
 body{margin:0;color:var(--paper);font:15px/1.55 var(--body);min-height:100vh}a{color:var(--brass)}
 h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1;margin:0 0 .4em}h1{font-size:clamp(32px,4.4vw,52px)}h2{font-size:26px}h3{font-size:19px}
 .wrap{max-width:1180px;margin:0 auto;padding:30px 20px 90px}.kicker{color:var(--brass);letter-spacing:.14em;text-transform:uppercase;font-size:12px}.lead{color:var(--mute);max-width:62ch;margin:.2em 0 1.4em}

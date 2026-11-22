@@ -1,77 +1,47 @@
-/* OneDIADEM: top bar for signed-in staff + the hidden sign-in. Loaded first in <head> of every page. */
+/* OneDIADEM: public pill navigation + private staff shortcuts, login and password changes. */
 (() => {
-  const TABS = [['', 'Society'], ['training', 'Training'], ['sessions', 'Sessions'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
+  const PRIVATE = [['training', 'Training'], ['sessions', 'Sessions'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
   const TYPES = { eb: 'Executive Board', adj: 'Adjudication', usg: 'Under-Secretary-General', sg: 'Secretary-General' };
   const CK = 'onediadem.user', LEG = ['diadem.pl.who', 'diadem.cr.who', 'diadem.nt.who', 'diadem.nt.key'];
+  const fallback = [
+    ['Home','/#top','nav.home'], ['About Us','/#about','nav.about'], ['Schedule','/schedule/','nav.schedule'], ['Committees','/#committee-list','nav.com'],
+    ['Secretariat','/#secretariat','nav.secretariat'], ['Executive Board','/executive-board/','nav.executive'], ['Register','/#register','nav.register'], ['Resources','/resources/','nav.resources'], ['Policies','/#policies','nav.policies']
+  ].map(([label,href,i18n])=>({label,href,i18n}));
+  const LABELS={fr:{'nav.home':'Accueil','nav.about':'À propos','nav.schedule':'Programme','nav.com':'Comités','nav.secretariat':'Secrétariat','nav.executive':'Bureau exécutif','nav.register':"S'inscrire",'nav.resources':'Ressources','nav.policies':'Politiques'},
+    hi:{'nav.home':'होम','nav.about':'परिचय','nav.schedule':'कार्यक्रम','nav.com':'कमेटियाँ','nav.secretariat':'सचिवालय','nav.executive':'कार्यकारी बोर्ड','nav.register':'पंजीकरण','nav.resources':'संसाधन','nav.policies':'नीतियाँ'}};
+  const labelFor=x=>{const lang=(document.documentElement.lang||'en').slice(0,2);return x.i18n&&LABELS[lang]?.[x.i18n]||x.label};
   const t = f => { try { return f(); } catch { return null; } };
-  const can = (u, p) => !!u && Array.isArray(u.access) && u.access.includes(p);
   const store = u => t(() => u ? localStorage.setItem(CK, JSON.stringify(u)) : localStorage.removeItem(CK));
   const wipe = () => t(() => LEG.forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); }));
-  const bar = u => t(() => document.documentElement.style.setProperty('--od-h', u ? '40px' : '0px'));
-  // Bridge: a signed-in role satisfies each page's own gate before the page's script runs.
-  const seed = u => t(() => { if (!u) return; window.OD_USER = { who: u.who, name: u.name, title: u.title };
-    if (can(u, 'sessions')) sessionStorage.setItem(LEG[1], u.who); if (can(u, 'placards')) sessionStorage.setItem(LEG[0], u.who);
-    if (u.role === 'usg' || u.role === 'sg') { sessionStorage.setItem(LEG[2], u.who); sessionStorage.setItem(LEG[3], 'onediadem-session'); } });
-  let user = t(() => JSON.parse(localStorage.getItem(CK))); seed(user); bar(user);
-  const again = t(() => sessionStorage.getItem('od.rl')); t(() => sessionStorage.removeItem('od.rl'));
-  const reload = () => { t(() => sessionStorage.setItem('od.rl', '1')); location.reload(); };
-  const api = (a, body) => fetch('/api/account' + (body ? '' : '?a=' + a), body
-    ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a, ...body }) }
-    : { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json().then(j => ({ ok: r.ok, ...j })));
-  api('me').then(r => { if (!('user' in r)) return;
-    if (r.user) { const changed = !user || user.who !== r.user.who || user.role !== r.user.role || JSON.stringify(user.access) !== JSON.stringify(r.user.access);
-      user = r.user; store(user); seed(user); bar(user); if (changed && !again) reload(); else if (ui.draw) ui.draw(); }
-    else if (user) { user = null; store(null); wipe(); bar(null); if (!again) reload(); } }).catch(() => {});
-
-  const q = new URLSearchParams(location.search), qtype = (q.get('type') || '').toLowerCase();
-  const wantLogin = q.get('login') === 'True' && q.get('dragon') === 'ok' && TYPES[qtype];
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const CSS = `:host{all:initial}*{box-sizing:border-box;font:14px/1.4 "SF Pro DU",sans-serif}
-.bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:40px;z-index:55;display:flex;align-items:center;gap:6px;padding:0 12px;background:#0e0608;border-bottom:1px solid rgba(212,169,74,.45);color:#f3e9d6}
-.brand{color:#f3e9d6;text-decoration:none;white-space:nowrap;margin-right:6px}.brand b{color:#d4a94a;font-weight:600}
-nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
-nav a{color:#cdbfae;text-decoration:none;padding:6px 11px;border-radius:999px;white-space:nowrap}nav a:hover{color:#f3e9d6}nav a.on{background:#d4a94a;color:#0e0608;font-weight:600}
-.me{background:#1a0b0f;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
-.menu{position:fixed;top:calc(46px + env(safe-area-inset-top,0px));right:12px;z-index:56;width:min(300px,calc(100vw - 24px));background:#0e0608;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:14px;padding:14px;box-shadow:0 14px 48px #000c}
-.menu[hidden]{display:none}.who{display:grid;margin:0 0 10px}.who span{color:#b49c9a;font-size:12px}
-form{display:grid;gap:8px}input,select{width:100%;background:#2a1117;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:10px;padding:10px}
-.go,.out{background:#d4a94a;color:#0e0608;border:0;border-radius:10px;padding:10px;font-weight:600;cursor:pointer;width:100%}.out{background:none;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);margin-top:8px}
-.err{color:#ff7a7a;margin:0}.ok{color:#5fd39a;margin:0}.note{color:#d4a94a;margin:0 0 8px}h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
-.scrim{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px}
-.dlg{width:min(380px,100%);background:#0e0608;color:#f3e9d6;border:1px solid rgba(212,169,74,.5);border-radius:18px;padding:22px}.dlg h3{margin:0 0 4px;font:400 24px "Anthropic Serif Display DU",serif}.dlg p{margin:0 0 14px;color:#b49c9a}
-@media print{.bar,.menu,.scrim{display:none}}`;
-  const ui = {};
-  const start = () => {
-    const host = document.createElement('div'); document.body.appendChild(host);
-    const r = host.attachShadow({ mode: 'open' }); let menu = !!(user && user.mustChange), err = '', okMsg = '';
-    const here = location.pathname.replace(/index\.html$/, '');
-    ui.draw = () => {
-      let h = `<style>${CSS}</style>`;
-      if (user) {
-        const links = TABS.filter(([p]) => p === '' || can(user, p)).map(([p, n]) => { const href = p ? `/${p}/` : '/'; const on = p ? here.startsWith(href) : here === '/';
-          return `<a href="${href}"${on ? ' class="on"' : ''}>${n}</a>`; }).join('');
-        h += `<div class="bar"><a class="brand" href="/">One<b>DIADEM</b></a><nav>${links}</nav><button class="me" id="me">${esc(user.name.split(' ')[0])} · ${esc(user.role.toUpperCase())} ▾</button></div>
-<div class="menu"${menu ? '' : ' hidden'}><p class="who"><b>${esc(user.name)}</b><span>${esc(user.title)} · ${esc(user.handle)}</span></p>
-${user.mustChange ? '<p class="note">You are using a default password. Choose a new one now.</p>' : ''}<h4>Change password</h4>
-<form id="pw"><input name="current" type="password" placeholder="Current password" autocomplete="current-password" required><input name="next" type="password" placeholder="New password (8+ characters)" autocomplete="new-password" minlength="8" required>
-${err ? `<p class="err">${esc(err)}</p>` : ''}${okMsg ? `<p class="ok">${esc(okMsg)}</p>` : ''}<button class="go">Update password</button></form><button class="out" id="out">Sign out</button></div>`;
-      } else if (wantLogin) {
-        h += `<div class="scrim"><form class="dlg" id="login"><h3>${TYPES[qtype]}</h3><p>OneDIADEM sign-in</p><input name="login" placeholder="Handle (e.g. diadem-sec-01)" autocomplete="username" required style="margin-bottom:8px"><input name="password" type="password" placeholder="Password" autocomplete="current-password" required style="margin-bottom:8px">
-${err ? `<p class="err" style="margin-bottom:8px">${esc(err)}</p>` : ''}<button class="go">Sign in</button></form></div>`;
-      }
-      r.innerHTML = h;
+  const bar = () => t(() => document.documentElement.style.setProperty('--od-h', '48px'));
+  const seed = u => t(() => { if (!u) return; window.OD_USER = { who:u.who, name:u.name, title:u.title };
+    if (u.access?.includes('sessions')) sessionStorage.setItem(LEG[1],u.who); if (u.access?.includes('placards')) sessionStorage.setItem(LEG[0],u.who);
+    if (u.role==='usg'||u.role==='sg') { sessionStorage.setItem(LEG[2],u.who); sessionStorage.setItem(LEG[3],'onediadem-session'); } });
+  let user=t(()=>JSON.parse(localStorage.getItem(CK))), navData=fallback, bannerData=null;
+  seed(user); bar();
+  const again=t(()=>sessionStorage.getItem('od.rl')); t(()=>sessionStorage.removeItem('od.rl'));
+  const reload=()=>{t(()=>sessionStorage.setItem('od.rl','1'));location.reload()};
+  const api=(a,body)=>fetch('/api/account'+(body?'':'?a='+a),body?{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({a,...body})}:{credentials:'same-origin',cache:'no-store'}).then(r=>r.json().then(j=>({ok:r.ok,...j})));
+  api('me').then(r=>{if(!('user'in r))return;if(r.user){const changed=!user||user.who!==r.user.who||user.role!==r.user.role||JSON.stringify(user.access)!==JSON.stringify(r.user.access);user=r.user;store(user);seed(user);if(changed&&!again)reload();else if(ui.draw)ui.draw()}else if(user){user=null;store(null);wipe();if(!again)reload()}}).catch(()=>{});
+  fetch('/api/content?e=settings',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(s=>{if(s){navData=Array.isArray(s.nav)?s.nav:fallback;bannerData=s.banner||null;document.documentElement.style.setProperty('--nav-on',s.accent||'#ff3d9a');if(ui.draw)ui.draw()}}).catch(()=>{});
+  const q=new URLSearchParams(location.search),qtype=(q.get('type')||'').toLowerCase(),wantLogin=q.get('login')==='True'&&q.get('dragon')==='ok'&&TYPES[qtype];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const here=()=>location.pathname.replace(/index\.html$/,'');
+  const navOn=h=>{const u=new URL(h,location.origin);if(u.pathname==='/'&&here()==='/')return u.hash===(location.hash||'#top')||(!location.hash&&u.hash==='#top');return u.pathname.replace(/\/$/,'')===here().replace(/\/$/,'')&&u.pathname!=='/'};
+  const CSS=`:host{all:initial}*{box-sizing:border-box;font:14px/1.35 "SF Pro DU",sans-serif}.bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:48px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:0 10px;background:#060304;border-bottom:1px solid rgba(212,169,74,.28);color:#f3e9d6;isolation:isolate}.bar:before{content:"";position:absolute;inset:0;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='48' viewBox='0 0 140 48'%3E%3Cg fill='none' stroke='%23d4a94a' stroke-width='1'%3E%3Cpath d='M0 10h22l6 6h18M46 16v14h20l8-8h26M100 22V6h18l6 6h16M0 38h14l6-6h22M70 48V36h18M112 48V34l8-8h20'/%3E%3C/g%3E%3Cg fill='%23d4a94a'%3E%3Ccircle cx='46' cy='16' r='1.8'/%3E%3Ccircle cx='100' cy='22' r='1.8'/%3E%3Ccircle cx='42' cy='32' r='1.8'/%3E%3Ccircle cx='88' cy='36' r='1.8'/%3E%3Ccircle cx='120' cy='26' r='1.8'/%3E%3C/g%3E%3C/svg%3E");opacity:.13;pointer-events:none}.nav{display:flex;gap:7px;align-items:center;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;color:#f6f1e8;text-decoration:none;white-space:nowrap;padding:9px 16px;border-radius:999px;background:radial-gradient(120% 140% at 50% 0%,#1d1611 0%,#0d0907 70%);box-shadow:inset 0 0 0 1px rgba(212,169,74,.16);position:relative;overflow:hidden;transition:color .18s,box-shadow .18s}.nav a:hover{color:#d4a94a;box-shadow:inset 0 0 0 1px rgba(212,169,74,.4),0 0 18px -7px rgba(212,169,74,.5)}.nav a.on{color:var(--nav-on,#ff3d9a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nav-on,#ff3d9a) 50%,transparent),0 0 16px -8px var(--nav-on,#ff3d9a)}button{cursor:pointer}.me{flex:none;background:transparent;color:#f3e9d6;border:1px solid rgba(243,233,214,.25);border-radius:999px;padding:7px 10px;white-space:nowrap;cursor:pointer}.menu{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));right:8px;z-index:2147482001;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 70px);overflow:auto;background:#0e0608;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:14px;padding:14px;box-shadow:0 14px 48px #000c}.menu[hidden]{display:none}.who{display:grid;margin:0 0 10px}.who span{color:#b49c9a;font-size:12px}.priv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.priv a{color:#f3e9d6;text-decoration:none;border:1px solid rgba(243,233,214,.18);padding:6px 9px;border-radius:999px}.priv a:hover{border-color:#d4a94a;color:#d4a94a}form{display:grid;gap:8px}input,select{width:100%;background:#2a1117;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:9px;padding:10px}.go,.out{background:#d4a94a;color:#0e0608;border:0;border-radius:9px;padding:10px;font-weight:600;cursor:pointer;width:100%}.out{background:none;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);margin-top:8px}.err{color:#ff8585;margin:0}.ok{color:#5fd39a;margin:0}.note{color:#d4a94a;margin:0 0 8px}h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}.scrim{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px}.dlg{width:min(380px,100%);background:#0e0608;color:#f3e9d6;border:1px solid rgba(212,169,74,.5);border-radius:18px;padding:22px}.dlg h3{margin:0 0 4px;font:400 24px "Anthropic Serif Display DU",serif}.dlg p{margin:0 0 14px;color:#b49c9a}.sx-top-banner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);left:0;right:0;z-index:2147481900;background:#201709;color:#f3e9d6;padding:7px 14px;text-align:center;border-bottom:1px solid rgba(212,169,74,.35)}.sx-top-banner[hidden]{display:none}.sx-top-banner a{color:#d4a94a;margin-left:10px}.sx-top-banner.crimson{background:#351017;border-color:rgba(216,38,59,.55)}.sx-top-banner.green{background:#10241b;border-color:rgba(95,211,154,.4)}.sx-top-banner.plain{background:#1a0b0f;border-color:rgba(243,233,214,.22)}@media(max-width:600px){.bar{gap:4px;padding:0 5px}.nav{gap:5px}.nav a{font-size:13px;padding:8px 12px}.me{font-size:12px;padding:7px 8px}}@media print{.bar,.menu,.scrim,.sx-top-banner{display:none}}`;
+  const ui={}; const start=()=>{const host=document.createElement('div');document.body.appendChild(host);const r=host.attachShadow({mode:'open'});let menu=!!(user&&user.mustChange),err='',okMsg='',login=false;
+    ui.draw=()=>{let h=`<style>${CSS}</style><div class="bar"><nav class="nav" aria-label="Main">${navData.filter(x=>!x.hidden).map(x=>`<a href="${esc(x.href)}"${navOn(x.href)?' class="on" aria-current="page"':''}>${esc(labelFor(x))}</a>`).join('')}</nav>`;
+      if(user)h+=`<button class="me" id="me" aria-expanded="${menu}">${esc(user.name.split(' ')[0])} · ${esc(user.role.toUpperCase())} ▾</button>`;else h+=`<button class="me" id="staff" aria-expanded="${login}">Staff sign in</button>`;
+      h+='</div>';
+      if(bannerData)h+=`<div class="sx-top-banner ${esc(bannerData.tone||'gold')}" id="topbanner">${esc(bannerData.text)}${bannerData.link?`<a href="${esc(bannerData.link)}">${esc(bannerData.linkLabel||'Details')} →</a>`:''}</div>`;
+      if(user)h+=`<div class="menu"${menu?'':' hidden'}><p class="who"><b>${esc(user.name)}</b><span>${esc(user.title)} · ${esc(user.handle)}</span></p><nav class="priv">${PRIVATE.filter(([p])=>user.access&&user.access.includes(p)).map(([p,n])=>`<a href="/${p}/">${n}</a>`).join('')}</nav>
+        ${user.mustChange?'<p class="note">You are using a first-time password. Choose a new one now.</p>':''}<h4>Change password</h4><form id="pw"><input name="current" type="password" placeholder="Current password" autocomplete="current-password" required><input name="next" type="password" placeholder="New password (16+ characters)" autocomplete="new-password" minlength="16" required>${err?`<p class="err">${esc(err)}</p>`:''}${okMsg?`<p class="ok">${esc(okMsg)}</p>`:''}<button class="go">Update password</button></form><button class="out" id="out">Sign out</button></div>`;
+      if(login)h+=`<div class="menu"><h4>Staff sign in</h4><form id="login"><label>Role<select name="type" required><option value="">Choose your role</option>${Object.entries(TYPES).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label><input name="login" placeholder="Handle (e.g. diadem-sec-01)" autocomplete="username" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>${err?`<p class="err">${esc(err)}</p>`:''}<button class="go">Sign in</button></form><button class="out" id="cancel">Cancel</button></div>`;
+      if(wantLogin&&!user&&!login)h+=`<div class="scrim"><form class="dlg" id="login"><h3>${TYPES[qtype]}</h3><p>OneDIADEM sign-in</p><input name="type" value="${qtype}" type="hidden"><input name="login" placeholder="Handle (e.g. diadem-sec-01)" autocomplete="username" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>${err?`<p class="err">${esc(err)}</p>`:''}<button class="go">Sign in</button></form></div>`;
+      r.innerHTML=h;bar();requestAnimationFrame(()=>{const n=r.querySelector('.sx-top-banner'),bh=n?n.getBoundingClientRect().height:0;document.documentElement.style.setProperty('--od-h',(48+bh)+'px')});
     };
-    r.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.id === 'me') { menu = !menu; ui.draw(); } else if (b.id === 'out') api('logout', {}).catch(() => {}).finally(() => { store(null); wipe(); bar(null); reload(); }); });
-    r.addEventListener('submit', async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); err = ''; okMsg = '';
-      try {
-        if (e.target.id === 'login') { const j = await api('login', { ...d, type: qtype }); if (!j.ok) { err = j.error || 'Sign-in failed.'; return ui.draw(); }
-          store(j.user); user = j.user; seed(user); t(() => sessionStorage.setItem('od.rl', '1')); location.replace('/'); }
-        else { const j = await api('password', { current: d.current, next: d.next }); if (!j.ok) { err = j.error || 'Could not update.'; return ui.draw(); }
-          user = j.user; store(user); okMsg = 'Password updated.'; menu = true; ui.draw(); }
-      } catch { err = 'Could not reach the account service.'; ui.draw(); } });
-    addEventListener('keydown', e => { if (e.key === 'Escape' && menu && user && !user.mustChange) { menu = false; ui.draw(); } });
-    ui.draw();
-  };
-  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
+    r.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='me'){menu=!menu;ui.draw()}else if(b.id==='staff'){login=!login;menu=false;err='';ui.draw()}else if(b.id==='cancel'){login=false;err='';ui.draw()}else if(b.id==='out')api('logout',{}).catch(()=>{}).finally(()=>{store(null);wipe();reload()})});
+    r.addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));err='';okMsg='';try{if(e.target.id==='login'){const typ=d.type||qtype;const j=await api('login',{...d,type:typ});if(!j.ok){err=j.error||'Sign-in failed.';return ui.draw()}store(j.user);user=j.user;seed(user);t(()=>sessionStorage.setItem('od.rl','1'));location.replace('/')}else{const j=await api('password',{current:d.current,next:d.next});if(!j.ok){err=j.error||'Could not update.';return ui.draw()}user=j.user;store(user);okMsg='Password updated.';menu=true;ui.draw()}}catch{err='Could not reach the account service.';ui.draw()}});
+    addEventListener('keydown',e=>{if(e.key==='Escape'){menu=false;login=false;ui.draw()}});addEventListener('scroll',()=>{if(!r.querySelector('.nav'))return;const links=[...r.querySelectorAll('.nav a')];let active=links.find(a=>a.getAttribute('href')===location.pathname+location.hash);if(active){links.forEach(x=>x.classList.toggle('on',x===active));active.scrollIntoView({block:'nearest',inline:'nearest'})}},{passive:true});ui.draw();new MutationObserver(()=>ui.draw&&ui.draw()).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});};
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
 })();

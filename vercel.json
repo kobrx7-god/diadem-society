@@ -1,51 +1,55 @@
 {
- "outputDirectory": "public",
- "cleanUrls": true,
- "functions": {
-  "api/page.js": {
-   "includeFiles": "private/**"
-  }
- },
- "rewrites": [
-  {
-   "source": "/api/notices/:id",
-   "destination": "/api/notices?id=:id"
+  "outputDirectory": "public",
+  "cleanUrls": true,
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "private/**"
+    }
   },
-  {
-   "source": "/api/files/:id/:part",
-   "destination": "/api/files?id=:id&part=:part"
-  },
-  {
-   "source": "/api/files/:id",
-   "destination": "/api/files?id=:id"
-  },
-  {
-   "source": "/training/:path*",
-   "destination": "/api/page?name=training"
-  },
-  {
-   "source": "/sessions/:path*",
-   "destination": "/api/page?name=sessions"
-  },
-  {
-   "source": "/placards/:path*",
-   "destination": "/api/page?name=placards"
-  },
-  {
-   "source": "/notices/:path*",
-   "destination": "/api/page?name=notices"
-  },
-  {
-   "source": "/registrations/:path*",
-   "destination": "/api/page?name=registrations"
-  },
-  {
-   "source": "/ai/:path*",
-   "destination": "/api/page?name=ai"
-  },
-  {
-   "source": "/admin/:path*",
-   "destination": "/api/page?name=admin"
-  }
- ]
+  "rewrites": [
+    {
+      "source": "/api/notices/:id",
+      "destination": "/api/notices?id=:id"
+    },
+    {
+      "source": "/api/files/:id/:part",
+      "destination": "/api/files?id=:id&part=:part"
+    },
+    {
+      "source": "/api/files/:id",
+      "destination": "/api/files?id=:id"
+    },
+    {
+      "source": "/training/:path*",
+      "destination": "/api/page?name=training"
+    },
+    {
+      "source": "/sessions/:path*",
+      "destination": "/api/page?name=sessions"
+    },
+    {
+      "source": "/placards/:path*",
+      "destination": "/api/page?name=placards"
+    },
+    {
+      "source": "/notices/:path*",
+      "destination": "/api/page?name=notices"
+    },
+    {
+      "source": "/registrations/:path*",
+      "destination": "/api/page?name=registrations"
+    },
+    {
+      "source": "/ai/:path*",
+      "destination": "/api/page?name=ai"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/api/page?name=admin"
+    },
+    {
+      "source": "/:slug*",
+      "destination": "/api/page?name=custom&slug=:slug*"
+    }
+  ]
 }

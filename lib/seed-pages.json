@@ -1,0 +1,136 @@
+[
+  {
+    "slug": "schedule",
+    "title": "Schedule",
+    "published": true,
+    "sort": 1,
+    "data": {
+      "blocks": [
+        {
+          "type": "hero",
+          "kicker": "DIADEM Society",
+          "title": "Schedule",
+          "text": "Session timings and rooms will be published here once the event schedule is confirmed.",
+          "btn": "Register",
+          "href": "/#register"
+        },
+        {
+          "type": "callout",
+          "tone": "gold",
+          "title": "Schedule announcement",
+          "md": "**A confirmed event timetable is not included yet.** Check the notice board for updates, or contact the Secretariat if you need an accommodation."
+        },
+        {
+          "type": "heading",
+          "kicker": "How it works",
+          "text": "What to expect",
+          "sub": "MUNSoc committees and Debate Union rounds run in parallel. Your registration and the published notice board will share confirmed dates, rooms and any changes."
+        },
+        {
+          "type": "committees",
+          "only": ""
+        }
+      ]
+    }
+  },
+  {
+    "slug": "executive-board",
+    "title": "Executive Board",
+    "published": true,
+    "sort": 2,
+    "data": {
+      "blocks": [
+        {
+          "type": "hero",
+          "kicker": "DIADEM Society",
+          "title": "Executive Board",
+          "text": "The chairs and vice-chairs who guide each committee and keep the sessions running."
+        },
+        {
+          "type": "callout",
+          "tone": "plain",
+          "title": "Appointments",
+          "md": "Committee appointments are managed by the Secretariat. Add confirmed names, roles and introductions here before sharing this page."
+        },
+        {
+          "type": "committees",
+          "only": ""
+        },
+        {
+          "type": "faq",
+          "items": [
+            {
+              "q": "What does the Executive Board do?",
+              "a": "The Executive Board prepares committee materials, chairs sessions and supports delegates through the rules of procedure."
+            },
+            {
+              "q": "How are committee appointments announced?",
+              "a": "Confirmed appointments will be listed on this page and on the notice board."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "resources",
+    "title": "Resources",
+    "published": true,
+    "sort": 3,
+    "data": {
+      "blocks": [
+        {
+          "type": "hero",
+          "kicker": "DIADEM Society",
+          "title": "Resources",
+          "text": "Rules, training and starting points for MUNSoc delegates and Debate Union speakers."
+        },
+        {
+          "type": "links",
+          "items": [
+            {
+              "label": "MUN Rules of Procedure",
+              "href": "/#rules",
+              "note": "Committee procedure, motions, resolutions and voting"
+            },
+            {
+              "label": "Debate Rules of Procedure",
+              "href": "/#debate-rules",
+              "note": "Roles, timing, points of information and adjudication"
+            },
+            {
+              "label": "MUNSoc Constitution",
+              "href": "/#munsoc-constitution",
+              "note": "Membership and governance"
+            },
+            {
+              "label": "Debate Union Constitution",
+              "href": "/#debate-constitution",
+              "note": "Debate Union governance"
+            },
+            {
+              "label": "Policies",
+              "href": "/#policies",
+              "note": "Society policies"
+            },
+            {
+              "label": "Open training",
+              "href": "/training/",
+              "note": "Free access to training modules"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "British Parliamentary motions",
+          "size": "medium"
+        },
+        {
+          "type": "motions",
+          "format": "BP",
+          "search": true
+        }
+      ]
+    }
+  }
+]

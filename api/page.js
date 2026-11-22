@@ -1,7 +1,39 @@
-// Serves the private pages only to signed-in staff whose role may open them.
-const fs = require('fs'), path = require('path'), C = require('../lib/core');
+// Open training and published custom pages; every other private staff page still uses its role gate.
+const fs = require('fs'), path = require('path'), C = require('../lib/core'), B = require('../public/assets/blocks');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pageHtml = (p, settings, committees, motions, req) => {
+  const data = p.data && typeof p.data === 'object' ? p.data : {}, title = String(p.title || 'DIADEM Society').slice(0,120), description = String(data.description || '').slice(0,300);
+  const local = '/' + p.slug.split('/').map(encodeURIComponent).join('/') + '/';
+  const canonical = settings.siteUrl ? esc(settings.siteUrl + local) : '';
+  const draft = !p.published;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>${esc(title)} · DIADEM Society</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="theme-color" content="#0e0608"><meta name="color-scheme" content="dark">${draft ? '<meta name="robots" content="noindex,nofollow">' : ''}${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
+    <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><style>:root{--nav-on:${esc(settings.accent || '#ff3d9a')}}@font-face{font-display:swap}</style>
+    <script src="/assets/onediadem.js"></script><script defer src="/assets/blocks.js"></script></head><body class="dp-body">
+    ${B.siteHeaderHtml(settings)}${draft ? '<div class="dp-draft" role="status">Preview only · this page is not published</div>' : ''}
+    <main class="dp ${draft?'dp-draft-on':''}" id="main">${B.render(data.blocks,{committees,motions})}</main>${B.footHtml()}
+    <script>document.addEventListener('DOMContentLoaded',()=>{if(window.DIADEM_BLOCKS)window.DIADEM_BLOCKS.hydrate(document)});</script></body></html>`;
+};
 module.exports = async (req, res) => {
   const name = String((req.query || {}).name || '');
+  if (name === 'custom') {
+    try {
+      await C.init(); const slug = String((req.query || {}).slug || '').replace(/^\/+|\/+$/g,'').split('/').filter(Boolean).join('/');
+      if (!C.slugOk(slug)) return res.status(404).end('Not found');
+      const { rows:[p] } = await C.db().query('select id,slug,title,data,published,sort from pages where slug=$1',[slug]);
+      if (!p || !p.published) return res.status(404).type('text').send('Page not found');
+      const [settings, committees, motions] = await Promise.all([
+        C.getSettings(), C.db().query('select slug,ab,name,data,sort from committees where not hidden order by sort,id'), C.db().query('select id,text,infoslide,cat,format,sort from motions where not hidden order by sort,id')
+      ]);
+      res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+      res.end(pageHtml(p,settings,committees.rows.map(r=>({...r.data,slug:r.slug,ab:r.ab,name:r.name,sort:r.sort})),motions.rows,req));
+    } catch(e) { console.error(e); return res.status(500).type('text').send('Page service error'); }
+    return;
+  }
+  if (name === 'training') {
+    res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
+    res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','training.html')));
+  }
   if (!C.ACCESS[name]) return res.status(404).end('Not found');
   const u = await C.userOf(req).catch(() => null);
   if (!u || !C.ACCESS[name].includes(u.role)) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }

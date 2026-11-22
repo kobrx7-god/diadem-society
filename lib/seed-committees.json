@@ -1,0 +1,305 @@
+[
+ {
+  "slug": "unsc",
+  "ab": "UNSC",
+  "name": "United Nations Security Council",
+  "tag": "Principal organ · Peace and security",
+  "lede": "The Council that can order, not just recommend. Fifteen seats in the real world, a horseshoe table, and the veto hanging over every substantive vote.",
+  "about": "Under the UN Charter, the Security Council has primary responsibility for the maintenance of international peace and security. It can investigate any dispute, call on the parties to settle it, impose sanctions, and authorise the use of force. It is the only UN body whose decisions Member States are obliged to carry out.",
+  "does": [
+   "Determines whether a threat to the peace or an act of aggression exists",
+   "Recommends ways of settling disputes peacefully",
+   "Imposes sanctions, arms embargoes and travel bans",
+   "Establishes and renews peacekeeping operations",
+   "Authorises the use of force under Chapter VII of the Charter"
+  ],
+  "runs": "DIADEM's Rules of Procedure apply with Security Council voting. A substantive resolution passes with nine affirmative votes and no negative vote from a permanent member (China, France, Russia, the United Kingdom and the United States). A permanent member's abstention is not a veto. Procedural votes are not subject to the veto. The Chair may introduce crisis updates during the session.",
+  "prep": [
+   "A position paper on each agenda item",
+   "Your country's past votes, vetoes and statements in the Council",
+   "Who your allies are, and who can block you",
+   "Draft operative clauses in Council language: “decides”, “demands”, “condemns”"
+  ],
+  "topics": [
+   "A ceasefire and humanitarian access in an active conflict",
+   "Renewing, changing or ending a peacekeeping mandate",
+   "Sanctions on a state's weapons programme"
+  ],
+  "facts": [
+   [
+    "Outcome",
+    "Resolutions, binding when adopted under Chapter VII"
+   ],
+   [
+    "Voting",
+    "Nine votes, no P5 veto (substantive)"
+   ],
+   [
+    "Pace",
+    "Fast, high stakes"
+   ],
+   [
+    "Recommended for",
+    "Experienced delegates"
+   ]
+  ],
+  "blurb": "Peace and security, with binding resolutions and the veto.",
+  "meta": "Principal organ · Advanced",
+  "tr": {
+   "fr": {
+    "name": "Conseil de sécurité des Nations Unies",
+    "blurb": "Paix et sécurité, résolutions contraignantes et droit de veto.",
+    "meta": "Organe principal · Avancé"
+   },
+   "hi": {
+    "name": "संयुक्त राष्ट्र सुरक्षा परिषद",
+    "blurb": "शांति और सुरक्षा, बाध्यकारी प्रस्ताव और वीटो।",
+    "meta": "प्रमुख अंग · उन्नत"
+   }
+  },
+  "doesTitle": "What it does",
+  "extra": ""
+ },
+ {
+  "slug": "unicef",
+  "ab": "UNICEF",
+  "name": "United Nations Children's Fund",
+  "tag": "Fund and programme · Children's rights",
+  "lede": "Every resolution here ends up being about a child somewhere. Practical, fundable solutions win this room.",
+  "about": "UNICEF works to protect the rights of every child, with programmes in health, nutrition, education, water and sanitation, and child protection. It responds to emergencies that affect children and works with governments and partners on long-term development. Its work is guided by the Convention on the Rights of the Child, and it is governed by an Executive Board of Member States.",
+  "does": [
+   "Child health, immunisation and nutrition",
+   "Access to education and learning",
+   "Protection from violence, exploitation and abuse",
+   "Water, sanitation and hygiene",
+   "Emergency response for children in crises"
+  ],
+  "runs": "Standard DIADEM procedure with simple-majority voting. Outcomes are recommendations and programme frameworks rather than binding law, so delegates are judged on how workable, funded and measurable their proposals are.",
+  "prep": [
+   "A position paper",
+   "Data on child wellbeing in your country: health, schooling, protection",
+   "UNICEF programmes already running there",
+   "Ideas for how a proposal would be funded and delivered"
+  ],
+  "topics": [
+   "Children in armed conflict and child recruitment",
+   "Learning loss and out-of-school children",
+   "Child safety online"
+  ],
+  "facts": [
+   [
+    "Outcome",
+    "Resolutions and programme frameworks"
+   ],
+   [
+    "Voting",
+    "Simple majority"
+   ],
+   [
+    "Pace",
+    "Steady, collaborative"
+   ],
+   [
+    "Recommended for",
+    "First-time and intermediate delegates"
+   ]
+  ],
+  "blurb": "Children's rights: health, education, protection and emergencies.",
+  "meta": "Fund and programme · Beginner-friendly",
+  "tr": {
+   "fr": {
+    "name": "Fonds des Nations Unies pour l'enfance",
+    "blurb": "Droits de l'enfant : santé, éducation, protection et urgences.",
+    "meta": "Fonds et programme · Idéal pour débuter"
+   },
+   "hi": {
+    "name": "संयुक्त राष्ट्र बाल कोष",
+    "blurb": "बच्चों के अधिकार: स्वास्थ्य, शिक्षा, सुरक्षा और आपात स्थितियाँ।",
+    "meta": "कोष और कार्यक्रम · शुरुआत के लिए अच्छा"
+   }
+  },
+  "doesTitle": "What it does",
+  "extra": ""
+ },
+ {
+  "slug": "ccc",
+  "ab": "CCC",
+  "sub": "Mahabharat Sabha",
+  "name": "Continuous Crisis Committee",
+  "tag": "Crisis · Historical and mythological",
+  "lede": "Hastinapura, Indraprastha and a dynasty on the edge of war. You are not a country here. You are a character, and the story moves whether you are ready or not.",
+  "about": "A continuous crisis committee set in the world of the Mahabharata. Delegates take on the roles of figures from the epic and respond in real time to a storyline run by the crisis team. Alliances, betrayals and strategy matter as much as speeches, and the timeline can change from what the epic records.",
+  "does": [
+   "Crisis updates arrive throughout the session and change the situation",
+   "Delegates act through directives: individual, joint or from the whole committee",
+   "Each portfolio has its own powers, resources and loyalties",
+   "The crisis team decides what happens based on how well directives are written and justified"
+  ],
+  "runs": "Moderated caucuses dominate debate. Resolutions are replaced by directives and communiqués, which the Chair and crisis team process as the session runs. The Chair has wider discretion than in a General Assembly committee, and the crisis team's rulings on outcomes are final.",
+  "prep": [
+   "Your character's story, relationships, strengths and weaknesses in the epic",
+   "The politics of the kingdoms involved and who owes whom",
+   "A plan: what you want, and what you will trade for it",
+   "Short, specific directives: who does what, with which resources, and why"
+  ],
+  "topics": [
+   "The aftermath of the game of dice",
+   "Negotiations before Kurukshetra",
+   "Winning the allegiance of other kingdoms"
+  ],
+  "facts": [
+   [
+    "Outcome",
+    "Directives and communiqués"
+   ],
+   [
+    "Voting",
+    "Simple majority on committee directives"
+   ],
+   [
+    "Pace",
+    "Fast, unpredictable"
+   ],
+   [
+    "Recommended for",
+    "Quick thinkers who like strategy"
+   ]
+  ],
+  "blurb": "A live crisis set in the Mahabharata. Characters, alliances and directives.",
+  "meta": "Crisis · Fast-paced",
+  "tr": {
+   "fr": {
+    "name": "Comité de crise continue : Mahabharat Sabha",
+    "blurb": "Une crise en direct dans l'univers du Mahabharata. Personnages, alliances et directives.",
+    "meta": "Crise · Rythme rapide"
+   },
+   "hi": {
+    "name": "सतत संकट समिति: महाभारत सभा",
+    "blurb": "महाभारत की दुनिया में एक लाइव संकट। पात्र, गठबंधन और निर्देश।",
+    "meta": "संकट · तेज़ रफ़्तार"
+   }
+  },
+  "doesTitle": "How the crisis works",
+  "extra": ""
+ },
+ {
+  "slug": "unhrc",
+  "ab": "UNHRC",
+  "name": "United Nations Human Rights Council",
+  "tag": "Intergovernmental body · Human rights",
+  "lede": "Where states are held to account for how they treat people, and where every delegation has to defend its own record too.",
+  "about": "The Human Rights Council, based in Geneva, is responsible for promoting and protecting human rights around the world. It addresses violations, adopts resolutions on countries and themes, sets up commissions of inquiry and fact-finding missions, and reviews the human rights record of every UN Member State through the Universal Periodic Review. The General Assembly created it in 2006.",
+  "does": [
+   "Responds to human rights emergencies",
+   "Adopts resolutions on country situations and thematic issues",
+   "Creates investigations and appoints special rapporteurs",
+   "Runs the Universal Periodic Review of all Member States"
+  ],
+  "runs": "Standard DIADEM procedure with simple-majority voting. Resolutions are not legally binding but carry real political weight, so negotiation and wording matter.",
+  "prep": [
+   "A position paper",
+   "Your country's human rights record and its Universal Periodic Review recommendations",
+   "Treaties your country has signed or ratified",
+   "Where your country has voted on similar resolutions before"
+  ],
+  "topics": [
+   "Freedom of expression online",
+   "The rights of migrants and refugees",
+   "Accountability for violations in a specific country"
+  ],
+  "facts": [
+   [
+    "Outcome",
+    "Resolutions (non-binding)"
+   ],
+   [
+    "Voting",
+    "Simple majority"
+   ],
+   [
+    "Pace",
+    "Moderate, negotiation-heavy"
+   ],
+   [
+    "Recommended for",
+    "Intermediate delegates"
+   ]
+  ],
+  "blurb": "Human rights situations and themes, investigations and accountability.",
+  "meta": "Intergovernmental body · Intermediate",
+  "tr": {
+   "fr": {
+    "name": "Conseil des droits de l'homme des Nations Unies",
+    "blurb": "Situations et thèmes relatifs aux droits humains, enquêtes et responsabilité.",
+    "meta": "Organe intergouvernemental · Intermédiaire"
+   },
+   "hi": {
+    "name": "संयुक्त राष्ट्र मानवाधिकार परिषद",
+    "blurb": "मानवाधिकार की स्थितियाँ और विषय, जाँच और जवाबदेही।",
+    "meta": "अंतर-सरकारी निकाय · मध्यम स्तर"
+   }
+  },
+  "doesTitle": "What it does",
+  "extra": ""
+ },
+ {
+  "slug": "unga",
+  "ab": "UNGA",
+  "name": "United Nations General Assembly",
+  "tag": "Principal organ · Universal membership",
+  "lede": "Every Member State has a seat and one vote. Big blocs, big speeches, and the best place to learn how MUN works.",
+  "about": "The General Assembly is the main deliberative body of the United Nations, where every Member State has an equal vote. It can discuss any question within the scope of the Charter, approves the UN budget, and elects the non-permanent members of the Security Council. Its resolutions are recommendations rather than binding law, but they set the global agenda.",
+  "does": [
+   "Debates and makes recommendations on any issue within the Charter",
+   "Approves the UN budget and Member State contributions",
+   "Elects non-permanent members of the Security Council and members of other bodies",
+   "Admits new Member States on the Security Council's recommendation"
+  ],
+  "runs": "One country, one vote. Most decisions pass by simple majority. Important questions, such as recommendations on peace and security and budgetary matters, need a two-thirds majority of members present and voting (Article 18 of the Charter).",
+  "prep": [
+   "A position paper on each agenda item",
+   "Your country's regional group and voting bloc",
+   "Its past votes in the Assembly on the topic",
+   "Two or three operative clauses you want in the final resolution"
+  ],
+  "topics": [
+   "Financing sustainable development",
+   "Regulating lethal autonomous weapons",
+   "Climate-driven migration"
+  ],
+  "facts": [
+   [
+    "Outcome",
+    "Resolutions (recommendations)"
+   ],
+   [
+    "Voting",
+    "Simple or two-thirds majority"
+   ],
+   [
+    "Pace",
+    "Steady, bloc-driven"
+   ],
+   [
+    "Recommended for",
+    "First-time delegates"
+   ]
+  ],
+  "blurb": "Every Member State, one vote each. The best place to start.",
+  "meta": "Principal organ · Beginner-friendly",
+  "tr": {
+   "fr": {
+    "name": "Assemblée générale des Nations Unies",
+    "blurb": "Chaque État membre, une voix. Le meilleur point de départ.",
+    "meta": "Organe principal · Idéal pour débuter"
+   },
+   "hi": {
+    "name": "संयुक्त राष्ट्र महासभा",
+    "blurb": "हर सदस्य देश, हर एक का एक वोट। शुरुआत के लिए सबसे अच्छी जगह।",
+    "meta": "प्रमुख अंग · शुरुआत के लिए अच्छा"
+   }
+  },
+  "doesTitle": "What it does",
+  "extra": ""
+ }
+]

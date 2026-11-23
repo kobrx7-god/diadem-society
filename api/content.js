@@ -1,16 +1,42 @@
-// Public reads of site content, including committee pages, editable British Parliamentary motions and open training.
+// Public reads: committees, motions, documents, training, settings, search, sitemap, robots and health.
+// Everything here keeps working from the bundled starter content when the database is unavailable.
 const C = require('../lib/core');
-const Q = { committees: `select id,slug,ab,name,data,sort from committees where not hidden order by sort,id`,
-  motions: `select id,text,infoslide,cat,format,sort from motions where not hidden order by sort,id`,
-  docs: 'select id,title,kicker,version,body,sort from docs where published order by sort,id',
-  training: 'select id,track,title,summary,body,sort from training order by sort,id' };
+const xml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+const origin = (req, s) => s.siteUrl || `${String(req.headers['x-forwarded-proto'] || 'https').split(',')[0]}://${req.headers['x-forwarded-host'] || req.headers.host || 'localhost'}`;
+const plain = s => String(s ?? '').replace(/[#*_`>\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
+const blockText = b => Object.values(b || {}).map(v => typeof v === 'string' ? v : Array.isArray(v) ? v.map(x => typeof x === 'string' ? x : Object.values(x || {}).filter(y => typeof y === 'string').join(' ')).join(' ') : '').join(' ');
+const searchIndex = async () => {
+  const [pages, committees, motions, training, docs] = await Promise.all(['pages', 'committees', 'motions', 'training', 'docs'].map(C.content));
+  return [
+    ...pages.map(p => ({ k: 'Page', t: p.title, u: '/' + p.slug + '/', x: plain(((p.data || {}).description || '') + ' ' + ((p.data || {}).blocks || []).map(blockText).join(' ')).slice(0, 1500) })),
+    ...committees.map(c => ({ k: 'Committee', t: `${c.ab} · ${c.name}`, u: '/#committee-' + c.slug, x: plain([c.blurb, c.lede, c.tag, (c.topics || []).join(' ')].join(' ')).slice(0, 1200) })),
+    ...training.map(m => ({ k: 'Training', t: m.title, u: '/training/#m' + m.id, x: plain(m.track + ' ' + m.summary + ' ' + m.body).slice(0, 1500) })),
+    ...docs.map(d => ({ k: 'Document', t: d.title, u: '/#docs', x: plain(d.kicker + ' ' + d.body).slice(0, 1200) })),
+    ...motions.map(m => ({ k: 'Motion', t: m.text, u: '/#practice', x: plain([m.cat, m.format, m.infoslide].join(' ')).slice(0, 400) })),
+    { k: 'Page', t: 'Apply to the team (USG, Executive Board, Adjudicator)', u: '/apply/', x: 'application apply recruitment under-secretary-general chair adjudicator judge status' },
+    { k: 'Page', t: 'Training', u: '/training/', x: 'modules learn practice delegates speakers chairs' },
+  ];
+};
 module.exports = async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  try { await C.init(); const e = (req.query || {}).e;
-    if (e === 'settings') return res.status(200).json(C.publicSettings(await C.getSettings()));
-    if (!Q[e]) return res.status(404).json({ error: 'Unknown content.' });
-    const rows = (await C.db().query(Q[e])).rows;
-    if (e === 'committees') return res.status(200).json(rows.map(r => ({ ...r.data, id: r.id, slug: r.slug || r.data.slug, ab: r.ab, name: r.name, sort: r.sort })));
-    res.status(200).json(rows);
+  const e = (req.query || {}).e;
+  try {
+    if (e === 'health') { let ok = false, note = '';
+      try { await C.init(); await C.db().query('select 1'); ok = true; } catch (x) { note = x.message; }
+      res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ ok: true, database: ok ? 'connected' : C.hasDb() ? 'unreachable' : 'not configured', note: ok ? undefined : note, time: new Date().toISOString() }); }
+    const settings = await C.settingsOrDefault();
+    if (e === 'robots') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.status(200).end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /applications/\nDisallow: /registrations/\nDisallow: /sessions/\nDisallow: /placards/\nDisallow: /notices/\nDisallow: /ai/\nSitemap: ${origin(req, settings)}/sitemap.xml\n`); }
+    if (e === 'sitemap') { const o = origin(req, settings), pages = await C.content('pages');
+      const urls = ['/', '/training/', '/apply/', ...pages.map(p => '/' + p.slug + '/')];
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=600');
+      return res.status(200).end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${xml(o + u)}</loc></url>`).join('\n')}\n</urlset>\n`); }
+    res.setHeader('Cache-Control', 'no-store');
+    if (e === 'settings') return res.status(200).json(C.publicSettings(settings));
+    if (e === 'search') return res.status(200).json(await searchIndex());
+    if (e === 'training') { const u = await C.userOf(req).catch(() => null);
+      if (u) { try { return res.status(200).json((await C.db().query('select id,track,title,summary,body,sort,staff from training order by sort,id')).rows); } catch {} }
+      return res.status(200).json(await C.content('training')); }
+    if (!['committees', 'motions', 'docs'].includes(e)) return res.status(404).json({ error: 'Unknown content.' });
+    res.status(200).json(await C.content(e));
   } catch (err) { console.error(err); res.status(500).json({ error: 'Content error.' }); }
 };

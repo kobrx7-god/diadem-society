@@ -5,16 +5,11 @@ services:
     plan: free
     buildCommand: npm install
     startCommand: node server.js
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
         sync: false
-      - key: SESSION_SECRET
-        generateValue: true
       - key: GEMINI_API_KEYS
-        sync: false
-      - key: SG_INITIAL_PASSWORD_1
-        sync: false
-      - key: SG_INITIAL_PASSWORD_2
         sync: false

@@ -4,32 +4,31 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (c, o) => res.status(c).json(o);
   try {
-    if (!process.env.SESSION_SECRET || !process.env.DATABASE_URL) return send(500, { error: 'Account service is not configured.' });
-    await C.init();
+    try { await C.init(); } catch (e) { const a0 = (req.query && req.query.a); if (a0 === 'me') return send(200, { user: null, offline: true }); return send(503, { error: 'Staff sign-in is unavailable: ' + e.message }); }
     const b = req.method === 'POST' ? await C.bodyOf(req) : {}, a = (req.query && req.query.a) || b.a, D = C.db();
-    if (a === 'me') return send(200, { user: C.pub(await C.userOf(req)) });
+    if (a === 'me') { const u = await C.userOf(req), o = C.pub(u); if (u && u.role === 'sg') o.newApplications = (await D.query("select count(*)::int n from applications where status='new'")).rows[0].n; return send(200, { user: o }); }
     if (a === 'logout') { C.setCookie(res, '', 0); return send(200, { ok: true }); }
     if (a === 'login') {
       const handle = String(b.login || '').trim().toLowerCase().replace(/^@/, ''), pw = String(b.password || ''), type = String(b.type || '');
-      if (!C.ROLES.includes(type) || !handle || !pw) return send(400, { error: 'Enter your handle and password.' });
-      if (C.limited('login:' + (req.headers['x-forwarded-for'] || req.socket.remoteAddress), 30, 15 * 60e3)) return send(429, { error: 'Too many attempts. Try again later.' });
+      if ((type && !C.ROLES.includes(type)) || !handle || !pw) return send(400, { error: 'Enter your handle and password.' });
+      if (C.limited('login:' + C.ipOf(req), 30, 15 * 60e3)) return send(429, { error: 'Too many attempts. Try again later.' });
       const { rows: [u] } = await D.query('select * from users where handle=$1', [handle]);
       if (!u || !u.active) { await C.checkPw(pw, C.DUMMY); return send(401, BAD); }
       if (u.locked_until && new Date(u.locked_until) > new Date()) return send(429, { error: 'Account locked for 15 minutes after repeated failures.' });
-      if (!(await C.checkPw(pw, u.pass)) || type !== u.role) {
+      if (!(await C.checkPw(pw, u.pass)) || (type && type !== u.role)) {
         const f = u.fails + 1; await D.query('update users set fails=$2, locked_until=$3 where id=$1', [u.id, f >= 5 ? 0 : f, f >= 5 ? new Date(Date.now() + 15 * 60e3) : null]);
         return send(401, BAD);
       }
-      await D.query('update users set fails=0, locked_until=null where id=$1', [u.id]);
+      await D.query('update users set fails=0, locked_until=null, last_login=now() where id=$1', [u.id]); C.audit(u.handle, 'sign-in', '');
       C.startSession(res, u); return send(200, { user: C.pub(u) });
     }
     if (a === 'password') {
       const u = await C.userOf(req); if (!u) return send(401, { error: 'Sign in required.' });
       const cur = String(b.current || ''), next = String(b.next || '');
       if (!(await C.checkPw(cur, u.pass))) return send(401, { error: 'Current password is incorrect.' });
-      if (next.length < 16 || next === cur) return send(400, { error: 'Choose a new password of at least 16 characters, different from your current password.' });
+      if (next.length < C.MIN_PW || next === cur) return send(400, { error: `Choose a new password of at least ${C.MIN_PW} characters, different from your current password.` });
       const { rows: [n] } = await D.query('update users set pass=$2, pv=pv+1, must_change=false, fails=0 where id=$1 returning *', [u.id, await C.hashPw(next)]);
-      C.startSession(res, n); return send(200, { user: C.pub(n) });
+      C.audit(n.handle, 'password-changed', ''); C.startSession(res, n); return send(200, { user: C.pub(n) });
     }
     send(400, { error: 'Unknown action.' });
   } catch (e) { console.error(e); send(500, { error: 'Account service error.' }); }

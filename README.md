@@ -1,77 +1,57 @@
 # DIADEM Society site
 
-A trilingual public Society site and staff workspace, designed to run on Render or Vercel. The public Society page, open training library, registration form, staff tools and visual page editor are part of the same project.
+A public DIADEM Society site and staff workspace for Render or Vercel, using one shared PostgreSQL database for sign-ins, applications and editable content.
 
-## What changed in this version
+## Included
 
-- **Training is open to everyone.** `/training/` and its modules can be read without signing in.
-- **Secretary-Generals can edit every committee**, including the five committees that used to be fixed in the home page. Committee descriptions, agenda topics, procedure, preparation notes, facts, public visibility, order and French/Hindi card labels are editable.
-- **British Parliamentary motion bank is editable.** Each entry can include a format, category, info slide, order and visibility. Updates appear in the public practice room and on Resources pages without a code change.
-- **Visual page editor:** create a page, drag its sections into order, edit text and images in forms, preview desktop or phone size, and publish. Add nested paths such as `/conference/teams/`. The public Schedule, Executive Board and Resources pages are included as editable starts. They intentionally do not invent event dates or staff appointments.
-- **Screenshot-inspired top bar:** a single-row, horizontally scrollable set of dark pill links with a fine gold circuit pattern and a pink active link. SGs can change its labels, links, order and visibility, plus an announcement banner and Register button.
-- **Edit history:** earlier saves are kept so SGs can restore a previous version.
-- **Shared data:** the Render and Vercel copies read and write the same PostgreSQL database when configured with the same `DATABASE_URL`. Admin changes then appear on both sites immediately. Push code changes to the same GitHub repository connected to both hosts to publish the same version on both.
+- **Natural SF Pro navigation:** the dark pill-and-circuit links now sit in the site header in normal page flow, rather than covering the page. The active link is pink. The navigation and announcements are editable by SGs.
+- **50 preset accounts for each role:** 50 EB, 50 Adjudicator and 50 USG profiles, plus the two Secretary-General accounts. Unique first-time passwords are in the separate `DIADEM-staff-logins.csv` file; the site includes only salted password hashes, never the plaintext passwords. Every person is prompted to choose a new password at first sign-in.
+- **Applications:** anyone can apply for USG, EB or Adjudicator. Applicants receive a reference for status checks. SGs have a private inbox for search, filters, notes, ratings and decisions; accepting an applicant assigns an unused preset login and generates a one-time password.
+- **Open training:** modules work without sign-in and fall back to bundled training content if the database is temporarily unreachable.
+- **Editable site content:** SGs can edit all committees and BP debate topics, publish documents, and create pages with a visual block editor, nested paths, phone/desktop previews and version restore.
+- **Search and operations:** the public site has keyboard-searchable results, `/health` reports whether the database is connected, `/robots.txt` and `/sitemap.xml` are served, and the SG Activity view logs important changes.
+- **Graceful public fallback:** the homepage content, training and seeded custom pages continue to render from bundled content if the database is unavailable. Sign-in, applications and saving edits do require the database.
 
-## Existing Secretary-General accounts
+## Staff accounts and passwords
 
-The first database setup creates these two SG accounts (the original project already seeds them):
+The handles for the preset profiles are `eb-01` through `eb-50`, `adj-01` through `adj-50`, and `usg-01` through `usg-50`. The two SG handles are `diadem-sec-01` and `diadem-sec-02`.
 
-| Handle | Name | Role |
-| --- | --- | --- |
-| `diadem-sec-01` | Anmol Kabra | Secretary-General |
-| `diadem-sec-02` | Khushagra Singh | Secretary-General |
+Keep `DIADEM-staff-logins.csv` private and outside the public website or source-control repository. Distribute each login privately to the intended person, and have them change its password at first sign-in. If the two SG accounts already exist in your database, their current passwords are generally preserved; the CSV notes that the SG passwords only apply to a new database or an account still requiring its first password change. You can securely reset any account from **Admin → Accounts**.
 
-Both accounts require a password change at first sign-in. For a **new database**, set two different, strong values of at least 16 characters for `SG_INITIAL_PASSWORD_1` and `SG_INITIAL_PASSWORD_2` before the first database request. They are hashed before storage and are not kept in the source files. Keep them in your approved password manager and change them at first sign-in. If these accounts already exist in your database, their passwords are not overwritten by this update; reset any legacy initial passwords before sharing the site. New and changed passwords must be at least 16 characters.
+Passwords are not embedded in public HTML. Putting reusable credentials in HTML would let anyone inspect the page source and take over the accounts. The bundled profiles give you the no-manual-account-creation workflow without exposing the passwords to every visitor.
 
-A visible **Staff sign in** button is on the public top bar. The role choice is checked against the account; it is not an access grant. The Admin editor remains SG-only.
+## Publish on Render and Vercel
 
-## Publishing on both hosts with shared updates
+1. Put the project in one repository connected to both hosts.
+2. Create one PostgreSQL database that both hosts can reach. Set its connection string as `DATABASE_URL` in Render and Vercel. Use the same database on both; separate databases do not share edits or applications.
+3. Deploy the project to Render using the included Blueprint, and import the same repository into Vercel. Account profiles and initial passwords seed automatically the first time a host reaches a fresh database. No staff-password or session-secret environment variables are required; the shared database keeps the session signing key.
+4. Add `GEMINI_API_KEYS` on both hosts only if you want DIADEM.ai enabled.
+5. Keep `DIADEM-staff-logins.csv` offline/private. Sign in with an SG account, change its password, and test the public training page, a sample application, a custom page and an Admin save.
 
-1. Push this project to one private GitHub repository.
-2. Create one PostgreSQL database reachable from both Render and Vercel (for example, an external Neon or Supabase database). Copy its connection string.
-3. Before the first request to a new database, set two unique 16+ character values for `SG_INITIAL_PASSWORD_1` and `SG_INITIAL_PASSWORD_2` in Render's environment settings. Connect the same repository to Render and deploy the Blueprint. Set `DATABASE_URL` to the shared database URL. Render generates `SESSION_SECRET` for the first deployment; copy its exact value into Vercel as well.
-4. Import the same repository into Vercel. Set the **same** `DATABASE_URL`, `SESSION_SECRET`, `SG_INITIAL_PASSWORD_1` and `SG_INITIAL_PASSWORD_2` values there. Add `GEMINI_API_KEYS` if DIADEM.ai should be enabled.
-5. Push code changes to GitHub so both deployments update. Content saved through Admin is shared through PostgreSQL and normally appears on the other host as soon as the page is refreshed.
-6. In each host's environment settings, add `GEMINI_API_KEYS` if the server-side DIADEM.ai assistant is needed. It is optional; the rest of the site works without it.
-7. Visit each public URL, complete the password change for both SG accounts, test training, a registration, a custom page and the Admin save flow.
+The database must be externally reachable from both providers. A private Render-only database address will not work from Vercel. If the database goes down, the public pages have fallback content; staff sign-in and new applications will pause until the database returns.
 
-`DATABASE_URL` must be externally reachable from both hosts. A Render-only managed database using its private/internal URL will not be reachable from Vercel, and separate Render/Vercel databases will **not** share updates. Do not paste credentials into source files or commit `.env` files.
+## Applications
+
+The public form is at `/apply/`; candidates can check their status using their reference and email. SGs review applications at `/applications/`, where they can open or close each role, set a closing date, search and filter the inbox, record private notes, and issue a staff login on acceptance. New submissions appear in the SG inbox and the staff menu shows a new-application count.
+
+Before opening applications, confirm that the consent text and your retention/deletion process meet the school's privacy requirements. The form collects contact details and application responses; do not request sensitive personal information.
 
 ## SG visual editor
 
-Open `/admin/` and choose **Pages & look**:
+Open `/admin/` and use **Pages & look** to create or publish pages, reorder sections, preview phone/desktop layouts, and update the nav labels, destinations and announcement. Other tabs edit committees, debate topics, training, documents and staff accounts. Uploaded files for public pages are public and limited to 4 MB.
 
-- **Create a page** and pick a starter layout. Use a URL path such as `resources`, `schedule`, or `conference/teams`.
-- Add headings, formatted text, images, links, cards, people, schedules, callouts, FAQs, countdowns, video, statistics, live committee lists, live BP motion lists, or dividers.
-- Drag blocks to reorder them or use the up/down buttons. The preview can switch between desktop and phone widths.
-- Click **Save changes**. Only published pages are public. Existing pages are available under the link list and can also be added to the top bar.
-- Upload a PNG, JPG, WebP or AVIF picture, or a PDF / Office document up to 4 MB. Uploaded files are public. You can also provide an HTTPS image address.
-- **Site navigation & announcement** controls the public top bar, announcement and Register link. Use relative links such as `/#register` for the public home page, or `/schedule/` for an editor page.
-
-Committee and debate topic edits are in their own tabs. Training modules can be edited in **Training** and are public. The Documents tab manages additional public documents; the original five long-form documents remain part of the Society page.
-
-## Staff roles
-
-| Role | Main access |
-| --- | --- |
-| EB | Training, Sessions, Notices (read), DIADEM.ai |
-| Adj | Training, Notices (read), DIADEM.ai |
-| USG | Staff pages, Placards, Registrations, publish notices and upload notice attachments |
-| SG | Everything, including accounts and all public site editing |
+The Schedule, Executive Board and Resources pages are editable starter pages. Add confirmed dates, appointments and school-approved registration/privacy information before public promotion; no real dates or appointments have been invented.
 
 ## Configuration
 
-- `DATABASE_URL` — shared PostgreSQL connection string.
-- `SESSION_SECRET` — long random session-signing secret; use the same value on both hosts.
-- `SG_INITIAL_PASSWORD_1` and `SG_INITIAL_PASSWORD_2` — unique 16+ character passwords for the first creation of the two SG accounts. Required only before seeding a new database; never store them in code.
-- `GEMINI_API_KEYS` — optional comma-separated Google AI keys, server-side only.
-- `GEMINI_MODELS` — optional comma-separated model preference list.
+- `DATABASE_URL` — the single required connection setting for persistent accounts, applications and shared edits.
+- `GEMINI_API_KEYS` — optional server-side Google AI keys.
+- `GEMINI_MODELS` — optional model preference list.
 
-Registration information includes personal details. Publish a privacy notice with the retention/contact details your school requires, and confirm the registration consent text is approved before opening sign-ups.
+Registration information includes personal details. Publish the privacy information and consent text required by your school before accepting sign-ups.
 
 ## Notes
 
-- Render runs `node server.js`; Vercel routes dynamic pages through `api/page.js` and serves the same static assets.
-- Fonts currently include Apple SF Pro and New York font files. Verify your rights to publicly host those fonts before production.
-- Uploaded notice attachments are stored in Postgres. Large attachment downloads are more suitable on Render because of Vercel response-size limits.
-- The page editor only embeds HTTPS video from YouTube, Vimeo or Google Drive. External image/video providers may apply their own privacy policies.
+- Render runs `node server.js`. Vercel uses the included function routes and rewrites. Both must point at the same database to share content.
+- I could not test a live sign-in or database save without your hosted database. `/health` shows whether each deployment can reach it.
+- The font files include Apple SF Pro and New York. Verify the rights to host them publicly before launch.

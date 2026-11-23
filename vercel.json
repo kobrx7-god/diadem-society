@@ -8,6 +8,34 @@
   },
   "rewrites": [
     {
+      "source": "/health",
+      "destination": "/api/content?e=health"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/api/content?e=robots"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/content?e=sitemap"
+    },
+    {
+      "source": "/apply",
+      "destination": "/apply.html"
+    },
+    {
+      "source": "/apply/:path*",
+      "destination": "/apply.html"
+    },
+    {
+      "source": "/applications",
+      "destination": "/api/page?name=applications"
+    },
+    {
+      "source": "/applications/:path*",
+      "destination": "/api/page?name=applications"
+    },
+    {
       "source": "/api/notices/:id",
       "destination": "/api/notices?id=:id"
     },

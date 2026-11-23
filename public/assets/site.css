@@ -1,6 +1,6 @@
 /* DIADEM shared public styles: top bar (pill strip), banner, custom pages built in the visual editor. */
 :root{--ink:#0e0608;--ink-2:#1a0b0f;--ink-3:#2a1117;--paper:#f3e9d6;--muted:#b49c9a;--line:rgba(243,233,214,.11);--line-2:rgba(243,233,214,.22);
-  --brass:#d4a94a;--ember:#d8263b;--azure:#efc56b;--ok:#5fd39a;--nav-on:#d8263b;
+  --brass:#d4a94a;--ember:#d8263b;--azure:#efc56b;--ok:#5fd39a;--nav-on:#ff3d9a;
   --display:"Anthropic Serif Display DU","Anthropic Serif Text DU",serif;--serif2:"New York DU","Anthropic Serif Text DU",serif;--body:"SF Pro DU",sans-serif;
   --circuit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='48' viewBox='0 0 140 48'%3E%3Cg fill='none' stroke='%23d4a94a' stroke-width='1'%3E%3Cpath d='M0 10h22l6 6h18M46 16v14h20l8-8h26M100 22V6h18l6 6h16M0 38h14l6-6h22M70 48V36h18M112 48V34l8-8h20'/%3E%3C/g%3E%3Cg fill='%23d4a94a'%3E%3Ccircle cx='46' cy='16' r='1.8'/%3E%3Ccircle cx='100' cy='22' r='1.8'/%3E%3Ccircle cx='42' cy='32' r='1.8'/%3E%3Ccircle cx='88' cy='36' r='1.8'/%3E%3Ccircle cx='120' cy='26' r='1.8'/%3E%3C/g%3E%3C/svg%3E")}
 
@@ -27,6 +27,15 @@
 .sx-logo{display:inline-block;width:36px;aspect-ratio:505/515;background:url(/assets/logo.webp) center/contain no-repeat;flex:none}
 .sx-reg{font:600 14px/1 var(--body);color:var(--ink);background:var(--brass);text-decoration:none;padding:11px 18px;border-radius:999px;white-space:nowrap}
 .sx-reg:hover{box-shadow:0 8px 30px -10px var(--brass)}
+.sx-actions{display:flex;align-items:center;gap:6px;margin-left:auto;font-family:var(--body)}
+.sx-actions .t-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:7px 10px;font:600 12px/1 var(--body);white-space:nowrap;cursor:pointer;text-decoration:none}
+.sx-actions .t-btn:hover{color:var(--brass);border-color:var(--brass)}
+.sx-actions .t-gold{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+.sx-actions .t-gold:hover{color:var(--ink)}
+.sx-actions .t-icon{padding:7px 8px}
+.sx-actions .t-dot{font-style:normal;color:var(--nav-on);font-size:11px}
+@media(max-width:600px){.sx-actions{gap:4px}.sx-actions .t-btn{padding:7px 8px;font-size:11px}.sx-actions .t-gold{display:none}}
+
 .sx-banner{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;padding:9px 16px;font:500 14px/1.4 var(--body);text-align:center;background:color-mix(in srgb,var(--brass) 16%,var(--ink));color:var(--paper);border-bottom:1px solid color-mix(in srgb,var(--brass) 40%,transparent)}
 .sx-banner.crimson{background:color-mix(in srgb,var(--ember) 22%,var(--ink));border-color:color-mix(in srgb,var(--ember) 45%,transparent)}
 .sx-banner.green{background:color-mix(in srgb,var(--ok) 15%,var(--ink));border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
@@ -37,7 +46,7 @@
 .sx-foot div{display:flex;gap:12px;align-items:center}.sx-foot nav{display:flex;flex-wrap:wrap;gap:18px}.sx-foot a{color:var(--muted);text-decoration:none}.sx-foot a:hover{color:var(--paper)}
 
 /* ---------- custom pages ---------- */
-.dp-body{margin:0;padding-top:calc(env(safe-area-inset-top,0px) + var(--od-h,48px));background:var(--ink);color:var(--paper);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
+.dp-body{margin:0;padding-top:0;background:var(--ink);color:var(--paper);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased;min-height:100vh}
 .dp{max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,56px) max(16px,env(safe-area-inset-left,0px)) 40px;display:grid;gap:clamp(28px,4vw,44px)}
 .dp a{color:var(--brass)}
 .dp h1,.dp h2,.dp h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.08;text-wrap:balance;letter-spacing:-.01em}

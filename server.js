@@ -1,17 +1,55 @@
-// Render entry point. On Vercel, the static files in /public and functions in /api are served directly.
-const express = require('express'), path = require('path'), compression = require('compression');
-const app = express(), pub = path.join(__dirname, 'public');
-const fn = f => require('./api/' + f), mount = (p, f) => app.all(p, (req, res, next) => {
-  req.query = Object.assign({}, req.query || {}, req.params || {}); Promise.resolve(fn(f)(req, res)).catch(next);
+// Render entry point. Public paths, tool routes and serverless-style API handlers are explicit to avoid Render's catch-all swallowing page paths.
+const express = require('express');
+const compression = require('compression');
+const path = require('path');
+const app = express();
+const root = __dirname;
+const api = file => require(path.join(root, 'api', file));
+const setQuery = (req, add) => Object.defineProperty(req, 'query', { value: { ...req.query, ...add }, configurable: true, writable: true });
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(compression());
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
 });
-app.disable('x-powered-by'); app.set('trust proxy', 1);
-app.use(compression()); app.use(express.json({ limit: '2mb' })); app.use(express.text({ type: 'text/plain', limit: '2mb' }));
-mount('/api/account', 'account'); mount('/api/admin', 'admin'); mount('/api/content', 'content'); mount('/api/ai', 'ai');
-mount('/api/registrations', 'registrations'); mount('/api/notices/:id?', 'notices'); mount('/api/files/:id?/:part?', 'files');
-app.use(express.static(pub, { extensions: ['html'] }));
-for (const n of ['training', 'sessions', 'placards', 'notices', 'registrations', 'ai', 'admin'])
-  app.get([`/${n}`, `/${n}/*`], (req, res, next) => { req.query = Object.assign({}, req.query, { name: n }); fn('page')(req, res, next); });
-// Published visual-editor pages can use a path or nested subdirectory (for example /conference/teams/).
-app.get('*', (req, res, next) => { req.query = Object.assign({}, req.query, { name: 'custom', slug: req.path }); fn('page')(req, res, next); });
-app.use((e, req, res, next) => { console.error(e); if (!res.headersSent) res.status(500).json({ error: 'Server error.' }); });
-app.listen(process.env.PORT || 3000, () => console.log('DIADEM listening'));
+app.use(express.json({ limit: '2mb', type: ['application/json', 'application/*+json'] }));
+app.use(express.static(path.join(root, 'public'), { index: false, maxAge: '5m', fallthrough: true }));
+const mount = (url, file, method = 'all', adapt) => app[method](url, (req, res, next) => {
+  if (adapt) adapt(req);
+  return Promise.resolve(api(file)(req, res)).catch(next);
+});
+mount('/api/account', 'account');
+mount('/api/admin', 'admin');
+mount('/api/content', 'content');
+mount('/api/apply', 'apply');
+mount('/api/registrations', 'registrations');
+mount('/api/ai', 'ai');
+mount('/api/files', 'files');
+mount('/api/files/:id/:part?', 'files', 'all', req => { setQuery(req, { id: req.params.id, part: req.params.part }); });
+mount('/api/notices', 'notices');
+mount('/api/notices/:id', 'notices', 'all', req => { setQuery(req, { id: req.params.id }); });
+app.get('/health', (req, res, next) => { setQuery(req, { e: 'health' }); return Promise.resolve(api('content')(req, res)).catch(next); });
+app.get('/robots.txt', (req, res, next) => { setQuery(req, { e: 'robots' }); return Promise.resolve(api('content')(req, res)).catch(next); });
+app.get('/sitemap.xml', (req, res, next) => { setQuery(req, { e: 'sitemap' }); return Promise.resolve(api('content')(req, res)).catch(next); });
+app.get('/', (req, res) => res.sendFile(path.join(root, 'public', 'index.html')));
+app.get(['/apply', '/apply/*'], (req, res) => res.sendFile(path.join(root, 'public', 'apply.html')));
+const privatePage = (name, method = 'get') => app[method]([`/${name}`, `/${name}/*`], (req, res, next) => {
+  setQuery(req, { name }); return Promise.resolve(api('page')(req, res)).catch(next);
+});
+for (const name of ['training', 'sessions', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
+app.get('/healthz', (req, res) => res.status(200).json({ ok: true, service: 'diadem' }));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API route not found.' });
+  setQuery(req, { name: 'custom', slug: decodeURIComponent(req.path).replace(/^\/+|\/+$/g, '') });
+  return Promise.resolve(api('page')(req, res)).catch(next);
+});
+app.use((err, req, res, next) => {
+  console.error('Request error:', err && (err.stack || err.message || err));
+  if (res.headersSent) return next(err);
+  res.status(500).type('text').send('The page could not be served. Please refresh or try again later.');
+});
+const port = Number(process.env.PORT) || 10000;
+if (require.main === module) app.listen(port, '0.0.0.0', () => console.log(`DIADEM ready on ${port}`));
+module.exports = app;

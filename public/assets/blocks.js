@@ -122,7 +122,7 @@
     stats: b => `<div class="b-stats">${(b.items || []).map(x => `<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`,
     committees: (b, ctx) => { const only = String(b.only || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
       const list = (ctx.committees || []).filter(c => !only.length || only.includes(String(c.ab).toUpperCase()));
-      return list.length ? `<div class="b-cards b-cmts" style="--cols:3">${list.map(c => `<a class="b-card" href="/#committee-${esc(c.slug)}"><span class="b-ab">${esc(c.ab)}</span><h3>${esc(c.name)}${c.sub ? ': ' + esc(c.sub) : ''}</h3>${c.blurb ? `<p>${esc(c.blurb)}</p>` : ''}${c.meta ? `<span class="b-tag">${esc(c.meta)}</span>` : ''}</a>`).join('')}</div>` : '<div class="b-empty">No committees to show</div>'; },
+      return list.length ? `<div class="b-cards b-cmts" style="--cols:3">${list.map(c => `<a class="b-card" href="/committees/${esc(c.slug)}/"><span class="b-ab">${esc(c.ab)}</span><h3>${esc(c.name)}${c.sub ? ': ' + esc(c.sub) : ''}</h3>${c.blurb ? `<p>${esc(c.blurb)}</p>` : ''}${c.meta ? `<span class="b-tag">${esc(c.meta)}</span>` : ''}</a>`).join('')}</div>` : '<div class="b-empty">No committees to show</div>'; },
     motions: (b, ctx) => { const f = String(b.format || '').trim().toLowerCase(), c = String(b.cat || '').trim().toLowerCase();
       const list = (ctx.motions || []).filter(m => (!f || String(m.format).toLowerCase() === f) && (!c || String(m.cat).toLowerCase() === c));
       if (!list.length) return '<div class="b-empty">No motions to show</div>';

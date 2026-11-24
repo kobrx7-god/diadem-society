@@ -52,6 +52,14 @@
       "destination": "/api/files?id=:id"
     },
     {
+      "source": "/committees",
+      "destination": "/api/page?name=committees"
+    },
+    {
+      "source": "/committees/:slug*",
+      "destination": "/api/page?name=committees&slug=:slug*"
+    },
+    {
       "source": "/training/:path*",
       "destination": "/api/page?name=training"
     },

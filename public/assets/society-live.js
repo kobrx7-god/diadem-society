@@ -2,10 +2,9 @@
 (async () => {
   const { esc, md, api } = window.OD || {};
   if (!api) return;
-  let committees = [], motions = [], docs = [];
-  try { [committees, motions, docs] = await Promise.all(['committees', 'motions', 'docs'].map(e => api('/api/content?e=' + e))); }
+  let motions = [], docs = [];
+  try { [motions, docs] = await Promise.all(['motions', 'docs'].map(e => api('/api/content?e=' + e))); }
   catch { return; }
-  if (window.DIADEM_SET_COMMITTEES) window.DIADEM_SET_COMMITTEES(committees);
   if (window.DIADEM_SET_MOTIONS) window.DIADEM_SET_MOTIONS(motions);
 
   const st = document.createElement('style');

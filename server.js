@@ -39,6 +39,10 @@ const privatePage = (name, method = 'get') => app[method]([`/${name}`, `/${name}
   setQuery(req, { name }); return Promise.resolve(api('page')(req, res)).catch(next);
 });
 for (const name of ['training', 'sessions', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
+app.get(['/committees', '/committees/*'], (req, res, next) => {
+  let slug = ''; try { slug = decodeURIComponent(req.path).replace(/^\/committees\/?/, '').replace(/\/+$/, ''); } catch { return res.status(404).type('text').send('Not found'); }
+  setQuery(req, { name: 'committees', slug }); return Promise.resolve(api('page')(req, res)).catch(next);
+});
 app.get('/healthz', (req, res) => res.status(200).json({ ok: true, service: 'diadem' }));
 app.get('*', (req, res, next) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'API route not found.' });

@@ -175,20 +175,8 @@ html[lang="hi"] .skills{font-family:var(--body);font-size:13px}
 .house .btn{justify-self:start}
 .house.du .btn{--c:var(--ember);color:var(--paper)}.house.mun .btn{--c:var(--azure)}
 
-/* ---------- COMMITTEES ---------- */
-.committees{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-@media (max-width:1100px){.committees{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.committees{grid-template-columns:1fr}}
-.cmt{--mx:50%;--my:0%;position:relative;border:1px solid var(--line);border-radius:18px;padding:24px 22px 20px;background:linear-gradient(180deg,var(--ink-2),var(--ink));display:grid;gap:10px;grid-template-rows:auto auto 1fr auto;overflow:hidden;isolation:isolate;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
-.cmt::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--ember),var(--brass))}
-.cmt::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(360px circle at var(--mx) var(--my),rgba(216,38,59,.22),transparent 60%);opacity:0;transition:opacity .3s}
-.cmt:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--brass) 55%,transparent)}
-.cmt:hover::after{opacity:1}
-.cmt .ab{font-family:var(--display);font-size:clamp(36px,3.4vw,46px);line-height:1;color:var(--brass);letter-spacing:-.01em}
-.cmt .nm{font-weight:600;font-size:15px;line-height:1.35}
-.cmt p{color:var(--muted);font-size:14px;line-height:1.55}
-.cmt .meta{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ember);border-top:1px dashed var(--line-2);padding-top:12px;font-variant-numeric:tabular-nums}
-html[lang="hi"] .cmt .meta{letter-spacing:.02em;font-size:12px}
+/* ---------- COMMITTEES: this section is just a button; the pages live at /committees/ ---------- */
+.cmt-cta{display:flex;flex-wrap:wrap;gap:12px}
 
 /* ---------- SESSION FLOW ---------- */
 .tabs{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--ink-2);border:1px solid var(--line);margin-bottom:34px;position:relative;flex-wrap:wrap}
@@ -354,9 +342,6 @@ main,footer{position:relative;z-index:1}
 .acro-row span{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:860px){.acro-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* committee cards as links */
-a.cmt{text-decoration:none;color:inherit;grid-template-rows:auto auto 1fr auto auto}
-.cmt .go{font-size:13px;font-weight:600;color:var(--brass)}
 
 /* documents */
 .docs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -376,34 +361,6 @@ a.cmt{text-decoration:none;color:inherit;grid-template-rows:auto auto 1fr auto a
 .crumb{display:inline-flex;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:28px}
 .crumb:hover{color:var(--paper)}
 .lang-note{font-size:13px;color:var(--muted);border:1px solid var(--line-2);border-radius:10px;padding:10px 14px;margin-bottom:28px;display:inline-block}
-.cp-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:end;padding-bottom:36px;border-bottom:1px solid var(--line);margin-bottom:40px}
-@media (max-width:720px){.cp-head{grid-template-columns:1fr}}
-.cp-ab{font-family:var(--display);font-size:clamp(72px,13vw,176px);line-height:.85;color:var(--brass);letter-spacing:-.03em;text-shadow:0 10px 60px rgba(216,38,59,.35)}
-.cp-ht{display:grid;gap:12px;min-width:0}
-.cp-name{font-size:clamp(28px,3.6vw,46px);line-height:1.05}
-.cp-sub{font-family:var(--serif2);font-size:clamp(22px,2.4vw,30px);color:var(--ember)}
-.cp-lede{color:color-mix(in srgb,var(--paper) 82%,var(--muted));font-size:clamp(16px,1.6vw,19px);max-width:62ch}
-.cp-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(28px,5vw,64px);align-items:start}
-@media (max-width:900px){.cp-grid{grid-template-columns:1fr}}
-.cp-main{display:grid;gap:36px;min-width:0}
-.cp-sec{padding-block:0}
-.cp-sec h2{font-size:clamp(24px,2.4vw,30px);margin-bottom:12px}
-.cp-sec p,.cp-sec li{color:color-mix(in srgb,var(--paper) 84%,var(--muted));max-width:66ch}
-.cp-sec ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.cp-sec li{position:relative;padding-left:26px}
-.cp-sec li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;transform:rotate(45deg);background:var(--brass)}
-.cp-facts{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--od-h,0px) + 88px);border:1px solid color-mix(in srgb,var(--brass) 40%,var(--line));border-radius:20px;padding:24px;background:color-mix(in srgb,var(--ink-2) 88%,transparent);display:grid;gap:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-@media (max-width:900px){.cp-facts{position:static}}
-.cp-facts dl{margin:0;display:grid;gap:14px}
-.cp-facts dt{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.cp-facts dd{margin:2px 0 0;font-size:15px}
-.cp-facts .btn{justify-content:center}
-.cp-pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:64px}
-.cp-pn-a{border:1px solid var(--line);border-radius:16px;padding:18px 20px;text-decoration:none;display:grid;gap:4px;background:color-mix(in srgb,var(--ink-2) 80%,transparent);transition:border-color .2s;min-width:0}
-.cp-pn-a:last-child{text-align:right}
-.cp-pn-a:hover{border-color:var(--brass)}
-.cp-pn-a small{color:var(--muted);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.cp-pn-a b{font-family:var(--display);font-weight:400;font-size:clamp(18px,2vw,24px);color:var(--brass)}
 .doc-head{display:grid;gap:12px;padding-bottom:32px;border-bottom:1px solid var(--line);margin-bottom:40px}
 .doc-title{font-size:clamp(40px,6vw,76px);line-height:1}
 .doc-ver{color:var(--muted);font-size:14px}
@@ -523,22 +480,6 @@ section{padding-block:clamp(84px,11vw,140px)}
 .house-mark{width:56px;height:56px}
 .formats span{background:transparent}
 
-/* committees: 3 across, plus a "more might come" card */
-.committees{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media (max-width:980px){.committees{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.committees{grid-template-columns:minmax(0,1fr)}}
-.cmt{background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--ink) 84%,transparent));border-radius:20px;padding:26px 24px 22px;gap:10px;min-height:250px}
-.cmt::before{height:2px;opacity:.85}
-.cmt .ab{font-size:clamp(34px,3vw,42px)}
-.cmt .meta{color:var(--muted);letter-spacing:.14em}
-.cmt.more{border-style:dashed;border-color:var(--line-2);background:transparent;place-content:center;justify-items:start;grid-template-rows:none}
-.cmt.more::before{display:none}
-.cmt.more:hover{transform:none;border-color:color-mix(in srgb,var(--brass) 50%,transparent)}
-.cmt.more .plus{width:46px;height:46px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--brass) 60%,transparent);display:grid;place-items:center;color:var(--brass);font-size:24px;line-height:1;margin-bottom:6px;animation:breathe 3.6s ease-in-out infinite}
-@keyframes breathe{50%{transform:scale(1.08);border-color:var(--brass)}}
-.cmt.more .ab{color:var(--paper);font-size:clamp(28px,2.6vw,34px)}
-.cmt.more a.meta{display:block;text-decoration:none;transition:color .2s,border-color .2s}
-.cmt.more a.meta:hover,.cmt.more a.meta:focus-visible{color:var(--brass);border-top-color:color-mix(in srgb,var(--brass) 55%,transparent)}
 
 /* flow */
 .tabs{background:var(--surface)}
@@ -716,7 +657,7 @@ footer{border-top:1px solid var(--line)}
     <nav class="links" aria-label="Sections">
       <a href="/#about" data-i18n="nav.about">About</a>
       <a href="/#houses" data-i18n="nav.houses">The Houses</a>
-      <a href="/#committee-list" data-i18n="nav.com">Committees</a>
+      <a href="/committees/" data-i18n="nav.com">Committees</a>
       <a href="/#practice" data-i18n="nav.practice">Practice</a>
       <a href="/#docs" data-i18n="nav.docs">Documents</a>
       <a href="/#secretariat" data-i18n="nav.secretariat">Secretariat</a>
@@ -845,9 +786,9 @@ footer{border-top:1px solid var(--line)}
       <div class="sec-head">
         <span class="kicker" data-i18n="com.kicker">MUNSoc committees</span>
         <h2 class="h2" data-i18n="com.title">The committees we simulate</h2>
-        <p class="lead" data-i18n="com.body">Five committees for now. Open one to see what it does, how it runs at DIADEM and what to prepare. You don't pick a committee when you register.</p>
+        <p class="lead" data-i18n="com.body">Open a committee to see what it does, how it runs at DIADEM and what to prepare. You don't pick a committee when you register.</p>
       </div>
-      <div class="committees" id="cmtGrid"><a class="cmt" href="/#committee-unsc"><div class="ab">UNSC</div><div class="nm">United Nations Security Council</div><p>Peace and security, with binding resolutions and the veto.</p><div class="meta">Principal organ · Advanced</div><span class="go">View committee →</span></a><a class="cmt" href="/#committee-unicef"><div class="ab">UNICEF</div><div class="nm">United Nations Children's Fund</div><p>Children's rights: health, education, protection and emergencies.</p><div class="meta">Fund and programme · Beginner-friendly</div><span class="go">View committee →</span></a><a class="cmt" href="/#committee-ccc"><div class="ab">CCC</div><div class="nm">Continuous Crisis Committee: Mahabharat Sabha</div><p>A live crisis set in the Mahabharata. Characters, alliances and directives.</p><div class="meta">Crisis · Fast-paced</div><span class="go">View committee →</span></a><a class="cmt" href="/#committee-unhrc"><div class="ab">UNHRC</div><div class="nm">United Nations Human Rights Council</div><p>Human rights situations and themes, investigations and accountability.</p><div class="meta">Intergovernmental body · Intermediate</div><span class="go">View committee →</span></a><a class="cmt" href="/#committee-unga"><div class="ab">UNGA</div><div class="nm">United Nations General Assembly</div><p>Every Member State, one vote each. The best place to start.</p><div class="meta">Principal organ · Beginner-friendly</div><span class="go">View committee →</span></a><div class="cmt more"><span class="plus" aria-hidden="true">+</span><div class="ab">More might come</div><p>New committees are added as DIADEM grows. Nothing is promised; anything new is posted on the notice board.</p><a class="meta" href="/notices/" target="_blank" rel="noopener noreferrer">Watch the notice board</a></div></div>
+      <div class="cmt-cta"><a class="btn shine" href="/committees/"><span data-i18n="com.cta">See committees</span><span class="arrow" aria-hidden="true">→</span></a></div>
     </div>
   </section>
 
@@ -1224,8 +1165,9 @@ const GB = {
  "d3d":"Four per side, alternating Proposition and Opposition.",
  "d4d":"Short interjections offered during a speech. The speaker can accept or decline.",
  "d5d":"Judges decide which team won and explain why. That feedback is where you improve.",
- "com.body":"Five committees for now. Open one to see what it does, how it runs at DIADEM and what to prepare. You don't pick a committee when you register.",
+ "com.body":"Open a committee to see what it does, how it runs at DIADEM and what to prepare. You don't pick a committee when you register.",
  "com.view":"View committee",
+  "com.cta":"See committees",
  "c.UNSC":"United Nations Security Council",
  "c.UNSC.d":"Peace and security, with binding resolutions and the veto.",
  "c.UNSC.m":"Principal organ · Advanced",
@@ -1442,8 +1384,9 @@ const FR = { ...GB,
  "d3d":"Quatre par camp, en alternant Proposition et Opposition.",
  "d4d":"Brèves interventions proposées pendant un discours. L'orateur peut les accepter ou les refuser.",
  "d5d":"Les juges désignent l'équipe gagnante et expliquent pourquoi. C'est là qu'on progresse.",
- "com.body":"Cinq comités pour l'instant. Ouvrez-en un pour découvrir son rôle, son fonctionnement à DIADEM et ce qu'il faut préparer. Vous ne choisissez pas de comité à l'inscription.",
+ "com.body":"Ouvrez un comité pour découvrir son rôle, son fonctionnement à DIADEM et ce qu'il faut préparer. Vous ne choisissez pas de comité à l'inscription.",
  "com.view":"Voir le comité",
+  "com.cta":"Voir les comités",
  "c.UNSC":"Conseil de sécurité des Nations Unies",
  "c.UNSC.d":"Paix et sécurité, résolutions contraignantes et droit de veto.",
  "c.UNSC.m":"Organe principal · Avancé",
@@ -1648,8 +1591,9 @@ const HI = { ...GB,
  "d3d":"हर पक्ष से चार, पक्ष और विपक्ष बारी-बारी से।",
  "d4d":"भाषण के दौरान पूछे जाने वाले छोटे सवाल। वक्ता उन्हें स्वीकार या अस्वीकार कर सकता है।",
  "d5d":"जज बताते हैं कि कौन सी टीम जीती और क्यों। सुधार वहीं से आता है।",
- "com.body":"फ़िलहाल पाँच कमेटियाँ। किसी पर क्लिक करके देखें कि वह क्या करती है, DIADEM में कैसे चलती है और क्या तैयारी करनी है। पंजीकरण के समय आपको कोई कमेटी नहीं चुननी।",
+ "com.body":"किसी कमेटी को खोलकर देखें कि वह क्या करती है, DIADEM में कैसे चलती है और क्या तैयारी करनी है। पंजीकरण के समय आपको कोई कमेटी नहीं चुननी।",
  "com.view":"कमेटी देखें",
+  "com.cta":"कमेटियाँ देखें",
  "c.UNSC":"संयुक्त राष्ट्र सुरक्षा परिषद",
  "c.UNSC.d":"शांति और सुरक्षा, बाध्यकारी प्रस्ताव और वीटो।",
  "c.UNSC.m":"प्रमुख अंग · उन्नत",
@@ -1807,7 +1751,7 @@ function applyLang(next, animate){
   $$("[data-split]").forEach(el => splitWords(el, t(el.dataset.split)));
   $("#langCode").textContent = CODES[next];
   $$(".lang-menu button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.lang === next)));
-  buildMarquee(); renderCommittees(); renderFlow(curFlow, false); updateCard(); positionPill();
+  buildMarquee(); renderFlow(curFlow, false); updateCard(); positionPill();
   if (animate !== false) scramble($("#eyebrow"), t("hero.eyebrow"));
   if (curRoute) route(curRoute);
   if (typeof PR !== "undefined") renderPractice();
@@ -1871,30 +1815,6 @@ function buildMarquee(){ fillRow($("#mq1"), t("mq")); fillRow($("#mq2"), t("mq2"
   }
   if (!reduce) requestAnimationFrame(frame);
 })();
-
-/* ------------------------------ COMMITTEES ------------------------------ */
-const COMMITTEES = ["UNSC","UNICEF","CCC","UNHRC","UNGA"];
-function renderCommittees(){
-  const g = $("#cmtGrid"); g.textContent = "";
-  COMMITTEES.forEach(id => {
-    const d = COMMITTEE_PAGES[id] || {}; const tr = d.tr && (d.tr[lang] || d.tr[String(lang).slice(0,2)]) || {};
-    const c = document.createElement("a"); c.className = "cmt"; c.href = "#committee-" + (d.slug || id.toLowerCase());
-    const ab = document.createElement("div"); ab.className = "ab"; ab.textContent = d.ab || id;
-    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = tr.name || d.name || t("c." + id);
-    const p = document.createElement("p"); p.textContent = tr.blurb || d.blurb || t("c." + id + ".d");
-    const m = document.createElement("div"); m.className = "meta"; m.textContent = tr.meta || d.meta || t("c." + id + ".m");
-    const go = document.createElement("span"); go.className = "go"; go.textContent = t("com.view") + " →";
-    c.append(ab, nm, p, m, go);
-    c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); });
-    g.appendChild(c);
-  });
-  const more = document.createElement("div"); more.className = "cmt more";
-  const pl = document.createElement("span"); pl.className = "plus"; pl.textContent = "+"; pl.setAttribute("aria-hidden", "true");
-  const mab = document.createElement("div"); mab.className = "ab"; mab.textContent = t("com.more.t");
-  const mp = document.createElement("p"); mp.textContent = t("com.more.d");
-  const mm = document.createElement("a"); mm.className = "meta"; mm.href = DIADEM_CONFIG.noticeBoard; mm.target = "_blank"; mm.rel = "noopener noreferrer"; mm.textContent = t("com.more.m");
-  more.append(pl, mab, mp, mm); g.appendChild(more);
-}
 
 /* ------------------------------ SESSION FLOW ------------------------------ */
 let curFlow = "mun";
@@ -2162,65 +2082,6 @@ $("#again").addEventListener("click", () => {
   form.reset(); sid = uuid(); $("#stamp").classList.remove("on"); $("#cId").textContent = "DIA-····";
   $("#success").hidden = true; form.hidden = false; $("#formMsg").hidden = true; updateCard(); $("#f-name").focus();
 });
-
-/* ------------------------------ COMMITTEE PAGES (English) ------------------------------ */
-const COMMITTEE_PAGES = {
-  UNSC: {
-    slug: "unsc", ab: "UNSC", name: "United Nations Security Council",
-    tag: "Principal organ · Peace and security",
-    lede: "The Council that can order, not just recommend. Fifteen seats in the real world, a horseshoe table, and the veto hanging over every substantive vote.",
-    about: "Under the UN Charter, the Security Council has primary responsibility for the maintenance of international peace and security. It can investigate any dispute, call on the parties to settle it, impose sanctions, and authorise the use of force. It is the only UN body whose decisions Member States are obliged to carry out.",
-    does: ["Determines whether a threat to the peace or an act of aggression exists", "Recommends ways of settling disputes peacefully", "Imposes sanctions, arms embargoes and travel bans", "Establishes and renews peacekeeping operations", "Authorises the use of force under Chapter VII of the Charter"],
-    runs: "DIADEM's Rules of Procedure apply with Security Council voting. A substantive resolution passes with nine affirmative votes and no negative vote from a permanent member (China, France, Russia, the United Kingdom and the United States). A permanent member's abstention is not a veto. Procedural votes are not subject to the veto. The Chair may introduce crisis updates during the session.",
-    prep: ["A position paper on each agenda item", "Your country's past votes, vetoes and statements in the Council", "Who your allies are, and who can block you", "Draft operative clauses in Council language: “decides”, “demands”, “condemns”"],
-    topics: ["A ceasefire and humanitarian access in an active conflict", "Renewing, changing or ending a peacekeeping mandate", "Sanctions on a state's weapons programme"],
-    facts: [["Outcome", "Resolutions, binding when adopted under Chapter VII"], ["Voting", "Nine votes, no P5 veto (substantive)"], ["Pace", "Fast, high stakes"], ["Recommended for", "Experienced delegates"]]
-  },
-  UNICEF: {
-    slug: "unicef", ab: "UNICEF", name: "United Nations Children's Fund",
-    tag: "Fund and programme · Children's rights",
-    lede: "Every resolution here ends up being about a child somewhere. Practical, fundable solutions win this room.",
-    about: "UNICEF works to protect the rights of every child, with programmes in health, nutrition, education, water and sanitation, and child protection. It responds to emergencies that affect children and works with governments and partners on long-term development. Its work is guided by the Convention on the Rights of the Child, and it is governed by an Executive Board of Member States.",
-    does: ["Child health, immunisation and nutrition", "Access to education and learning", "Protection from violence, exploitation and abuse", "Water, sanitation and hygiene", "Emergency response for children in crises"],
-    runs: "Standard DIADEM procedure with simple-majority voting. Outcomes are recommendations and programme frameworks rather than binding law, so delegates are judged on how workable, funded and measurable their proposals are.",
-    prep: ["A position paper", "Data on child wellbeing in your country: health, schooling, protection", "UNICEF programmes already running there", "Ideas for how a proposal would be funded and delivered"],
-    topics: ["Children in armed conflict and child recruitment", "Learning loss and out-of-school children", "Child safety online"],
-    facts: [["Outcome", "Resolutions and programme frameworks"], ["Voting", "Simple majority"], ["Pace", "Steady, collaborative"], ["Recommended for", "First-time and intermediate delegates"]]
-  },
-  CCC: {
-    slug: "ccc", ab: "CCC", sub: "Mahabharat Sabha", name: "Continuous Crisis Committee",
-    tag: "Crisis · Historical and mythological",
-    lede: "Hastinapura, Indraprastha and a dynasty on the edge of war. You are not a country here. You are a character, and the story moves whether you are ready or not.",
-    about: "A continuous crisis committee set in the world of the Mahabharata. Delegates take on the roles of figures from the epic and respond in real time to a storyline run by the crisis team. Alliances, betrayals and strategy matter as much as speeches, and the timeline can change from what the epic records.",
-    does: ["Crisis updates arrive throughout the session and change the situation", "Delegates act through directives: individual, joint or from the whole committee", "Each portfolio has its own powers, resources and loyalties", "The crisis team decides what happens based on how well directives are written and justified"],
-    runs: "Moderated caucuses dominate debate. Resolutions are replaced by directives and communiqués, which the Chair and crisis team process as the session runs. The Chair has wider discretion than in a General Assembly committee, and the crisis team's rulings on outcomes are final.",
-    prep: ["Your character's story, relationships, strengths and weaknesses in the epic", "The politics of the kingdoms involved and who owes whom", "A plan: what you want, and what you will trade for it", "Short, specific directives: who does what, with which resources, and why"],
-    topics: ["The aftermath of the game of dice", "Negotiations before Kurukshetra", "Winning the allegiance of other kingdoms"],
-    facts: [["Outcome", "Directives and communiqués"], ["Voting", "Simple majority on committee directives"], ["Pace", "Fast, unpredictable"], ["Recommended for", "Quick thinkers who like strategy"]]
-  },
-  UNHRC: {
-    slug: "unhrc", ab: "UNHRC", name: "United Nations Human Rights Council",
-    tag: "Intergovernmental body · Human rights",
-    lede: "Where states are held to account for how they treat people, and where every delegation has to defend its own record too.",
-    about: "The Human Rights Council, based in Geneva, is responsible for promoting and protecting human rights around the world. It addresses violations, adopts resolutions on countries and themes, sets up commissions of inquiry and fact-finding missions, and reviews the human rights record of every UN Member State through the Universal Periodic Review. The General Assembly created it in 2006.",
-    does: ["Responds to human rights emergencies", "Adopts resolutions on country situations and thematic issues", "Creates investigations and appoints special rapporteurs", "Runs the Universal Periodic Review of all Member States"],
-    runs: "Standard DIADEM procedure with simple-majority voting. Resolutions are not legally binding but carry real political weight, so negotiation and wording matter.",
-    prep: ["A position paper", "Your country's human rights record and its Universal Periodic Review recommendations", "Treaties your country has signed or ratified", "Where your country has voted on similar resolutions before"],
-    topics: ["Freedom of expression online", "The rights of migrants and refugees", "Accountability for violations in a specific country"],
-    facts: [["Outcome", "Resolutions (non-binding)"], ["Voting", "Simple majority"], ["Pace", "Moderate, negotiation-heavy"], ["Recommended for", "Intermediate delegates"]]
-  },
-  UNGA: {
-    slug: "unga", ab: "UNGA", name: "United Nations General Assembly",
-    tag: "Principal organ · Universal membership",
-    lede: "Every Member State has a seat and one vote. Big blocs, big speeches, and the best place to learn how MUN works.",
-    about: "The General Assembly is the main deliberative body of the United Nations, where every Member State has an equal vote. It can discuss any question within the scope of the Charter, approves the UN budget, and elects the non-permanent members of the Security Council. Its resolutions are recommendations rather than binding law, but they set the global agenda.",
-    does: ["Debates and makes recommendations on any issue within the Charter", "Approves the UN budget and Member State contributions", "Elects non-permanent members of the Security Council and members of other bodies", "Admits new Member States on the Security Council's recommendation"],
-    runs: "One country, one vote. Most decisions pass by simple majority. Important questions, such as recommendations on peace and security and budgetary matters, need a two-thirds majority of members present and voting (Article 18 of the Charter).",
-    prep: ["A position paper on each agenda item", "Your country's regional group and voting bloc", "Its past votes in the Assembly on the topic", "Two or three operative clauses you want in the final resolution"],
-    topics: ["Financing sustainable development", "Regulating lethal autonomous weapons", "Climate-driven migration"],
-    facts: [["Outcome", "Resolutions (recommendations)"], ["Voting", "Simple or two-thirds majority"], ["Pace", "Steady, bloc-driven"], ["Recommended for", "First-time delegates"]]
-  }
-};
 
 /* ------------------------------ DOCUMENTS (English) ------------------------------ */
 const DOCS = {
@@ -2523,39 +2384,6 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 function backLink(target){ const a = el("a", "crumb"); a.href = target || "#top-home"; a.textContent = "← " + t("page.back"); return a; }
 function langNote(){ if (lang === "en-GB" || lang === "en-US") return null; return el("p", "lang-note", t("page.enOnly")); }
 
-function renderCommitteePage(id){
-  const c = COMMITTEE_PAGES[id]; const w = el("div", "wrap");
-  w.appendChild(backLink("#committee-list"));
-  const head = el("header", "cp-head");
-  const ab = el("div", "cp-ab", c.ab); head.appendChild(ab);
-  const ht = el("div", "cp-ht");
-  ht.append(el("span", "kicker", c.tag), el("h1", "cp-name", c.name));
-  if (c.sub) ht.appendChild(el("p", "cp-sub", c.sub));
-  ht.appendChild(el("p", "cp-lede", c.lede));
-  head.appendChild(ht); w.appendChild(head);
-  const n = langNote(); if (n) w.appendChild(n);
-  const grid = el("div", "cp-grid"); const main = el("div", "cp-main");
-  const sec = (title, body) => { const s = el("section", "cp-sec"); s.appendChild(el("h2", null, title)); if (typeof body === "string") s.appendChild(el("p", null, body)); else { const ul = el("ul"); body.forEach(b => ul.appendChild(el("li", null, b))); s.appendChild(ul); } main.appendChild(s); };
-  sec("About the committee", c.about);
-  sec(c.doesTitle || (id === "CCC" ? "How the crisis works" : "What it does"), c.does || []);
-  sec("How it runs at DIADEM", c.runs);
-  sec("What to prepare", c.prep || []);
-  sec("Example agendas", c.topics || []);
-  if (c.extra) sec("Additional notes", c.extra);
-  const aside = el("aside", "cp-facts");
-  aside.appendChild(el("span", "kicker", "Quick facts"));
-  const dl = el("dl"); c.facts.forEach(([k, v]) => { dl.append(el("dt", null, k), el("dd", null, v)); }); aside.appendChild(dl);
-  const rop = el("a", "btn ghost sm", "Rules of Procedure →"); rop.href = "#rules"; aside.appendChild(rop);
-  const reg = el("a", "btn sm", t("hero.cta1")); reg.href = "#register"; aside.appendChild(reg);
-  grid.append(main, aside); w.appendChild(grid);
-  // prev / next
-  const ids = Object.keys(COMMITTEE_PAGES), i = ids.indexOf(id);
-  const nav = el("nav", "cp-pn"); nav.setAttribute("aria-label", "Other committees");
-  const mk = (j, label) => { const o = COMMITTEE_PAGES[ids[(j + ids.length) % ids.length]]; const a = el("a", "cp-pn-a"); a.href = "#committee-" + o.slug; a.append(el("small", null, label), el("b", null, o.ab + (o.sub ? " · " + o.sub : ""))); return a; };
-  nav.append(mk(i - 1, "Previous"), mk(i + 1, "Next")); w.appendChild(nav);
-  return w;
-}
-
 function renderDocPage(key){
   const d = DOCS[key]; const w = el("div", "wrap");
   w.appendChild(backLink("#docs"));
@@ -2576,16 +2404,17 @@ function renderDocPage(key){
 }
 
 const ROUTES = {};
-Object.entries(COMMITTEE_PAGES).forEach(([id, c]) => { ROUTES["committee-" + c.slug] = () => renderCommitteePage(id); });
 DOC_ORDER.forEach(k => { ROUTES[k] = () => renderDocPage(k); });
 let curRoute = null;
 function route(forced){
   const h = forced != null ? forced : decodeURIComponent(location.hash.slice(1));
+  // Committees moved to /committees/<slug>/. Old shared links such as /#committee-unsc still land in the right place.
+  const oldLink = /^committee-(?!list$)(.+)$/.exec(h); if (oldLink) { location.replace("/committees/" + encodeURIComponent(oldLink[1]) + "/"); return; }
   if (ROUTES[h]) {
     curRoute = h; viewPage.textContent = ""; viewPage.appendChild(ROUTES[h]());
     viewHome.hidden = true; viewPage.hidden = false; scrollTo(0, 0);
     requestAnimationFrame(onScrollDoc);
-    document.title = (h === "questions" ? t("faq.allTitle") : DOCS[h]?.title || Object.values(COMMITTEE_PAGES).find(c => "committee-" + c.slug === h)?.ab || "DIADEM") + " · DIADEM Society";
+    document.title = (h === "questions" ? t("faq.allTitle") : DOCS[h]?.title || "DIADEM") + " · DIADEM Society";
     return;
   }
   const wasPage = curRoute !== null; curRoute = null;
@@ -2990,15 +2819,7 @@ applyLang(pickInitialLang(), true);
 renderFlow("mun", false);
 renderPractice();
 route();
-// These callbacks let the server-backed editor update the public list and the BP practice room without a redeploy.
-window.DIADEM_SET_COMMITTEES = rows => {
-  if (!Array.isArray(rows)) return;
-  const prior = new Set(COMMITTEES), publicRows = rows.filter(c => !c.hidden);
-  for (const id of prior) if (!publicRows.some(c => c.ab === id)) { const old = COMMITTEE_PAGES[id]; if (old) delete ROUTES["committee-" + old.slug]; }
-  publicRows.forEach(c => { if (!c.ab) return; COMMITTEE_PAGES[c.ab] = { ...COMMITTEE_PAGES[c.ab], ...c }; ROUTES["committee-" + c.slug] = () => renderCommitteePage(c.ab); });
-  COMMITTEES.splice(0, COMMITTEES.length, ...publicRows.map(c => c.ab)); renderCommittees();
-  if (curRoute && curRoute.startsWith("committee-")) route(curRoute);
-};
+// This callback lets the server-backed editor update the BP practice room without a redeploy. Committees now live at /committees/.
 window.DIADEM_SET_MOTIONS = rows => {
   if (!Array.isArray(rows)) return;
   MOTIONS.splice(0, MOTIONS.length, ...rows.filter(m => !m.hidden && (!m.format || m.format === "BP" || m.format === "Any")).map(m => m.text).filter(Boolean));

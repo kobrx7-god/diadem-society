@@ -8,6 +8,7 @@ A public DIADEM Society site and staff workspace for Render or Vercel, using one
 - **50 preset accounts for each role:** 50 EB, 50 Adjudicator and 50 USG profiles, plus the two Secretary-General accounts. Unique first-time passwords are in the separate `DIADEM-staff-logins.csv` file; the site includes only salted password hashes, never the plaintext passwords. Every person is prompted to choose a new password at first sign-in.
 - **Applications:** anyone can apply for USG, EB or Adjudicator. Applicants receive a reference for status checks. SGs have a private inbox for search, filters, notes, ratings and decisions; accepting an applicant assigns an unused preset login and generates a one-time password.
 - **Training and Notices:** both public pages are linked from the top bar. Notices can be read publicly and are shown as formatted Markdown; USG and SG accounts can publish or edit them and attach files. Training falls back to bundled content if the database is temporarily unreachable.
+- **Committees page:** committees live in their own subdirectory, `/committees/` (the list) and `/committees/<slug>/` (one page each). The homepage only shows a "See committees" button. The Secretariat edits them in **Admin → Committees**.
 - **Editable site content:** SGs can edit committees, debate topics, documents and custom pages, hide built-in pages or homepage sections, and use the visual block editor, phone/desktop previews and version restore. Unpublished custom pages are removed from navigation, search and the sitemap.
 - **Search and operations:** search and the sitemap reflect hidden pages; `/health` reports whether the database is connected; and the SG Activity view logs important changes.
 - **DIADEM.ai:** a small public-site chat launcher answers questions using public site information. It is rate-limited by visitor IP and requires `GEMINI_API_KEYS`; without that setting, the chat explains that it is not configured.
@@ -42,6 +43,19 @@ Before opening applications, confirm that the consent text and your retention/de
 Open `/admin/` and use **Pages & look** to create or publish pages, reorder sections, preview phone/desktop layouts, and update the nav labels, destinations, announcement, and visibility of built-in pages and homepage sections. Other tabs edit committees, debate topics, training, documents and staff accounts. Uploaded files for public pages are public and limited to 4 MB.
 
 The Schedule, Executive Board and Resources pages are editable starter pages. Add confirmed dates, appointments and school-approved registration/privacy information before public promotion; no real dates or appointments have been invented.
+
+## Committees (`/committees/`)
+
+Committees are no longer part of the homepage. The homepage section is a heading and one **See committees** button; everything else is at `/committees/` and `/committees/<slug>/`.
+
+- **Who edits it:** Secretaries-General, in **Admin → Committees** (`/admin/#committees`). When an SG is signed in, the public Committees pages show **Edit committees**, **Add a committee** and **Edit this committee** buttons that open the right place in Admin. Visitors never see those buttons.
+- **What they can change:** abbreviation, page path (the `<slug>` in the URL), name, subtitle, type, introduction, card summary, level, About, what it does, how it runs, what to prepare, agenda topics, quick facts, extra notes, French and Hindi card text, display order and a **Hide from public list** switch. Changes appear straight away; there is nothing to redeploy. Every save keeps the previous version, which can be restored from the same screen.
+- **Adding a committee:** **Add a committee** creates the card on the list and its page at `/committees/<slug>/`. Sections left empty are simply not shown. A blank card summary falls back to the start of the introduction.
+- **Hidden committees:** hidden ones disappear for visitors (and are left out of search and the sitemap), but SGs can still open them to preview, marked **Hidden**.
+- **Hiding the whole thing:** in **Admin → Pages & look**, hiding *Committees* removes the `/committees/` pages, the nav item and the homepage section together.
+- **Old links:** shared links such as `/#committee-unsc` redirect to `/committees/unsc/`, and a saved menu item that pointed at the old homepage section is updated to `/committees/` automatically.
+- **Without a database:** `/committees/` falls back to the bundled starter committees in `lib/seed-committees.json`, like the other public pages.
+- **Files:** `lib/committees-page.js` (renders the pages), `public/assets/committees.css` (styles), and a `/committees` route in `server.js` and `vercel.json` (Render and Vercel both serve it).
 
 ## Configuration
 

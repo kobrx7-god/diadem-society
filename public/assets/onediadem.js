@@ -8,10 +8,10 @@
   const FONT = '"SF Pro DU","SF Pro Text","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
   const root = document.documentElement, INLINE = root.dataset.od === 'inline';
   const ACCENT = '#a81d2c'; // DIADEM Red, taken from the badge
-  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Committees', '/#committee-list', 'nav.com'],
+  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Committees', '/committees/', 'nav.com'],
     ['Secretariat', '/#secretariat', 'nav.secretariat'], ['Executive Board', '/executive-board/', 'nav.executive'], ['Register', '/#register', 'nav.register'], ['Resources', '/resources/', 'nav.resources'], ['Policies', '/#policies', 'nav.policies']]
     .map(([label, href, i18n]) => ({ label, href, i18n }));
-  const withRequiredNav = items => { const nav = Array.isArray(items) ? items.filter(x => x && typeof x === 'object') : [];
+  const withRequiredNav = items => { const nav = (Array.isArray(items) ? items.filter(x => x && typeof x === 'object') : []).map(x => String(x.href || '').replace(/\/+$/, '') === '/#committee-list' ? { ...x, href: '/committees/' } : x);
     for (const x of [{ label: 'Training', href: '/training/', i18n: 'nav.training' }, { label: 'Notices', href: '/notices/', i18n: 'nav.notices' }]) {
       const path = x.href.replace(/\/+$/, ''), i = nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === path);
       if (i >= 0) nav[i] = { ...nav[i], ...x, hidden: false }; else { const training = x.href === '/notices/' ? nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/training') : -1;

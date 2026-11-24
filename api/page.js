@@ -1,8 +1,18 @@
 // Open training and published custom pages; every other private staff page still uses its role gate.
 const fs = require('fs'), path = require('path'), C = require('../lib/core'), B = require('../public/assets/blocks');
+const CP = require('../lib/committees-page');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unavailable = res => res.status(404).type('html').send('<!doctype html><html lang="en"><head><link rel="stylesheet" href="/assets/cursors.css"><script defer src="/assets/cursors.js"></script><link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page unavailable · DIADEM</title><body style="font:16px system-ui;max-width:42rem;margin:12vh auto;padding:24px;color:#271a1d"><h1>This page is not available right now</h1><p>The page may have been hidden by the Secretariat. Please return to the DIADEM Society homepage.</p><p><a href="/">Go to the homepage</a></p></body></html>');
 const hiddenForVisitor = async (name, req) => { const settings = await C.settingsOrDefault(); if (!(settings.hiddenPages || []).includes(name)) return false; const u = await C.userOf(req).catch(() => null); return !u || u.role !== 'sg'; };
+// Committees for the /committees/ pages. SGs also get hidden ones (flagged) so they can preview before publishing.
+const loadCommittees = async isSG => {
+  if (isSG) {
+    try { await C.init(); const { rows } = await C.db().query('select id,slug,ab,name,data,hidden,sort from committees order by sort,id');
+      return rows.map(r => ({ ...r.data, id: r.id, slug: r.slug || r.data.slug, ab: r.ab, name: r.name, sort: r.sort, hidden: r.hidden })); }
+    catch (e) { if (!e.dbDown) console.error(e); }
+  }
+  return (await C.content('committees')) || [];
+};
 const pageHtml = (p, settings, committees, motions, req) => {
   const data = p.data && typeof p.data === 'object' ? p.data : {}, title = String(p.title || 'DIADEM Society').slice(0,120), description = String(data.description || '').slice(0,300);
   const local = '/' + p.slug.split('/').map(encodeURIComponent).join('/') + '/';
@@ -41,6 +51,18 @@ module.exports = async (req, res) => {
     res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
     res.end(pageHtml(p,settings,committees,motions,req));
     return;
+  }
+  if (name === 'committees') {
+    if (await hiddenForVisitor('committees', req)) return unavailable(res);
+    const viewer = await C.userOf(req).catch(() => null), isSG = !!viewer && viewer.role === 'sg';
+    const slug = String((req.query || {}).slug || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+    let settings = await C.settingsOrDefault(); settings = { ...settings, ...C.publicSettings(settings, isSG) };
+    const committees = await loadCommittees(isSG);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (!slug) return res.end(CP.listPage({ committees, settings, isSG }));
+    const c = CP.SLUG.test(slug) ? committees.find(x => x.slug === slug) : null;
+    if (!c) { res.statusCode = 404; return res.end(CP.notFound(settings)); }
+    return res.end(CP.detailPage({ c, all: committees, settings, isSG }));
   }
   if (name === 'training') {
     if (await hiddenForVisitor('training', req)) return unavailable(res);

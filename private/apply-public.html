@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-od="inline">
-<head>
+<head><link rel="stylesheet" href="/assets/cursors.css"><script defer src="/assets/cursors.js"></script><link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Apply to join DIADEM</title>
   <meta name="description" content="Apply to join the DIADEM Society team as a USG, Executive Board member or Adjudicator.">
@@ -11,7 +11,7 @@
     .apply-wrap h1{font-size:clamp(34px,6vw,54px);margin:10px 0}.apply-wrap .lead{max-width:66ch}
     .apply-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:24px 0 16px}
     .apply-tabs{display:flex;gap:7px;flex-wrap:wrap}
-    .apply-tabs button{font:600 14px var(--body);border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);padding:9px 14px;cursor:pointer}
+    .apply-tabs button{font:600 14px var(--body);border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);padding:9px 14px;cursor:var(--cur-pointer,pointer)}
     .apply-tabs button.on{background:var(--brass);color:var(--ink);border-color:var(--brass)}
     .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
     .form-grid .wide{grid-column:1/-1}
@@ -28,6 +28,23 @@
     .form-msg.err{border-color:rgba(255,122,122,.45)}
     .ref{font:700 20px var(--body);color:var(--brass);letter-spacing:.08em}
     .status-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .dd{position:relative}
+    .dd-btn{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--wine2);color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;cursor:var(--cur-pointer,pointer);text-align:left;transition:border-color .2s,box-shadow .2s}
+    .dd-val.ph{color:var(--mute)}
+    .dd-btn:hover,.dd.open .dd-btn,.dd-btn:focus-visible{border-color:var(--brass);outline:none;box-shadow:0 0 0 3px rgba(212,169,74,.14)}
+    .dd-btn svg{width:16px;height:16px;flex:none;color:var(--brass);transition:transform .2s}.dd.open .dd-btn svg{transform:rotate(180deg)}
+    .dd-menu{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;max-height:264px;overflow:auto;background:linear-gradient(180deg,#261117,#160a0e);border:1px solid rgba(212,169,74,.38);border-radius:12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.75);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px) scale(.98);transform-origin:top;transition:opacity .16s,transform .16s,visibility .16s}
+    .dd.open .dd-menu{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+    .dd.up .dd-menu{top:auto;bottom:calc(100% + 6px);transform-origin:bottom}
+    .dd-menu li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:var(--cur-pointer,pointer);color:var(--paper)}
+    .dd-menu li.act{background:rgba(212,169,74,.14)}
+    .dd-menu li[aria-selected=true]{color:var(--brass);font-weight:600}.dd-menu li[aria-selected=true]::after{content:"\2713";font-size:13px}
+    .fe{margin:6px 0 0;font-size:12.5px;line-height:1.4;color:var(--bad)}.fe:empty{display:none}
+    .bad input,.bad textarea,.bad .dd-btn{border-color:var(--bad)}
+    .bad>label{color:var(--bad)}
+    .consent.bad{border-left:2px solid var(--bad);padding-left:10px}
+    .req-note{color:var(--mute);font-size:13px;margin:2px 0 0}
+    @media(prefers-reduced-motion:reduce){.dd-menu,.dd-btn svg{transition:none}}
     .honeypot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
     @media(max-width:620px){.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.apply-wrap{padding-top:24px}}
   </style>
@@ -44,45 +61,121 @@
     <section class="card apply-card" id="apply-panel" role="tabpanel">
       <h2>Application form</h2><p class="mute">Complete the form once for the role you want. Please don't submit sensitive personal information.</p>
       <form id="apply-form" novalidate>
+        <p class="req-note">All fields are required.</p>
         <div class="form-grid">
-          <div class="wide"><label for="role">Role applying for</label><select name="role" id="role" required><option value="">Loading open roles…</option></select></div>
-          <div><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
-          <div><label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
-          <div><label for="grade">Grade / year</label><input id="grade" name="grade" maxlength="20" autocomplete="off"></div>
-          <div><label for="section">Section / class</label><input id="section" name="section" maxlength="20" autocomplete="off"></div>
-          <div><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
-          <div><label for="availability">Availability (optional)</label><input id="availability" name="availability" maxlength="400" placeholder="Days or times you are usually available"></div>
-          <div class="wide"><label for="preference">Area of interest or committee preference (optional)</label><input id="preference" name="preference" maxlength="200"></div>
-          <div class="wide"><label for="experience">Relevant experience (optional)</label><textarea id="experience" name="experience" maxlength="3000" placeholder="Debate, Model UN, organizing, research, teaching, or other relevant experience"></textarea></div>
-          <div class="wide"><label for="statement">Why are you applying? *</label><textarea id="statement" name="statement" minlength="40" maxlength="4000" required placeholder="Tell us what you would bring to the role. At least a few sentences."></textarea></div>
-          <div class="wide"><label for="scenario">Role-specific response (optional)</label><textarea id="scenario" name="scenario" maxlength="3000" placeholder="For example: how would you support delegates, organize an event, or give constructive feedback?"></textarea></div>
-          <div class="wide"><label for="links">Relevant links (optional)</label><input id="links" name="links" maxlength="600" placeholder="Portfolio, writing sample, or public profile"></div>
+          <div class="fld wide" data-f="role"><label id="lb-role" for="role">Role applying for *</label><div class="dd" id="dd-role" data-ph="Choose a role"><button type="button" class="dd-btn" id="role" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lb-role"><span class="dd-val ph">Choose a role</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><ul class="dd-menu" role="listbox" tabindex="-1" aria-labelledby="lb-role"></ul><input type="hidden" name="role"></div><p class="fe" id="e-role" role="alert"></p></div>
+          <div class="fld" data-f="name"><label id="lb-name" for="name">Full name *</label><input id="name" name="name" autocomplete="name" maxlength="120"><p class="fe" id="e-name" role="alert"></p></div>
+          <div class="fld" data-f="email"><label id="lb-email" for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160"><p class="fe" id="e-email" role="alert"></p></div>
+          <div class="fld" data-f="grade"><label id="lb-grade" for="grade">Grade/Class *</label><div class="dd" id="dd-grade" data-ph="Choose your grade"><button type="button" class="dd-btn" id="grade" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lb-grade"><span class="dd-val ph">Choose your grade</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><ul class="dd-menu" role="listbox" tabindex="-1" aria-labelledby="lb-grade"></ul><input type="hidden" name="grade"></div><p class="fe" id="e-grade" role="alert"></p></div>
+          <div class="fld" data-f="section"><label id="lb-section" for="section">Section *</label><div class="dd" id="dd-section" data-ph="Choose your section"><button type="button" class="dd-btn" id="section" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lb-section"><span class="dd-val ph">Choose your section</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></button><ul class="dd-menu" role="listbox" tabindex="-1" aria-labelledby="lb-section"></ul><input type="hidden" name="section"></div><p class="fe" id="e-section" role="alert"></p></div>
+          <div class="fld" data-f="phone"><label id="lb-phone" for="phone">Phone *</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30"><p class="fe" id="e-phone" role="alert"></p></div>
+          <div class="fld" data-f="availability"><label id="lb-availability" for="availability">Availability *</label><input id="availability" name="availability" maxlength="400" placeholder="Days or times you are usually available"><p class="fe" id="e-availability" role="alert"></p></div>
+          <div class="fld wide" data-f="preference"><label id="lb-preference" for="preference">Area of interest or committee preference *</label><input id="preference" name="preference" maxlength="200"><p class="fe" id="e-preference" role="alert"></p></div>
+          <div class="fld wide" data-f="experience"><label id="lb-experience" for="experience">Relevant experience *</label><textarea id="experience" name="experience" maxlength="3000" placeholder="Debate, Model UN, organizing, research, teaching, or other relevant experience"></textarea><p class="fe" id="e-experience" role="alert"></p></div>
+          <div class="fld wide" data-f="statement"><label id="lb-statement" for="statement">Why are you applying? *</label><textarea id="statement" name="statement" maxlength="4000" placeholder="Tell us what you would bring to the role. At least a few sentences."></textarea><p class="fe" id="e-statement" role="alert"></p></div>
+          <div class="fld wide" data-f="scenario"><label id="lb-scenario" for="scenario">Role-specific response *</label><textarea id="scenario" name="scenario" maxlength="3000" placeholder="For example: how would you support delegates, organize an event, or give constructive feedback?"></textarea><p class="fe" id="e-scenario" role="alert"></p></div>
+          <div class="fld wide" data-f="links"><label id="lb-links" for="links">Relevant links *</label><input id="links" name="links" maxlength="600" placeholder="Portfolio, writing sample, or public profile"><p class="fe" id="e-links" role="alert"></p></div>
         </div>
         <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-        <div class="consent"><input id="consent" type="checkbox" name="consent" required><label for="consent">I agree that the information I submit may be reviewed by DIADEM Secretary-Generals for recruitment. I understand the team may contact me about this application, and I can request withdrawal or deletion by contacting the Secretariat.</label></div>
+        <div class="consent fld" data-f="consent"><input id="consent" type="checkbox" name="consent"><div><label for="consent">I agree that the information I submit may be reviewed by DIADEM Secretary-Generals for recruitment. I understand the team may contact me about this application, and I can request withdrawal or deletion by contacting the Secretariat. *</label><p class="fe" id="e-consent" role="alert"></p></div></div>
         <button class="btn" id="submit-apply" type="submit">Submit application</button><div id="apply-message" aria-live="polite"></div>
       </form>
     </section>
     <section class="card apply-card" id="status-panel" role="tabpanel" hidden>
       <h2>Check an application</h2><p class="mute">Use the reference shown after submitting and the same email address.</p>
-      <form id="status-form"><div class="form-grid">
-        <div><label for="ref">Application reference</label><input id="ref" name="ref" required autocomplete="off" placeholder="APP-ABC234"></div>
-        <div><label for="status-email">Email</label><input id="status-email" name="email" type="email" required autocomplete="email"></div>
+      <form id="status-form" novalidate><div class="form-grid">
+        <div class="fld" data-f="ref"><label for="ref">Application reference *</label><input id="ref" name="ref" autocomplete="off" placeholder="APP-ABC234"><p class="fe" id="e-ref" role="alert"></p></div>
+        <div class="fld" data-f="email"><label for="status-email">Email *</label><input id="status-email" name="email" type="email" autocomplete="email"><p class="fe" id="e-status-email" role="alert"></p></div>
       </div><div style="margin-top:16px"><button class="btn" type="submit">Check status</button></div><div id="status-message" aria-live="polite"></div></form>
     </section>
     <p class="mute" style="font-size:12px;max-width:75ch;margin:18px 0">Before opening applications, DIADEM should confirm that this consent wording and its application-data retention process meet the school's privacy requirements.</p>
   </main>
 <script src="/assets/ui.js"></script>
 <script>
-const {esc,api,$}=OD;let settings=null,roles=[];const TITLES={usg:'Under-Secretary-General (USG)',eb:'Executive Board',adj:'Adjudicator'};
+const {esc,$,$$}=OD;let settings=null,roles=[];const TITLES={usg:'Under-Secretary-General (USG)',eb:'Executive Board',adj:'Adjudicator'};
 const msg=(id,text,kind='')=>{const x=$(id);x.className='form-msg '+kind;x.textContent=text;x.hidden=!text};
 function show(which){const a=which==='apply';$('#apply-panel').hidden=!a;$('#status-panel').hidden=a;$('#tab-apply').classList.toggle('on',a);$('#tab-status').classList.toggle('on',!a);$('#tab-apply').setAttribute('aria-selected',String(a));$('#tab-status').setAttribute('aria-selected',String(!a));history.replaceState(null,'',a?'#apply':'#status')}
 $('#tab-apply').onclick=()=>show('apply');$('#tab-status').onclick=()=>show('status');
-async function loadSettings(){try{settings=await api('/api/content?e=settings');roles=settings.applications?.roles||[];$('#intro').textContent=settings.applications?.intro||'Apply for an open role with the DIADEM Society. Applications are reviewed by the Secretary-Generals.';$('#deadline').textContent=settings.applications?.closes?'Applications close '+new Date(settings.applications.closes).toLocaleDateString():'';
-const s=$('#role');s.innerHTML=roles.length?'<option value="">Choose a role</option>'+roles.map(r=>`<option value="${r}">${esc(TITLES[r]||r)}</option>`).join(''):'<option value="">Applications are closed</option>';$('#submit-apply').disabled=!roles.length;
-}catch{$('#role').innerHTML='<option value="">Applications are temporarily unavailable</option>';$('#submit-apply').disabled=true;msg('#apply-message','Could not load open roles. Please refresh and try again.','err')}}
-$('#apply-form').addEventListener('submit',async e=>{e.preventDefault();msg('#apply-message','');if(!e.target.reportValidity())return;const b=Object.fromEntries(new FormData(e.target));b.consent=$('#consent').checked;const btn=$('#submit-apply');btn.disabled=true;btn.textContent='Submitting…';try{const r=await api('/api/apply',{method:'POST',body:b});$('#apply-message').className='';$('#apply-message').innerHTML=`<div class="form-msg ok"><div>Your application was received. Save this reference to check your status:</div><div class="ref" id="new-ref">${esc(r.ref||'')}</div><button type="button" class="btn ghost" id="copy-ref" style="margin-top:10px">Copy reference</button></div>`;$('#ref').value=r.ref||'';$('#status-email').value=b.email;}catch(x){msg('#apply-message',x.message||'Could not submit. Please try again.','err')}finally{btn.disabled=!roles.length;btn.textContent='Submit application'}});
-$('#status-form').addEventListener('submit',async e=>{e.preventDefault();msg('#status-message','');if(!e.target.reportValidity())return;const b=Object.fromEntries(new FormData(e.target));try{const r=await api('/api/apply?a=status',{method:'POST',body:b});const line=`${r.roleTitle} · ${r.statusLabel} · submitted ${new Date(r.submitted).toLocaleDateString()}`;$('#status-message').innerHTML=`<div class="form-msg"><div class="status-line"><b>${esc(r.name)}</b><span>${esc(line)}</span></div><p class="ref" style="font-size:14px;margin:8px 0 0">${esc(r.ref)}</p></div>`}catch(x){msg('#status-message',x.message||'Could not find that application.','err')}});
+
+/* ---------- DIADEM dropdown ---------- */
+function makeDD(root,onChange){
+  const btn=$('.dd-btn',root),val=$('.dd-val',root),menu=$('.dd-menu',root),hid=$('input[type=hidden]',root),ph=root.dataset.ph;
+  let opts=[],act=-1,buf='',bufT=0;
+  const paint=()=>{[...menu.children].forEach((li,i)=>{li.classList.toggle('act',i===act);if(i===act){li.scrollIntoView({block:'nearest'});btn.setAttribute('aria-activedescendant',li.id)}})};
+  const open=()=>{if(root.classList.contains('open')||!opts.length)return;const r=btn.getBoundingClientRect();root.classList.toggle('up',r.bottom+280>innerHeight&&r.top>280);root.classList.add('open');btn.setAttribute('aria-expanded','true');act=Math.max(0,opts.findIndex(o=>o.v===hid.value));paint()};
+  const close=()=>{root.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.removeAttribute('aria-activedescendant')};
+  const pick=i=>{const o=opts[i];if(!o)return;hid.value=o.v;val.textContent=o.t;val.classList.remove('ph');[...menu.children].forEach((li,k)=>li.setAttribute('aria-selected',String(k===i)));close();onChange&&onChange(o.v)};
+  const api={set(list){opts=list;menu.innerHTML=list.map((o,i)=>`<li role="option" id="${root.id}-o${i}" data-i="${i}" aria-selected="false">${esc(o.t)}</li>`).join('');api.reset()},
+    reset(){hid.value='';val.textContent=ph;val.classList.add('ph');[...menu.children].forEach(li=>li.setAttribute('aria-selected','false'));close()},value:()=>hid.value,focus:()=>btn.focus()};
+  btn.addEventListener('click',()=>root.classList.contains('open')?close():open());
+  menu.addEventListener('mousedown',e=>e.preventDefault());
+  menu.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(+li.dataset.i)});
+  menu.addEventListener('mousemove',e=>{const li=e.target.closest('li');if(li&&+li.dataset.i!==act){act=+li.dataset.i;paint()}});
+  btn.addEventListener('keydown',e=>{const k=e.key,isOpen=root.classList.contains('open');
+    if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();if(!isOpen)return open();act=Math.min(opts.length-1,Math.max(0,act+(k==='ArrowDown'?1:-1)));paint()}
+    else if(k==='Home'||k==='End'){if(isOpen){e.preventDefault();act=k==='Home'?0:opts.length-1;paint()}}
+    else if(k==='Enter'||k===' '){if(isOpen){e.preventDefault();pick(act)}else{e.preventDefault();open()}}
+    else if(k==='Escape'){if(isOpen){e.preventDefault();close()}}
+    else if(k==='Tab'){close()}
+    else if(k.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const now=Date.now();buf=(now-bufT>700?'':buf)+k.toLowerCase();bufT=now;const i=opts.findIndex(o=>o.t.toLowerCase().startsWith(buf));if(i>-1){if(!isOpen)open();act=i;paint()}}});
+  document.addEventListener('pointerdown',e=>{if(!root.contains(e.target))close()});
+  return api;
+}
+const clearErr=f=>{const w=document.querySelector(`#apply-form [data-f="${f}"]`);if(w){w.classList.remove('bad');const p=$('.fe',w);if(p)p.textContent=''}};
+const dds={role:makeDD($('#dd-role'),()=>clearErr('role')),grade:makeDD($('#dd-grade'),()=>clearErr('grade')),section:makeDD($('#dd-section'),()=>clearErr('section'))};
+dds.grade.set(['6','7','8','9','10','11','12'].map(v=>({v,t:v})));
+dds.section.set(['A','B','C','D'].map(v=>({v,t:v})));
+
+/* ---------- validation (same rules and wording as the server) ---------- */
+const urlish=t=>/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}([\/?#]\S*)?$/i.test(t);
+function check(d,consent){const e={},digits=d.phone.replace(/\D/g,'').length;
+  if(!roles.includes(d.role))e.role=d.role?'Applications for that role are closed. Please choose one of the open roles.':'Please choose the role you are applying for.';
+  if(d.name.length<2||!/\p{L}/u.test(d.name))e.name='Enter your full name, as it appears at school.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))e.email='Enter a valid email address, like name@example.com.';
+  if(!['6','7','8','9','10','11','12'].includes(d.grade))e.grade='Choose your grade, from 6 to 12.';
+  if(!['A','B','C','D'].includes(d.section))e.section='Choose your section: A, B, C or D.';
+  if(!/^[+\d][\d\s().-]*$/.test(d.phone)||digits<7||digits>15)e.phone='Enter a phone number we can reach you on (7 to 15 digits).';
+  if(d.availability.length<3)e.availability='Tell us when you are usually available.';
+  if(d.preference.length<2)e.preference='Tell us which area or committee interests you most.';
+  if(d.experience.length<10)e.experience='Describe your relevant experience in a sentence. If you have none yet, say so.';
+  if(d.statement.length<40)e.statement=`Tell us why you are applying in at least 40 characters (${40-d.statement.length} to go).`;
+  if(d.scenario.length<20)e.scenario='Answer the role-specific question in a sentence or two.';
+  if(!d.links.split(/[\s,;]+/).some(urlish))e.links='Add a link to a portfolio, writing sample or public profile, like example.com/yourname.';
+  if(!consent)e.consent='Please tick the box to agree before you submit.';
+  return e}
+const ORDER=['role','name','email','grade','section','phone','availability','preference','experience','statement','scenario','links','consent'];
+function paintErrors(e,form,focus=true){
+  ORDER.forEach(f=>{const w=$(`[data-f="${f}"]`,form),p=w&&$('.fe',w);if(!w)return;w.classList.toggle('bad',!!e[f]);if(p)p.textContent=e[f]||''});
+  const first=ORDER.find(f=>e[f]);if(first&&focus){const w=$(`[data-f="${first}"]`,form);(dds[first]?dds[first].focus():$('input,textarea',w).focus());w.scrollIntoView({block:'center',behavior:'smooth'})}
+  return first}
+const collect=form=>{const b=Object.fromEntries(new FormData(form));Object.keys(b).forEach(k=>{if(typeof b[k]==='string')b[k]=b[k].trim()});b.section=(b.section||'').toUpperCase();return b};
+let tried=false;
+$('#apply-form').addEventListener('input',e=>{const w=e.target.closest('[data-f]');if(!w)return;if(tried){const f=w.dataset.f,b=collect($('#apply-form')),err=check(b,$('#consent').checked);w.classList.toggle('bad',!!err[f]);$('.fe',w).textContent=err[f]||''}else clearErr(w.dataset.f)});
+$('#consent').addEventListener('change',()=>clearErr('consent'));
+
+async function loadSettings(){try{const r=await fetch('/api/content?e=settings',{credentials:'same-origin',cache:'no-store'});if(!r.ok)throw 0;settings=await r.json();roles=settings.applications?.roles||[];$('#intro').textContent=settings.applications?.intro||'Apply for an open role with the DIADEM Society. Applications are reviewed by the Secretary-Generals.';$('#deadline').textContent=settings.applications?.closes?'Applications close '+new Date(settings.applications.closes).toLocaleDateString():'';
+dds.role.set(roles.map(r=>({v:r,t:TITLES[r]||r})));$('#submit-apply').disabled=!roles.length;if(!roles.length)msg('#apply-message','Applications are closed right now. Please check back later.','err');
+}catch{$('#submit-apply').disabled=true;msg('#apply-message','We could not load the open roles. Please refresh the page and try again.','err')}}
+
+$('#apply-form').addEventListener('submit',async e=>{e.preventDefault();tried=true;msg('#apply-message','');const form=e.target,b=collect(form),consent=$('#consent').checked,err=check(b,consent),n=Object.keys(err).length;
+  if(n){paintErrors(err,form);msg('#apply-message',`Please fix the ${n} highlighted ${n===1?'field':'fields'} and submit again.`,'err');return}
+  b.consent=consent;const btn=$('#submit-apply');btn.disabled=true;btn.textContent='Submitting…';
+  try{const r=await fetch('/api/apply',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{}
+    if(!r.ok){if(j.fields){paintErrors(j.fields,form);msg('#apply-message',j.error||'Please fix the highlighted fields.','err')}else msg('#apply-message',j.error||'We could not submit your application. Please try again.','err');return}
+    $('#apply-message').className='';$('#apply-message').innerHTML=`<div class="form-msg ok"><div>Your application was received. Save this reference to check your status:</div><div class="ref" id="new-ref">${esc(j.ref||'')}</div><button type="button" class="btn ghost" id="copy-ref" style="margin-top:10px">Copy reference</button></div>`;
+    $('#ref').value=j.ref||'';$('#status-email').value=b.email;form.reset();Object.values(dds).forEach(d=>d.reset());tried=false;ORDER.forEach(clearErr);
+  }catch{msg('#apply-message','We could not reach the server. Check your connection and try again.','err')}finally{btn.disabled=!roles.length;btn.textContent='Submit application'}});
+
+$('#status-form').addEventListener('submit',async e=>{e.preventDefault();msg('#status-message','');const form=e.target,ref=$('#ref').value.trim().toUpperCase(),email=$('#status-email').value.trim(),err={};
+  if(!/^APP-[A-Z0-9]{6}$/.test(ref))err.ref='Enter your reference exactly as shown, like APP-ABC234.';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))err.email='Enter the email address you applied with.';
+  const paint=x=>{[['ref','e-ref'],['email','e-status-email']].forEach(([f,id])=>{const w=$(`[data-f="${f}"]`,form);w.classList.toggle('bad',!!x[f]);$('#'+id).textContent=x[f]||''})};paint(err);
+  if(Object.keys(err).length){$(err.ref?'#ref':'#status-email').focus();return}
+  try{const r=await fetch('/api/apply?a=status',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({ref,email})});let j={};try{j=await r.json()}catch{}
+    if(!r.ok){if(j.fields)paint(j.fields);msg('#status-message',j.error||'We could not find that application.','err');return}
+    const line=`${j.roleTitle} · ${j.statusLabel} · submitted ${new Date(j.submitted).toLocaleDateString()}`;$('#status-message').innerHTML=`<div class="form-msg"><div class="status-line"><b>${esc(j.name)}</b><span>${esc(line)}</span></div><p class="ref" style="font-size:14px;margin:8px 0 0">${esc(j.ref)}</p></div>`}
+  catch{msg('#status-message','We could not reach the server. Check your connection and try again.','err')}});
+$('#status-form').addEventListener('input',e=>{const w=e.target.closest('[data-f]');if(w){w.classList.remove('bad');$('.fe',w).textContent=''}});
 document.addEventListener('click',async e=>{if(e.target.id==='copy-ref'){try{await navigator.clipboard.writeText($('#new-ref').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy the reference'}}});
 if(location.hash==='#status')show('status');loadSettings();
 </script></body></html>

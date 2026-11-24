@@ -28,7 +28,7 @@
 .sx-reg{font:600 14px/1 var(--body);color:var(--ink);background:var(--brass);text-decoration:none;padding:11px 18px;border-radius:999px;white-space:nowrap}
 .sx-reg:hover{box-shadow:0 8px 30px -10px var(--brass)}
 .sx-actions{display:flex;align-items:center;gap:6px;margin-left:auto;font-family:var(--body)}
-.sx-actions .t-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:7px 10px;font:600 12px/1 var(--body);white-space:nowrap;cursor:pointer;text-decoration:none}
+.sx-actions .t-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;color:var(--paper);border:1px solid var(--line-2);border-radius:999px;padding:7px 10px;font:600 12px/1 var(--body);white-space:nowrap;cursor:var(--cur-pointer,pointer);text-decoration:none}
 .sx-actions .t-btn:hover{color:var(--brass);border-color:var(--brass)}
 .sx-actions .t-gold{background:var(--brass);color:var(--ink);border-color:var(--brass)}
 .sx-actions .t-gold:hover{color:var(--ink)}
@@ -106,7 +106,7 @@ a.b-link:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--brass) 8
 .b-callout.green{border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--ink))}
 .b-callout.plain{border-color:var(--line-2);background:var(--ink-2)}.b-callout>b{font-size:16px}
 .b-faq{border-top:1px solid var(--line-2)}.b-faq details{border-bottom:1px solid var(--line);padding:4px 0}
-.b-faq summary{cursor:pointer;list-style:none;padding:16px 36px 16px 4px;font:400 21px/1.25 var(--display);position:relative}
+.b-faq summary{cursor:var(--cur-pointer,pointer);list-style:none;padding:16px 36px 16px 4px;font:400 21px/1.25 var(--display);position:relative}
 .b-faq summary::-webkit-details-marker{display:none}.b-faq summary::after{content:"+";position:absolute;right:8px;top:12px;font:300 26px var(--body);color:var(--brass);transition:transform .2s}
 .b-faq details[open] summary::after{transform:rotate(45deg)}.b-faq .b-md{padding:0 4px 18px}
 .b-count{display:grid;gap:14px;justify-items:center;text-align:center;padding:28px 16px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(80% 120% at 50% 0%,color-mix(in srgb,var(--brass) 10%,var(--ink-2)),var(--ink))}
@@ -121,9 +121,9 @@ a.b-link:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--brass) 8
 .b-motions ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--line-2);counter-reset:m}
 .b-motions li{counter-increment:m;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:14px;align-items:start;padding:14px 4px;border-bottom:1px solid var(--line)}
 .b-motions li::before{content:counter(m,decimal-leading-zero);font:400 20px var(--display);color:var(--muted)}
-.b-motions li b{font-weight:500}.b-motions details summary{cursor:pointer;color:var(--brass);font-size:13px;margin-top:4px}.b-motions details p{color:var(--muted);font-size:14px;margin-top:6px}
+.b-motions li b{font-weight:500}.b-motions details summary{cursor:var(--cur-pointer,pointer);color:var(--brass);font-size:13px;margin-top:4px}.b-motions details p{color:var(--muted);font-size:14px;margin-top:6px}
 .b-mt{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--ember);white-space:nowrap;padding-top:4px}
-.b-copy{background:none;border:1px solid var(--line-2);color:var(--paper);border-radius:999px;padding:6px 12px;font:500 12px var(--body);cursor:pointer}.b-copy:hover{border-color:var(--brass);color:var(--brass)}
+.b-copy{background:none;border:1px solid var(--line-2);color:var(--paper);border-radius:999px;padding:6px 12px;font:500 12px var(--body);cursor:var(--cur-pointer,pointer)}.b-copy:hover{border-color:var(--brass);color:var(--brass)}
 @media (max-width:560px){.b-motions li{grid-template-columns:32px minmax(0,1fr)}.b-mt,.b-copy{grid-column:2;justify-self:start}}
 .b-none{color:var(--muted)}
 .b-div{border:0;margin:0}.b-div.line{border-top:1px solid var(--line-2)}.b-div.space{height:28px}

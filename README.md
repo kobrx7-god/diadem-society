@@ -51,6 +51,15 @@ The Schedule, Executive Board and Resources pages are editable starter pages. Ad
 
 Registration information includes personal details. Publish the privacy information and consent text required by your school before accepting sign-ups.
 
+## Cursors
+
+The whole site uses one cursor pack (from `tools/cursors/cur.zip`), on every page, in every state.
+
+- `public/assets/cursors.css` (generated) embeds every cursor image and defines a variable for every CSS cursor keyword (`--cur-pointer`, `--cur-grab`, `--cur-not-allowed`, ...), and sets the pack's arrow on `<html>`. `public/assets/cursors.js` plays the animated Busy/Working cursors from one sprite sheet, `public/assets/cursor-anim.png`. The site must stay under 100 files, so cursors are embedded rather than stored one file each.
+- **Never write a raw cursor keyword.** Use `cursor: var(--cur-pointer, pointer);`. Every page and every page template must load `/assets/cursors.css`.
+- `npm run check:cursors` fails if either rule is broken. To block bad deploys, make it part of the build (e.g. Render `buildCommand: npm install && npm run check:cursors`).
+- To change or re-export the pack, replace `tools/cursors/cur.zip` and run `python3 tools/cursors/build-cursors.py` (needs Pillow).
+
 ## Notes
 
 - Render runs `node server.js`. Vercel uses the included function routes and rewrites. Both must point at the same database to share content.

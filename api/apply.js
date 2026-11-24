@@ -4,6 +4,26 @@ const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const STATUSES = ['new', 'shortlisted', 'interview', 'accepted', 'declined', 'withdrawn'];
 const PUBLIC_STATUS = { new: 'Received', shortlisted: 'Under review', interview: 'Interview stage', accepted: 'Accepted', declined: 'Not selected this time', withdrawn: 'Withdrawn' };
 const newRef = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'APP-' + Array.from({ length: 6 }, () => A[crypto.randomInt(A.length)]).join(''); };
+const GRADES = ['6', '7', '8', '9', '10', '11', '12'], SECTIONS = ['A', 'B', 'C', 'D'];
+const isUrlish = t => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}([\/?#]\S*)?$/i.test(t);
+// Every field is mandatory. Returns { field: message } with DIADEM's own wording (the form shows the same texts).
+const validate = (d, role, roles, consent) => {
+  const e = {}, digits = d.phone.replace(/\D/g, '').length;
+  if (!roles.includes(role)) e.role = role ? 'Applications for that role are closed. Please choose one of the open roles.' : 'Please choose the role you are applying for.';
+  if (d.name.length < 2 || !/\p{L}/u.test(d.name)) e.name = 'Enter your full name, as it appears at school.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) e.email = 'Enter a valid email address, like name@example.com.';
+  if (!GRADES.includes(d.grade)) e.grade = 'Choose your grade, from 6 to 12.';
+  if (!SECTIONS.includes(d.section)) e.section = 'Choose your section: A, B, C or D.';
+  if (!/^[+\d][\d\s().-]*$/.test(d.phone) || digits < 7 || digits > 15) e.phone = 'Enter a phone number we can reach you on (7 to 15 digits).';
+  if (d.availability.length < 3) e.availability = 'Tell us when you are usually available.';
+  if (d.preference.length < 2) e.preference = 'Tell us which area or committee interests you most.';
+  if (d.experience.length < 10) e.experience = 'Describe your relevant experience in a sentence. If you have none yet, say so.';
+  if (d.statement.length < 40) e.statement = `Tell us why you are applying in at least 40 characters (${40 - d.statement.length} to go).`;
+  if (d.scenario.length < 20) e.scenario = 'Answer the role-specific question in a sentence or two.';
+  if (!d.links.split(/[\s,;]+/).some(isUrlish)) e.links = 'Add a link to a portfolio, writing sample or public profile, like example.com/yourname.';
+  if (!consent) e.consent = 'Please tick the box to agree before you submit.';
+  return e;
+};
 const row = r => ({ id: r.id, ref: r.ref, role: r.role, status: r.status, notes: r.notes, rating: r.rating, account: r.account, decidedBy: r.decided_by, createdAt: r.created_at, updatedAt: r.updated_at, ...r.data });
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -19,11 +39,10 @@ module.exports = async (req, res) => {
       if (b.website) return send(200, { ok: true, ref: null });                                    // honeypot
       if (C.limited('apply:' + C.ipOf(req), 6, 3600e3)) return send(429, { error: 'Too many submissions from this connection. Try again in an hour.' });
       const state = C.applyState(await C.getSettings()), role = clip(b.role, 8);
-      if (!state.roles.includes(role)) return send(400, { error: 'Applications for that role are closed.' });
-      const d = { name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 30), grade: clip(b.grade, 20), section: clip(b.section, 20),
+      const d = { name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 30), grade: clip(b.grade, 20), section: clip(b.section, 20).toUpperCase(),
         preference: clip(b.preference, 200), experience: clip(b.experience, 3000), statement: clip(b.statement, 4000), scenario: clip(b.scenario, 3000), availability: clip(b.availability, 400), links: clip(b.links, 600) };
-      if (!d.name || !/^\S+@\S+\.\S+$/.test(d.email) || !b.consent) return send(400, { error: 'Your name, a valid email and consent are required.' });
-      if (d.statement.length < 40) return send(400, { error: 'Please write a few sentences on why you are applying.' });
+      const fields = validate(d, role, state.roles, !!b.consent);
+      if (Object.keys(fields).length) { const n = Object.keys(fields).length; return send(400, { error: `Please fix the ${n} highlighted ${n === 1 ? 'field' : 'fields'} and submit again.`, fields }); }
       const dup = (await D.query("select ref from applications where role=$1 and lower(data->>'email')=$2 and status not in ('declined','withdrawn')", [role, d.email])).rows[0];
       if (dup) return send(409, { error: 'An application for this role already exists under that email. Use "Check my application" with your reference.' });
       for (let i = 0; i < 5; i++) { const ref = newRef();
@@ -35,6 +54,10 @@ module.exports = async (req, res) => {
     if (q.a === 'status') {
       const b = req.method === 'POST' ? await C.bodyOf(req) : q;
       if (C.limited('appst:' + C.ipOf(req), 30, 600e3)) return send(429, { error: 'Too many checks. Try again shortly.' });
+      const sref = clip(b.ref, 20).toUpperCase(), semail = clip(b.email, 160).toLowerCase(), sf = {};
+      if (!/^APP-[A-Z0-9]{6}$/.test(sref)) sf.ref = 'Enter your reference exactly as shown, like APP-ABC234.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(semail)) sf.email = 'Enter the email address you applied with.';
+      if (Object.keys(sf).length) return send(400, { error: 'Please check the highlighted fields.', fields: sf });
       const r = (await D.query("select * from applications where ref=$1 and lower(data->>'email')=$2", [clip(b.ref, 20).toUpperCase(), clip(b.email, 160).toLowerCase()])).rows[0];
       if (!r) return send(404, { error: 'No application matches that reference and email.' });
       if (b.withdraw && !['accepted', 'declined', 'withdrawn'].includes(r.status)) { await D.query("update applications set status='withdrawn', updated_at=now() where id=$1", [r.id]); r.status = 'withdrawn'; }

@@ -1,6 +1,6 @@
 /* DIADEM shared public styles: top bar (pill strip), banner, custom pages built in the visual editor. */
 :root{--ink:#0e0608;--ink-2:#1a0b0f;--ink-3:#2a1117;--paper:#f3e9d6;--muted:#b49c9a;--line:rgba(243,233,214,.11);--line-2:rgba(243,233,214,.22);
-  --brass:#d4a94a;--ember:#d8263b;--azure:#efc56b;--ok:#5fd39a;--nav-on:#d8263b;
+  --brass:#d4a94a;--ember:#d8263b;--azure:#efc56b;--ok:#5fd39a;--nav-on:#a81d2c;--diadem-red:#a81d2c;
   --display:"Anthropic Serif Display DU","Anthropic Serif Text DU",serif;--serif2:"New York DU","Anthropic Serif Text DU",serif;--body:"SF Pro DU",sans-serif;
   --circuit:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='48' viewBox='0 0 140 48'%3E%3Cg fill='none' stroke='%23d4a94a' stroke-width='1'%3E%3Cpath d='M0 10h22l6 6h18M46 16v14h20l8-8h26M100 22V6h18l6 6h16M0 38h14l6-6h22M70 48V36h18M112 48V34l8-8h20'/%3E%3C/g%3E%3Cg fill='%23d4a94a'%3E%3Ccircle cx='46' cy='16' r='1.8'/%3E%3Ccircle cx='100' cy='22' r='1.8'/%3E%3Ccircle cx='42' cy='32' r='1.8'/%3E%3Ccircle cx='88' cy='36' r='1.8'/%3E%3Ccircle cx='120' cy='26' r='1.8'/%3E%3C/g%3E%3C/svg%3E")}
 
@@ -14,7 +14,7 @@
 .sx-pills a::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--circuit) 0 0/140px 48px;opacity:.18;transition:opacity .2s}
 .sx-pills a:hover{color:var(--brass);box-shadow:inset 0 0 0 1px rgba(212,169,74,.42),0 0 18px -6px rgba(212,169,74,.5)}
 .sx-pills a:hover::before{opacity:.32}
-.sx-pills a.on,.sx-pills a[aria-current]{color:var(--nav-on);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nav-on) 38%,transparent),0 0 22px -8px var(--nav-on)}
+.sx-pills a.on,.sx-pills a[aria-current]{color:#f6f1e8;background:linear-gradient(180deg,color-mix(in srgb,var(--nav-on) 88%,#fff 12%),var(--nav-on));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 22px -8px var(--nav-on)}
 .sx-pills a:focus-visible{outline:2px solid var(--nav-on);outline-offset:2px}
 @media (max-width:640px){.sx-pills{justify-content:flex-start;gap:6px}.sx-pills a{font-size:14px;padding:9px 15px}}
 @media (prefers-reduced-motion:reduce){.sx-pills a{transition:none}}

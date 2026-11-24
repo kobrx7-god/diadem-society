@@ -1,5 +1,7 @@
 // Public notice board. Everyone can read published notices; USG and SG accounts can publish and edit.
 const C = require('../lib/core');
+// `pinned` lives inside the JSON, not in a column. Pinned first, then newest by posted/edited time.
+const ORDER = " (case when data->>'pinned'='true' then 0 else 1 end), greatest(coalesce((data->>'at')::numeric,0), coalesce((data->>'edited')::numeric,0)) desc, id";
 const clean = (n, id, u) => ({ id, title: String(n.title || '').slice(0, 300), body: String(n.body || '').slice(0, 200000),
   tags: (Array.isArray(n.tags) ? n.tags : []).map(t => String(t).slice(0, 24)).slice(0, 12), pinned: !!n.pinned, draft: !!n.draft,
   by: u.legacy || u.handle, at: Number(n.at) || Date.now(), edited: Number(n.edited) || 0,
@@ -18,7 +20,7 @@ module.exports = async (req, res) => {
         const row = (await D.query('select data from notices where id=$1 and ($2 or not draft)', [id, write])).rows[0];
         return row ? send(200, row.data) : send(404, { error: 'Notice not found.' });
       }
-      const rows = (await D.query(write ? 'select data from notices order by pinned desc, updated_at desc, id' : 'select data from notices where not draft order by pinned desc, updated_at desc, id')).rows;
+      const rows = (await D.query(write ? 'select data from notices order by '+ORDER+'' : 'select data from notices where not draft order by '+ORDER+'')).rows;
       return send(200, rows.map(r => r.data));
     }
     if (!write) return send(403, { error: 'Only USG and SG accounts can change notices.' });

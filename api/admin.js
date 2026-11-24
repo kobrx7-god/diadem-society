@@ -3,6 +3,17 @@ const C = require('../lib/core');
 const E = { motions: { text: 's', infoslide: 's', cat: 's', format: 's', hidden: 'b', sort: 'n' }, docs: { title: 's', kicker: 's', version: 's', body: 's', published: 'b', sort: 'n' }, training: { track: 's', title: 's', summary: 's', body: 's', sort: 'n', staff: 'b' } };
 const val = (t, v) => t === 's' ? String(v ?? '').slice(0, 200000) : t === 'n' ? (parseInt(v) || 0) : t === 'b' ? !!v
   : JSON.stringify((Array.isArray(v) ? v : String(v || '').split('\n')).map(x => String(x).trim()).filter(Boolean).slice(0, 60));
+const syncPageLink = async (slug, published) => {
+  if (!slug) return;
+  const settings = await C.getSettings(), path = '/' + slug.replace(/^\/+|\/+$/g, ''); let changed = false;
+  settings.nav = (settings.nav || []).map(item => {
+    const target = String(item.href || '').split('#')[0].replace(/\/+$/, '');
+    if (target !== path) return item;
+    const hidden = !published; if (!!item.hidden !== hidden) changed = true;
+    return { ...item, hidden };
+  });
+  if (changed) await C.saveSettings(settings);
+};
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const send = (c, o) => res.status(c).json(o);
@@ -54,7 +65,7 @@ module.exports = async (req, res) => {
       if (req.method === 'POST' && b.restore) {
         const v = (await D.query('select * from revisions where id=$1', [parseInt(b.restore)])).rows[0]; if (!v) return send(404, { error: 'That saved version was not found.' });
         if (v.entity === 'settings') { const current=await C.getSettings(); await C.remember('settings',1,'Before restore',current,me.handle); await C.saveSettings(v.data); return send(200, { ok:true }); }
-        if (v.entity === 'pages') { const current=(await D.query('select * from pages where id=$1',[v.entity_id])).rows[0];if(current)await C.remember('pages',v.entity_id,'Before restore',{slug:current.slug,title:current.title,data:current.data,published:current.published,sort:current.sort},me.handle);await D.query('update pages set slug=$2,title=$3,data=$4,published=$5,sort=$6,updated_at=now(),updated_by=$7 where id=$1', [v.entity_id,v.data.slug,v.data.title,v.data.data,v.data.published,v.data.sort,me.handle]); return send(200,{ok:true}); }
+        if (v.entity === 'pages') { const current=(await D.query('select * from pages where id=$1',[v.entity_id])).rows[0];if(current)await C.remember('pages',v.entity_id,'Before restore',{slug:current.slug,title:current.title,data:current.data,published:current.published,sort:current.sort},me.handle);await D.query('update pages set slug=$2,title=$3,data=$4,published=$5,sort=$6,updated_at=now(),updated_by=$7 where id=$1', [v.entity_id,v.data.slug,v.data.title,v.data.data,v.data.published,v.data.sort,me.handle]);if(current&&current.slug!==v.data.slug)await syncPageLink(current.slug,false);await syncPageLink(v.data.slug,!!v.data.published); return send(200,{ok:true}); }
         if (v.entity === 'committees') { const current=(await D.query('select * from committees where id=$1',[v.entity_id])).rows[0];if(current)await C.remember('committees',v.entity_id,'Before restore',{...current.data,hidden:current.hidden,sort:current.sort},me.handle);const x=C.cleanCommittee(v.data), slug=x.slug || 'committee';
           await D.query('update committees set slug=$2,ab=$3,name=$4,data=$5,hidden=$6,sort=$7 where id=$1',[v.entity_id,slug,x.ab,x.name,x,v.data.hidden===true,v.data.sort||0]); return send(200,{ok:true}); }
         if (v.entity === 'motions') { const current=(await D.query('select * from motions where id=$1',[v.entity_id])).rows[0];if(current)await C.remember('motions',v.entity_id,'Before restore',current,me.handle);const x=v.data; await D.query('update motions set text=$2,infoslide=$3,cat=$4,format=$5,hidden=$6,sort=$7 where id=$1',[v.entity_id,x.text,x.infoslide||'',x.cat||'',x.format||'BP',!!x.hidden,x.sort||0]); return send(200,{ok:true}); }
@@ -73,12 +84,12 @@ module.exports = async (req, res) => {
         if(!title||!C.slugOk(slug))return send(400,{error:'Enter a title and a safe page path. Paths use lowercase letters, numbers and dashes.'});
         const published=!!b.published,sort=parseInt(b.sort)||0;
         try {
-          if(isNew){const r=await D.query('insert into pages(slug,title,data,published,sort,updated_by) values($1,$2,$3,$4,$5,$6) returning id',[slug,title,data,published,sort,me.handle]); await C.remember('pages',r.rows[0].id,title,{slug,title,data,published,sort},me.handle);return send(200,{id:r.rows[0].id});}
+          if(isNew){const r=await D.query('insert into pages(slug,title,data,published,sort,updated_by) values($1,$2,$3,$4,$5,$6) returning id',[slug,title,data,published,sort,me.handle]); await C.remember('pages',r.rows[0].id,title,{slug,title,data,published,sort},me.handle); await syncPageLink(slug,published);return send(200,{id:r.rows[0].id});}
           await C.remember('pages',id,old.title,{slug:old.slug,title:old.title,data:old.data,published:old.published,sort:old.sort},me.handle);
-          await D.query('update pages set slug=$2,title=$3,data=$4,published=$5,sort=$6,updated_at=now(),updated_by=$7 where id=$1',[id,slug,title,data,published,sort,me.handle]);return send(200,{ok:true});
+          await D.query('update pages set slug=$2,title=$3,data=$4,published=$5,sort=$6,updated_at=now(),updated_by=$7 where id=$1',[id,slug,title,data,published,sort,me.handle]); if(old.slug!==slug) await syncPageLink(old.slug,false); await syncPageLink(slug,published);return send(200,{ok:true});
         }catch(x){if(x.code==='23505')return send(409,{error:'That page path is already in use.'});throw x;}
       }
-      if(req.method==='DELETE'){if(!id)return send(400,{error:'Missing page.'});await D.query('delete from pages where id=$1',[id]);return send(200,{ok:true});}
+      if(req.method==='DELETE'){if(!id)return send(400,{error:'Missing page.'});const gone=(await D.query('select slug from pages where id=$1',[id])).rows[0];await D.query('delete from pages where id=$1',[id]);if(gone)await syncPageLink(gone.slug,false);return send(200,{ok:true});}
       return send(405,{error:'Method not allowed.'});
     }
     if (e === 'committees') {

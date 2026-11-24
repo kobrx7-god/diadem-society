@@ -34,7 +34,7 @@ app.get('/health', (req, res, next) => { setQuery(req, { e: 'health' }); return 
 app.get('/robots.txt', (req, res, next) => { setQuery(req, { e: 'robots' }); return Promise.resolve(api('content')(req, res)).catch(next); });
 app.get('/sitemap.xml', (req, res, next) => { setQuery(req, { e: 'sitemap' }); return Promise.resolve(api('content')(req, res)).catch(next); });
 app.get('/', (req, res) => res.sendFile(path.join(root, 'public', 'index.html')));
-app.get(['/apply', '/apply/*'], (req, res) => res.sendFile(path.join(root, 'public', 'apply.html')));
+app.get(['/apply', '/apply/*', '/apply.html'], (req, res, next) => { setQuery(req, { name: 'apply' }); return Promise.resolve(api('page')(req, res)).catch(next); });
 const privatePage = (name, method = 'get') => app[method]([`/${name}`, `/${name}/*`], (req, res, next) => {
   setQuery(req, { name }); return Promise.resolve(api('page')(req, res)).catch(next);
 });

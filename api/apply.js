@@ -10,6 +10,8 @@ module.exports = async (req, res) => {
   const send = (c, o) => res.status(c).json(o), q = req.query || {};
   try {
     try { await C.init(); } catch (e) { return send(503, { error: 'Applications are temporarily unavailable. Please try again later.', dbDown: true }); }
+    const appSettings = await C.getSettings();
+    if ((appSettings.hiddenPages || []).includes('apply')) { const visitor = await C.userOf(req).catch(() => null); if (!visitor || visitor.role !== 'sg') return send(404, { error: 'Applications are not available right now.' }); }
     const D = C.db();
     // ---- public: submit
     if (req.method === 'POST' && !q.a) {

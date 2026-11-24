@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" data-od="inline">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Apply to join DIADEM</title>
+  <meta name="description" content="Apply to join the DIADEM Society team as a USG, Executive Board member or Adjudicator.">
+  <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/ui.css"><link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/onediadem.js"></script>
+  <style>
+    .apply-wrap{max-width:980px;margin:0 auto;padding:34px 18px 72px}
+    .apply-wrap h1{font-size:clamp(34px,6vw,54px);margin:10px 0}.apply-wrap .lead{max-width:66ch}
+    .apply-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin:24px 0 16px}
+    .apply-tabs{display:flex;gap:7px;flex-wrap:wrap}
+    .apply-tabs button{font:600 14px var(--body);border:1px solid var(--line);border-radius:999px;background:none;color:var(--mute);padding:9px 14px;cursor:pointer}
+    .apply-tabs button.on{background:var(--brass);color:var(--ink);border-color:var(--brass)}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+    .form-grid .wide{grid-column:1/-1}
+    .apply-card{margin-top:14px}
+    .apply-card h2{margin-bottom:4px}
+    .apply-card label{margin-top:14px}
+    .apply-card input,.apply-card select,.apply-card textarea{min-height:44px}
+    .apply-card textarea{min-height:120px}
+    .consent{display:flex;align-items:flex-start;gap:10px;color:var(--mute);font-size:13px;line-height:1.55;margin:18px 0}
+    .consent input{width:18px;min-height:18px;margin:2px 0 0;flex:none;accent-color:var(--brass)}
+    .consent label{margin:0;color:var(--mute);font-size:13px}
+    .form-msg{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+    .form-msg.ok{border-color:rgba(95,211,154,.4);color:var(--paper)}
+    .form-msg.err{border-color:rgba(255,122,122,.45)}
+    .ref{font:700 20px var(--body);color:var(--brass);letter-spacing:.08em}
+    .status-line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .honeypot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+    @media(max-width:620px){.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.apply-wrap{padding-top:24px}}
+  </style>
+</head>
+<body>
+  <header class="sx-head"><div class="sx-row"><a class="sx-brand" href="/" aria-label="DIADEM home"><span class="sx-logo" aria-hidden="true"></span><span>DIADEM<small>Society</small></span></a><div class="sx-actions" data-od-acct aria-label="Site tools"></div></div><nav class="sx-strip" aria-label="Main"><div class="sx-pills" data-od-nav></div></nav></header>
+  <main class="apply-wrap">
+    <span class="kicker">Join the team</span><h1>Applications</h1>
+    <p class="lead" id="intro">Apply for an open role with the DIADEM Society. Applications are reviewed by the Secretary-Generals.</p>
+    <div class="apply-head"><div class="apply-tabs" role="tablist" aria-label="Application options">
+      <button type="button" class="on" id="tab-apply" role="tab" aria-selected="true">Apply</button>
+      <button type="button" id="tab-status" role="tab" aria-selected="false">Check my application</button>
+    </div><span class="mute" id="deadline"></span></div>
+    <section class="card apply-card" id="apply-panel" role="tabpanel">
+      <h2>Application form</h2><p class="mute">Complete the form once for the role you want. Please don't submit sensitive personal information.</p>
+      <form id="apply-form" novalidate>
+        <div class="form-grid">
+          <div class="wide"><label for="role">Role applying for</label><select name="role" id="role" required><option value="">Loading open roles…</option></select></div>
+          <div><label for="name">Full name *</label><input id="name" name="name" autocomplete="name" maxlength="120" required></div>
+          <div><label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="160" required></div>
+          <div><label for="grade">Grade / year</label><input id="grade" name="grade" maxlength="20" autocomplete="off"></div>
+          <div><label for="section">Section / class</label><input id="section" name="section" maxlength="20" autocomplete="off"></div>
+          <div><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
+          <div><label for="availability">Availability (optional)</label><input id="availability" name="availability" maxlength="400" placeholder="Days or times you are usually available"></div>
+          <div class="wide"><label for="preference">Area of interest or committee preference (optional)</label><input id="preference" name="preference" maxlength="200"></div>
+          <div class="wide"><label for="experience">Relevant experience (optional)</label><textarea id="experience" name="experience" maxlength="3000" placeholder="Debate, Model UN, organizing, research, teaching, or other relevant experience"></textarea></div>
+          <div class="wide"><label for="statement">Why are you applying? *</label><textarea id="statement" name="statement" minlength="40" maxlength="4000" required placeholder="Tell us what you would bring to the role. At least a few sentences."></textarea></div>
+          <div class="wide"><label for="scenario">Role-specific response (optional)</label><textarea id="scenario" name="scenario" maxlength="3000" placeholder="For example: how would you support delegates, organize an event, or give constructive feedback?"></textarea></div>
+          <div class="wide"><label for="links">Relevant links (optional)</label><input id="links" name="links" maxlength="600" placeholder="Portfolio, writing sample, or public profile"></div>
+        </div>
+        <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="consent"><input id="consent" type="checkbox" name="consent" required><label for="consent">I agree that the information I submit may be reviewed by DIADEM Secretary-Generals for recruitment. I understand the team may contact me about this application, and I can request withdrawal or deletion by contacting the Secretariat.</label></div>
+        <button class="btn" id="submit-apply" type="submit">Submit application</button><div id="apply-message" aria-live="polite"></div>
+      </form>
+    </section>
+    <section class="card apply-card" id="status-panel" role="tabpanel" hidden>
+      <h2>Check an application</h2><p class="mute">Use the reference shown after submitting and the same email address.</p>
+      <form id="status-form"><div class="form-grid">
+        <div><label for="ref">Application reference</label><input id="ref" name="ref" required autocomplete="off" placeholder="APP-ABC234"></div>
+        <div><label for="status-email">Email</label><input id="status-email" name="email" type="email" required autocomplete="email"></div>
+      </div><div style="margin-top:16px"><button class="btn" type="submit">Check status</button></div><div id="status-message" aria-live="polite"></div></form>
+    </section>
+    <p class="mute" style="font-size:12px;max-width:75ch;margin:18px 0">Before opening applications, DIADEM should confirm that this consent wording and its application-data retention process meet the school's privacy requirements.</p>
+  </main>
+<script src="/assets/ui.js"></script>
+<script>
+const {esc,api,$}=OD;let settings=null,roles=[];const TITLES={usg:'Under-Secretary-General (USG)',eb:'Executive Board',adj:'Adjudicator'};
+const msg=(id,text,kind='')=>{const x=$(id);x.className='form-msg '+kind;x.textContent=text;x.hidden=!text};
+function show(which){const a=which==='apply';$('#apply-panel').hidden=!a;$('#status-panel').hidden=a;$('#tab-apply').classList.toggle('on',a);$('#tab-status').classList.toggle('on',!a);$('#tab-apply').setAttribute('aria-selected',String(a));$('#tab-status').setAttribute('aria-selected',String(!a));history.replaceState(null,'',a?'#apply':'#status')}
+$('#tab-apply').onclick=()=>show('apply');$('#tab-status').onclick=()=>show('status');
+async function loadSettings(){try{settings=await api('/api/content?e=settings');roles=settings.applications?.roles||[];$('#intro').textContent=settings.applications?.intro||'Apply for an open role with the DIADEM Society. Applications are reviewed by the Secretary-Generals.';$('#deadline').textContent=settings.applications?.closes?'Applications close '+new Date(settings.applications.closes).toLocaleDateString():'';
+const s=$('#role');s.innerHTML=roles.length?'<option value="">Choose a role</option>'+roles.map(r=>`<option value="${r}">${esc(TITLES[r]||r)}</option>`).join(''):'<option value="">Applications are closed</option>';$('#submit-apply').disabled=!roles.length;
+}catch{$('#role').innerHTML='<option value="">Applications are temporarily unavailable</option>';$('#submit-apply').disabled=true;msg('#apply-message','Could not load open roles. Please refresh and try again.','err')}}
+$('#apply-form').addEventListener('submit',async e=>{e.preventDefault();msg('#apply-message','');if(!e.target.reportValidity())return;const b=Object.fromEntries(new FormData(e.target));b.consent=$('#consent').checked;const btn=$('#submit-apply');btn.disabled=true;btn.textContent='Submitting…';try{const r=await api('/api/apply',{method:'POST',body:b});$('#apply-message').className='';$('#apply-message').innerHTML=`<div class="form-msg ok"><div>Your application was received. Save this reference to check your status:</div><div class="ref" id="new-ref">${esc(r.ref||'')}</div><button type="button" class="btn ghost" id="copy-ref" style="margin-top:10px">Copy reference</button></div>`;$('#ref').value=r.ref||'';$('#status-email').value=b.email;}catch(x){msg('#apply-message',x.message||'Could not submit. Please try again.','err')}finally{btn.disabled=!roles.length;btn.textContent='Submit application'}});
+$('#status-form').addEventListener('submit',async e=>{e.preventDefault();msg('#status-message','');if(!e.target.reportValidity())return;const b=Object.fromEntries(new FormData(e.target));try{const r=await api('/api/apply?a=status',{method:'POST',body:b});const line=`${r.roleTitle} · ${r.statusLabel} · submitted ${new Date(r.submitted).toLocaleDateString()}`;$('#status-message').innerHTML=`<div class="form-msg"><div class="status-line"><b>${esc(r.name)}</b><span>${esc(line)}</span></div><p class="ref" style="font-size:14px;margin:8px 0 0">${esc(r.ref)}</p></div>`}catch(x){msg('#status-message',x.message||'Could not find that application.','err')}});
+document.addEventListener('click',async e=>{if(e.target.id==='copy-ref'){try{await navigator.clipboard.writeText($('#new-ref').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy the reference'}}});
+if(location.hash==='#status')show('status');loadSettings();
+</script></body></html>

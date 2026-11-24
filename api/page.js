@@ -1,6 +1,8 @@
 // Open training and published custom pages; every other private staff page still uses its role gate.
 const fs = require('fs'), path = require('path'), C = require('../lib/core'), B = require('../public/assets/blocks');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const unavailable = res => res.status(404).type('html').send('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page unavailable · DIADEM</title><body style="font:16px system-ui;max-width:42rem;margin:12vh auto;padding:24px;color:#271a1d"><h1>This page is not available right now</h1><p>The page may have been hidden by the Secretariat. Please return to the DIADEM Society homepage.</p><p><a href="/">Go to the homepage</a></p></body></html>');
+const hiddenForVisitor = async (name, req) => { const settings = await C.settingsOrDefault(); if (!(settings.hiddenPages || []).includes(name)) return false; const u = await C.userOf(req).catch(() => null); return !u || u.role !== 'sg'; };
 const pageHtml = (p, settings, committees, motions, req) => {
   const data = p.data && typeof p.data === 'object' ? p.data : {}, title = String(p.title || 'DIADEM Society').slice(0,120), description = String(data.description || '').slice(0,300);
   const local = '/' + p.slug.split('/').map(encodeURIComponent).join('/') + '/';
@@ -8,7 +10,7 @@ const pageHtml = (p, settings, committees, motions, req) => {
   const draft = !p.published;
   return `<!doctype html><html lang="en" data-od="inline"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>${esc(title)} · DIADEM Society</title>${description ? `<meta name="description" content="${esc(description)}">` : ''}<meta name="theme-color" content="#0e0608"><meta name="color-scheme" content="dark">${draft ? '<meta name="robots" content="noindex,nofollow">' : ''}${canonical ? `<link rel="canonical" href="${canonical}">` : ''}
-    <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><style>:root{--nav-on:${esc(settings.accent || '#ff3d9a')}}@font-face{font-display:swap}</style>
+    <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><style>:root{--nav-on:${esc(settings.accent || '#d8263b')}}@font-face{font-display:swap}</style>
     <script src="/assets/onediadem.js"></script><script defer src="/assets/blocks.js"></script></head><body class="dp-body">
     ${B.navHtml(settings,local)}${draft ? '<div class="dp-draft" role="status">Preview only · this page is not published</div>' : ''}
     <main class="dp ${draft?'dp-draft-on':''}" id="main">${B.render(data.blocks,{committees,motions})}</main>${B.footHtml()}
@@ -19,12 +21,12 @@ module.exports = async (req, res) => {
   if (name === 'custom') {
     const slug = String((req.query || {}).slug || '').replace(/^\/+|\/+$/g,'').split('/').filter(Boolean).join('/');
     if (!C.slugOk(slug)) return res.status(404).end('Not found');
-    let p, settings, committees, motions;
+    let p, settings, committees, motions; const viewer = await C.userOf(req).catch(() => null), isSG = !!viewer && viewer.role === 'sg';
     try {
       await C.init();
       const { rows:[found] } = await C.db().query('select id,slug,title,data,published,sort from pages where slug=$1',[slug]);
       p = found;
-      if (!p || !p.published) return res.status(404).type('text').send('Page not found');
+      if (!p || (!p.published && !isSG)) return unavailable(res);
       [settings, committees, motions] = await Promise.all([
         C.getSettings(), C.db().query('select slug,ab,name,data,sort from committees where not hidden order by sort,id'), C.db().query('select id,text,infoslide,cat,format,sort from motions where not hidden order by sort,id')
       ]);
@@ -35,13 +37,25 @@ module.exports = async (req, res) => {
       if (!p) return res.status(404).type('text').send('Page not found');
       settings = await C.settingsOrDefault(); committees = await C.content('committees'); motions = await C.content('motions');
     }
+    settings = { ...settings, ...C.publicSettings(settings, isSG) };
     res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
     res.end(pageHtml(p,settings,committees,motions,req));
     return;
   }
   if (name === 'training') {
+    if (await hiddenForVisitor('training', req)) return unavailable(res);
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','training.html')));
+  }
+  if (name === 'notices') {
+    if (await hiddenForVisitor('notices', req)) return unavailable(res);
+    res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
+    res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','notices-public.html')));
+  }
+  if (name === 'apply') {
+    if (await hiddenForVisitor('apply', req)) return unavailable(res);
+    res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
+    res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','apply-public.html')));
   }
   if (!C.ACCESS[name]) return res.status(404).end('Not found');
   const u = await C.userOf(req).catch(() => null);

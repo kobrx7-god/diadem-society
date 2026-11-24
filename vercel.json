@@ -20,12 +20,16 @@
       "destination": "/api/content?e=sitemap"
     },
     {
+      "source": "/apply.html",
+      "destination": "/api/page?name=apply"
+    },
+    {
       "source": "/apply",
-      "destination": "/apply.html"
+      "destination": "/api/page?name=apply"
     },
     {
       "source": "/apply/:path*",
-      "destination": "/apply.html"
+      "destination": "/api/page?name=apply"
     },
     {
       "source": "/applications",

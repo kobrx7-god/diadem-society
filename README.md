@@ -4,13 +4,14 @@ A public DIADEM Society site and staff workspace for Render or Vercel, using one
 
 ## Included
 
-- **Natural SF Pro navigation:** the dark pill-and-circuit links now sit in the site header in normal page flow, rather than covering the page. The active link is pink. The navigation and announcements are editable by SGs.
+- **Site navigation:** the dark pill-and-circuit links sit in the site header in normal page flow. The active link is red; Training and Notices are included by default. SGs can edit navigation and announcements.
 - **50 preset accounts for each role:** 50 EB, 50 Adjudicator and 50 USG profiles, plus the two Secretary-General accounts. Unique first-time passwords are in the separate `DIADEM-staff-logins.csv` file; the site includes only salted password hashes, never the plaintext passwords. Every person is prompted to choose a new password at first sign-in.
 - **Applications:** anyone can apply for USG, EB or Adjudicator. Applicants receive a reference for status checks. SGs have a private inbox for search, filters, notes, ratings and decisions; accepting an applicant assigns an unused preset login and generates a one-time password.
-- **Open training:** modules work without sign-in and fall back to bundled training content if the database is temporarily unreachable.
-- **Editable site content:** SGs can edit all committees and BP debate topics, publish documents, and create pages with a visual block editor, nested paths, phone/desktop previews and version restore.
-- **Search and operations:** the public site has keyboard-searchable results, `/health` reports whether the database is connected, `/robots.txt` and `/sitemap.xml` are served, and the SG Activity view logs important changes.
-- **Graceful public fallback:** the homepage content, training and seeded custom pages continue to render from bundled content if the database is unavailable. Sign-in, applications and saving edits do require the database.
+- **Training and Notices:** both public pages are linked from the top bar. Notices can be read publicly; USG and SG accounts can publish or edit them. Training falls back to bundled content if the database is temporarily unreachable.
+- **Editable site content:** SGs can edit committees, debate topics, documents and custom pages, hide built-in pages or homepage sections, and use the visual block editor, phone/desktop previews and version restore. Unpublished custom pages are removed from navigation, search and the sitemap.
+- **Search and operations:** search and the sitemap reflect hidden pages; `/health` reports whether the database is connected; and the SG Activity view logs important changes.
+- **DIADEM.ai:** a small public-site chat launcher answers questions using public site information. It is rate-limited by visitor IP and requires `GEMINI_API_KEYS`; without that setting, the chat explains that it is not configured.
+- **Graceful public fallback:** homepage content, training and seeded custom pages continue to render from bundled content if the database is unavailable. Sign-in, applications and saving edits do require the database.
 
 ## Staff accounts and passwords
 
@@ -25,20 +26,20 @@ Passwords are not embedded in public HTML. Putting reusable credentials in HTML 
 1. Put the project in one repository connected to both hosts.
 2. Create one PostgreSQL database that both hosts can reach. Set its connection string as `DATABASE_URL` in Render and Vercel. Use the same database on both; separate databases do not share edits or applications.
 3. Deploy the project to Render using the included Blueprint, and import the same repository into Vercel. Account profiles and initial passwords seed automatically the first time a host reaches a fresh database. No staff-password or session-secret environment variables are required; the shared database keeps the session signing key.
-4. Add `GEMINI_API_KEYS` on both hosts only if you want DIADEM.ai enabled.
-5. Keep `DIADEM-staff-logins.csv` offline/private. Sign in with an SG account, change its password, and test the public training page, a sample application, a custom page and an Admin save.
+4. Add `GEMINI_API_KEYS` on both hosts only if you want DIADEM.ai enabled for public visitors.
+5. Keep `DIADEM-staff-logins.csv` offline/private. Sign in with an SG account, change its password, and test the public training and Notices pages, a sample application, a custom page and an Admin save.
 
 The database must be externally reachable from both providers. A private Render-only database address will not work from Vercel. If the database goes down, the public pages have fallback content; staff sign-in and new applications will pause until the database returns.
 
 ## Applications
 
-The public form is at `/apply/`; candidates can check their status using their reference and email. SGs review applications at `/applications/`, where they can open or close each role, set a closing date, search and filter the inbox, record private notes, and issue a staff login on acceptance. New submissions appear in the SG inbox and the staff menu shows a new-application count.
+The public form is at `/apply/` while applications are visible; SGs can hide it, Notices, Training, or homepage sections from **Admin → Pages & look**. Candidates can check application status using their reference and email. SGs review applications at `/applications/`, where they can open or close each role, set a closing date, search and filter the inbox, record private notes, and issue a staff login on acceptance. New submissions appear in the SG inbox and the staff menu shows a new-application count.
 
 Before opening applications, confirm that the consent text and your retention/deletion process meet the school's privacy requirements. The form collects contact details and application responses; do not request sensitive personal information.
 
 ## SG visual editor
 
-Open `/admin/` and use **Pages & look** to create or publish pages, reorder sections, preview phone/desktop layouts, and update the nav labels, destinations and announcement. Other tabs edit committees, debate topics, training, documents and staff accounts. Uploaded files for public pages are public and limited to 4 MB.
+Open `/admin/` and use **Pages & look** to create or publish pages, reorder sections, preview phone/desktop layouts, and update the nav labels, destinations, announcement, and visibility of built-in pages and homepage sections. Other tabs edit committees, debate topics, training, documents and staff accounts. Uploaded files for public pages are public and limited to 4 MB.
 
 The Schedule, Executive Board and Resources pages are editable starter pages. Add confirmed dates, appointments and school-approved registration/privacy information before public promotion; no real dates or appointments have been invented.
 

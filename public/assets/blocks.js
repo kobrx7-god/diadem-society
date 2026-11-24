@@ -144,7 +144,7 @@
   const navHtml = (s, path) => { s = s || {}; const items = (s.nav || []).filter(x => !x.hidden);
     const on = h => { const p = String(h).split('#')[0].replace(/\/$/, '') || '/'; const cur = String(path || '/').replace(/\/$/, '') || '/'; return p !== '/' && (cur === p || cur.startsWith(p + '/')); };
     return `<header class="sx-head"><div class="sx-row"><a class="sx-brand" href="/" aria-label="DIADEM home"><span class="sx-logo" aria-hidden="true"></span><span>DIADEM<small>Society</small></span></a><div class="sx-actions" data-od-acct aria-label="Site tools"></div></div>`
-      + `<nav class="sx-strip" aria-label="Main"><div class="sx-pills" data-od-nav>${items.map(x => `<a href="${esc(href(x.href))}"${on(x.href) ? ' class="on" aria-current="page"' : ''}>${esc(x.label)}</a>`).join('')}</div></nav></header>`; };
+      + `<nav class="sx-strip" aria-label="Main"><div class="sx-pills" data-od-nav>${items.map(x => `<a href="${esc(href(x.href))}"${x.i18n ? ` data-i18n="${esc(x.i18n)}"` : ''}${on(x.href) ? ' class="on" aria-current="page"' : ''}>${esc(x.label)}</a>`).join('')}</div></nav></header>`; };
   const siteHeaderHtml = s => navHtml(s, '/training/');
   const bannerHtml = s => { const b = s && s.banner; if (!b || !b.text) return ''; const h = href(b.link);
     return `<div class="sx-banner ${esc(b.tone || 'gold')}" role="status"><span>${esc(b.text)}</span>${h ? ` <a href="${esc(h)}"${linkAttrs(h)}>${esc(b.linkLabel || 'Details')} →</a>` : ''}${s.countdown && Date.parse(s.countdown.date) ? ` <span class="sx-cd" data-count="${Date.parse(s.countdown.date)}" data-short="1">${esc(s.countdown.label)} <b></b></span>` : ''}</div>`; };

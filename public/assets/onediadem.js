@@ -7,11 +7,18 @@
   const CK = 'onediadem.user', NK = 'onediadem.nav', LEG = ['diadem.pl.who', 'diadem.cr.who', 'diadem.nt.who', 'diadem.nt.key'];
   const FONT = '"SF Pro DU","SF Pro Text","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
   const root = document.documentElement, INLINE = root.dataset.od === 'inline';
-  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Committees', '/#committee-list', 'nav.com'],
+  const ACCENT = '#d8263b';
+  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Committees', '/#committee-list', 'nav.com'],
     ['Secretariat', '/#secretariat', 'nav.secretariat'], ['Executive Board', '/executive-board/', 'nav.executive'], ['Register', '/#register', 'nav.register'], ['Resources', '/resources/', 'nav.resources'], ['Policies', '/#policies', 'nav.policies']]
     .map(([label, href, i18n]) => ({ label, href, i18n }));
-  const LABELS = { fr: { 'nav.home': 'Accueil', 'nav.about': 'À propos', 'nav.schedule': 'Programme', 'nav.com': 'Comités', 'nav.secretariat': 'Secrétariat', 'nav.executive': 'Bureau exécutif', 'nav.register': "S'inscrire", 'nav.resources': 'Ressources', 'nav.policies': 'Politiques' },
-    hi: { 'nav.home': 'होम', 'nav.about': 'परिचय', 'nav.schedule': 'कार्यक्रम', 'nav.com': 'कमेटियाँ', 'nav.secretariat': 'सचिवालय', 'nav.executive': 'कार्यकारी बोर्ड', 'nav.register': 'पंजीकरण', 'nav.resources': 'संसाधन', 'nav.policies': 'नीतियाँ' } };
+  const withRequiredNav = items => { const nav = Array.isArray(items) ? items.filter(x => x && typeof x === 'object') : [];
+    for (const x of [{ label: 'Training', href: '/training/', i18n: 'nav.training' }, { label: 'Notices', href: '/notices/', i18n: 'nav.notices' }]) {
+      const path = x.href.replace(/\/+$/, ''), i = nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === path);
+      if (i >= 0) nav[i] = { ...nav[i], ...x, hidden: false }; else { const training = x.href === '/notices/' ? nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/training') : -1;
+        const after = training >= 0 ? training : nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/schedule'); nav.splice(after >= 0 ? after + 1 : nav.length, 0, x); }
+    } return nav; };
+  const LABELS = { fr: { 'nav.training': 'Formation', 'nav.notices': 'Annonces', 'nav.home': 'Accueil', 'nav.about': 'À propos', 'nav.schedule': 'Programme', 'nav.com': 'Comités', 'nav.secretariat': 'Secrétariat', 'nav.executive': 'Bureau exécutif', 'nav.register': "S'inscrire", 'nav.resources': 'Ressources', 'nav.policies': 'Politiques' },
+    hi: { 'nav.training': 'प्रशिक्षण', 'nav.notices': 'सूचनाएँ', 'nav.home': 'होम', 'nav.about': 'परिचय', 'nav.schedule': 'कार्यक्रम', 'nav.com': 'कमेटियाँ', 'nav.secretariat': 'सचिवालय', 'nav.executive': 'कार्यकारी बोर्ड', 'nav.register': 'पंजीकरण', 'nav.resources': 'संसाधन', 'nav.policies': 'नीतियाँ' } };
   const labelFor = x => { const lang = (root.lang || 'en').slice(0, 2); return (x.i18n && LABELS[lang] && LABELS[lang][x.i18n]) || x.label; };
   const t = f => { try { return f(); } catch { return null; } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -28,8 +35,17 @@
   if (!INLINE) root.style.setProperty('--od-h', '48px');
 
   let user = t(() => JSON.parse(localStorage.getItem(CK))), cached = t(() => JSON.parse(localStorage.getItem(NK))) || {};
-  let navData = Array.isArray(cached.nav) && cached.nav.length ? cached.nav : fallback, bannerData = null, applyRoles = cached.apply || [], offline = false;
-  if (cached.accent) root.style.setProperty('--nav-on', cached.accent);
+  let navData = withRequiredNav(Array.isArray(cached.nav) && cached.nav.length ? cached.nav : fallback), bannerData = null, applyRoles = cached.apply || [], hiddenPages = Array.isArray(cached.hiddenPages) ? cached.hiddenPages : [], offline = false;
+  root.style.setProperty('--nav-on', ACCENT);
+  const hideHomeSections = list => { if (!['/', '/index.html'].includes(location.pathname)) return;
+    const ids = { about: 'about', houses: 'houses', committees: 'committee-list', practice: 'practice', documents: 'docs', secretariat: 'secretariat', faq: 'faq', register: 'register' }, hidden = new Set(list || []);
+    Object.entries(ids).forEach(([key, id]) => { const el = document.getElementById(id); if (!el) return; if (hidden.has(key)) { el.hidden = true; el.dataset.odHidden = '1'; } else if (el.dataset.odHidden) { el.hidden = false; delete el.dataset.odHidden; } });
+    const sectionFor = { '#about':'about', '#houses':'houses', '#committee-list':'committees', '#practice':'practice', '#docs':'documents', '#secretariat':'secretariat', '#faq':'faq', '#register':'register' };
+    document.querySelectorAll('a[href]').forEach(a => { const u=t(()=>new URL(a.getAttribute('href'),location.origin)); if(!u)return; const key=sectionFor[u.hash]; if(!key)return;
+      if(hidden.has(key)){a.hidden=true;a.dataset.odLinkHidden='1'}else if(a.dataset.odLinkHidden){a.hidden=false;delete a.dataset.odLinkHidden}
+    });
+  };
+  hideHomeSections(hiddenPages);
   seed(user);
   const again = t(() => sessionStorage.getItem('od.rl')); t(() => sessionStorage.removeItem('od.rl'));
   const reload = () => { t(() => sessionStorage.setItem('od.rl', '1')); location.reload(); };
@@ -41,8 +57,9 @@
       user = r.user; store(user); seed(user); if (changed && !again) reload(); else if (ui.draw) ui.draw(); }
     else if (user) { user = null; store(null); wipe(); if (!again) reload(); } }).catch(() => {});
   fetch('/api/content?e=settings', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(s => { if (!s) return;
-    navData = Array.isArray(s.nav) && s.nav.length ? s.nav : fallback; bannerData = s.banner || null; applyRoles = (s.applications && s.applications.roles) || [];
-    root.style.setProperty('--nav-on', s.accent || '#ff3d9a'); t(() => localStorage.setItem(NK, JSON.stringify({ nav: navData, accent: s.accent, apply: applyRoles })));
+    navData = withRequiredNav(Array.isArray(s.nav) && s.nav.length ? s.nav : fallback); bannerData = s.banner || null; applyRoles = (s.applications && s.applications.roles) || [];
+    hiddenPages = Array.isArray(s.hiddenPages) ? s.hiddenPages : []; hideHomeSections(hiddenPages);
+    root.style.setProperty('--nav-on', ACCENT); t(() => localStorage.setItem(NK, JSON.stringify({ nav: navData, accent: ACCENT, apply: applyRoles, hiddenPages })));
     if (ui.draw) ui.draw(); }).catch(() => {});
 
   const q = new URLSearchParams(location.search), qtype = (q.get('type') || '').toLowerCase(), wantLogin = q.get('login') === 'True' && q.get('dragon') === 'ok' && TYPES[qtype];
@@ -62,12 +79,12 @@
 .bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:48px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:0 10px;background:#060304;border-bottom:1px solid rgba(212,169,74,.28);color:#f3e9d6}
 .nav{display:flex;gap:7px;align-items:center;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
 .nav a{flex:none;font-weight:600;letter-spacing:.005em;color:#f6f1e8;text-decoration:none;white-space:nowrap;padding:8px 16px;border-radius:999px;background:radial-gradient(120% 140% at 50% 0%,#1d1611 0%,#0d0907 70%);box-shadow:inset 0 0 0 1px rgba(212,169,74,.16);transition:color .18s,box-shadow .18s}
-.nav a:hover{color:#d4a94a;box-shadow:inset 0 0 0 1px rgba(212,169,74,.4)}.nav a.on{color:var(--nav-on,#ff3d9a);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nav-on,#ff3d9a) 45%,transparent)}
+.nav a:hover{color:#d4a94a;box-shadow:inset 0 0 0 1px rgba(212,169,74,.4)}.nav a.on{color:var(--nav-on,#d8263b);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nav-on,#d8263b) 45%,transparent)}
 button{cursor:pointer}.t-btn{flex:none;display:inline-flex;align-items:center;gap:6px;background:transparent;color:#f3e9d6;border:1px solid rgba(243,233,214,.25);border-radius:999px;padding:7px 12px;white-space:nowrap;font-weight:600;text-decoration:none}
-.t-btn:hover{border-color:#d4a94a;color:#d4a94a}.t-icon{padding:7px 9px}.t-gold{background:#d4a94a;color:#0e0608;border-color:#d4a94a}.t-gold:hover{color:#0e0608}.t-dot{font-style:normal;background:var(--nav-on,#ff3d9a);color:#fff;border-radius:99px;padding:0 6px;font-size:11px}
+.t-btn:hover{border-color:#d4a94a;color:#d4a94a}.t-icon{padding:7px 9px}.t-gold{background:#d4a94a;color:#0e0608;border-color:#d4a94a}.t-gold:hover{color:#0e0608}.t-dot{font-style:normal;background:var(--nav-on,#d8263b);color:#fff;border-radius:99px;padding:0 6px;font-size:11px}
 .menu{position:fixed;right:8px;z-index:2147482001;width:min(330px,calc(100vw - 16px));max-height:calc(100dvh - 90px);overflow:auto;background:#0e0608;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:14px;padding:14px;box-shadow:0 14px 48px #000c}
 .who{display:grid;margin:0 0 10px}.who b{font-weight:600}.who span{color:#b49c9a;font-size:12px}.priv{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
-.priv a{color:#f3e9d6;text-decoration:none;border:1px solid rgba(243,233,214,.18);padding:6px 10px;border-radius:999px}.priv a:hover{border-color:#d4a94a;color:#d4a94a}.priv a i{font-style:normal;color:var(--nav-on,#ff3d9a);font-weight:600}
+.priv a{color:#f3e9d6;text-decoration:none;border:1px solid rgba(243,233,214,.18);padding:6px 10px;border-radius:999px}.priv a:hover{border-color:#d4a94a;color:#d4a94a}.priv a i{font-style:normal;color:var(--nav-on,#d8263b);font-weight:600}
 form{display:grid;gap:8px;margin:0}input{width:100%;background:#2a1117;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);border-radius:9px;padding:10px;font-size:15px}input:focus{outline:2px solid #d4a94a;outline-offset:1px}
 .go,.out{background:#d4a94a;color:#0e0608;border:0;border-radius:9px;padding:10px;font-weight:600;width:100%}.out{background:none;color:#f3e9d6;border:1px solid rgba(243,233,214,.22);margin-top:8px}
 .err{color:#ff8585;margin:0}.ok{color:#5fd39a;margin:0}.note{color:#d4a94a;margin:0 0 8px}.hint{color:#b49c9a;font-size:12px;margin:0}
@@ -116,7 +133,7 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
         ${err ? `<p class="err">${esc(err)}</p>` : ''}${okMsg ? `<p class="ok">${esc(okMsg)}</p>` : ''}<button class="go">Update password</button></form><button class="out" id="out">Sign out</button></div>`;
       if (login && !user) h += `<div class="menu" style="top:${menuTop()}"><h4>Staff sign in</h4>${offline ? '<p class="err">Sign-in is unavailable until the site database is connected.</p>' : ''}
         <form id="login"><input name="login" placeholder="Handle, e.g. eb-07" autocomplete="username" autocapitalize="none" spellcheck="false" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
-        ${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button></form><p class="hint" style="margin-top:8px">Want to join the team? <a href="/apply/" style="color:#d4a94a">Apply here</a>.</p><button class="out" id="cancel">Cancel</button></div>`;
+        ${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button></form>${hiddenPages.includes('apply') ? '' : '<p class=\"hint\" style=\"margin-top:8px\">Want to join the team? <a href=\"/apply/\" style=\"color:#d4a94a\">Apply here</a>.</p>'}<button class="out" id="cancel">Cancel</button></div>`;
       if (wantLogin && !user && !login) h += `<div class="scrim"><form class="dlg" id="login"><h3>${TYPES[qtype]}</h3><p>OneDIADEM sign-in</p><input name="type" value="${qtype}" type="hidden"><input name="login" placeholder="Handle" autocomplete="username" autocapitalize="none" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button></form></div>`;
       if (find) h += `<div class="scrim top" id="findscrim"><div class="find" role="dialog" aria-label="Search the site"><input id="findq" type="search" placeholder="Search committees, motions, training, pages…" value="${esc(findQ)}" autocomplete="off" spellcheck="false"><div class="res" id="res">${resHtml()}</div></div></div>`;
       const focusId = r.activeElement && r.activeElement.name, focusForm = r.activeElement && r.activeElement.form && r.activeElement.form.id, vals = [...r.querySelectorAll('form input')].map(i => [i.form.id + '.' + i.name, i.value]);
@@ -155,5 +172,34 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
       addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(scan); }, { passive: true }); addEventListener('hashchange', () => setTimeout(scan, 60)); setTimeout(scan, 300); }
     ui.draw(); new MutationObserver(() => { lastPills = ''; ui.draw(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
   };
-  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', start) : start();
+  const mountAssistant = () => {
+    if (/^\/(admin|sessions|placards|registrations|applications|ai)(\/|$)/.test(location.pathname) || !document.body || document.getElementById('diadem-ai-host')) return;
+    const host = document.createElement('div'); host.id = 'diadem-ai-host'; document.body.appendChild(host);
+    const sh = host.attachShadow({ mode: 'open' }); let opened = false, busy = false, error = '', history = [];
+    const style = document.createElement('style'); style.textContent = `
+      :host{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f7f0e7}*{box-sizing:border-box}
+      .launch{position:fixed;right:22px;bottom:22px;z-index:10000;border:1px solid #d8263b;background:#d8263b;color:#fff;border-radius:999px;padding:12px 16px;font:600 14px/1.1 Inter,system-ui,sans-serif;box-shadow:0 8px 26px #0007;cursor:pointer}
+      .launch:hover,.launch:focus-visible{outline:2px solid #fff;outline-offset:3px}
+      .panel{position:fixed;right:22px;bottom:80px;z-index:10000;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100dvh - 112px));display:flex;flex-direction:column;background:#170f12;border:1px solid #513a40;border-radius:16px;box-shadow:0 18px 55px #0009;overflow:hidden}
+      .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #513a40}.head b{font-size:15px}.head p{margin:4px 0 0;color:#c7b9ba;font-size:12px;line-height:1.4}.head button,.clear{background:transparent;color:#e5d9d4;border:1px solid #60494d;border-radius:7px;padding:7px 10px;cursor:pointer;font:inherit}.head button:hover,.clear:hover{border-color:#d8263b}
+      .messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.msg{max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:13px;border-radius:12px;padding:10px 12px}.user{align-self:flex-end;background:#342126;border:1px solid #59343e}.model{align-self:flex-start;background:#21181a;border:1px solid #443438}.hint{align-self:center;color:#c7b9ba;font-size:12px;line-height:1.5;text-align:center;padding:8px 16px}.error{color:#ffd2d4;font-size:12px;padding:8px 12px;border-top:1px solid #52373d}.form{display:flex;gap:8px;padding:12px;border-top:1px solid #513a40}.form input{min-width:0;flex:1;background:#0f090b;border:1px solid #60494d;color:#fff;border-radius:8px;padding:10px 11px;font:inherit}.form input:focus{outline:2px solid #d8263b;outline-offset:1px}.form button{border:0;background:#d8263b;color:#fff;border-radius:8px;padding:0 13px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}.form button:disabled{opacity:.55;cursor:wait}.bottom{display:flex;justify-content:flex-end;padding:0 12px 12px}.bottom button{font-size:11px}
+      @media(max-width:520px){.launch{right:14px;bottom:14px;padding:11px 14px}.panel{right:10px;bottom:70px;width:calc(100vw - 20px);height:min(560px,calc(100dvh - 86px))}}
+      @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    `; sh.appendChild(style);
+    const escText = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const draw = () => {
+      sh.querySelectorAll('.ui').forEach(x=>x.remove()); const ui=document.createElement('div');ui.className='ui';
+      ui.innerHTML=`${opened?`<section class="panel" role="dialog" aria-label="DIADEM.ai chat"><header class="head"><div><b>DIADEM.ai</b><p>Ask about DIADEM, Model UN, debate or training.</p></div><button type="button" data-close aria-label="Close chat">Close</button></header><div class="messages" aria-live="polite">${history.length?history.map(m=>`<div class="msg ${m.role==='user'?'user':'model'}">${escText(m.text)}</div>`).join(''):'<div class="hint">Ask a question to get started. Responses are based on public DIADEM information.</div>'}</div>${error?`<div class="error" role="alert">${escText(error)}</div>`:''}<form class="form"><input name="message" aria-label="Your message" placeholder="Type a question…" maxlength="6000" ${busy?'disabled':''} required><button type="submit" ${busy?'disabled':''}>${busy?'…':'Send'}</button></form><div class="bottom"><button class="clear" type="button" data-clear>Clear chat</button></div></section>`:''}<button type="button" class="launch" aria-label="${opened?'Close':'Open'} DIADEM.ai assistant" aria-expanded="${opened}" data-toggle>${opened?'Close chat':'DIADEM.ai'}</button>`;
+      sh.appendChild(ui);
+      ui.querySelector('[data-toggle]')?.addEventListener('click',()=>{opened=!opened;error='';draw();if(opened)sh.querySelector('input[name="message"]')?.focus()});
+      ui.querySelector('[data-close]')?.addEventListener('click',()=>{opened=false;draw()});
+      ui.querySelector('[data-clear]')?.addEventListener('click',()=>{history=[];error='';draw();sh.querySelector('input[name="message"]')?.focus()});
+      ui.querySelector('form')?.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const input=e.target.elements.message,text=String(input.value||'').trim();if(!text)return;history.push({role:'user',text});history=history.slice(-16);error='';busy=true;draw();
+        try{const r=await fetch('/api/ai',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({messages:history})});let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||'DIADEM.ai could not answer right now.');history.push({role:'model',text:j.reply||'No response was returned.'});history=history.slice(-16)}catch(x){error=x.message||'DIADEM.ai could not answer right now.'}finally{busy=false;draw();const box=sh.querySelector('.messages');if(box)box.scrollTop=box.scrollHeight;if(opened)sh.querySelector('input[name="message"]')?.focus()}
+      });
+    };
+    draw();
+  };
+  const boot = () => { start(); mountAssistant(); };
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', boot) : boot();
 })();

@@ -1699,7 +1699,7 @@ function openEditor(n){
 /* ---------------- AUTH ---------------- */
 function signIn(){
   let close = null;
-  close = modal(`<h3>Secretariat sign-in</h3><p>Only the Co-Secretaries-General post notices. Everyone else reads without signing in.</p>
+  close = modal(`<h3>Secretariat sign-in</h3><p>Only USG and SG accounts can publish or edit notices. Everyone else reads without signing in.</p>
     <div class="field"><span class="lbl">Who are you?</span><div class="who-pick">${ACCOUNTS.map(a => `<button type="button" class="who" data-u="${a.id}" aria-pressed="false"><span class="av">${initials(a.name)}</span><b>${esc(a.name)}</b><span>${esc(a.title || "")}</span></button>`).join("")}</div></div>
     <div class="field"><label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"></div>
     <label class="switch" style="justify-self:start"><input type="checkbox" id="keep" checked><i></i><span>Keep me signed in on this device</span></label>

@@ -17,7 +17,18 @@ module.exports = async (req, res) => {
       return send(200, { id: fid, chunkSize: CHUNK, chunks }); }
     const f = id && (await D.query('select * from files where id=$1', [id])).rows[0];
     if (!f) return send(404, { error: 'No such file.' });
-    if (req.method === 'GET' && !f.is_public && (!u || !C.ACCESS.notices.includes(u.role))) return send(u?403:401,{error:'Sign in required.'});
+    if (req.method === 'GET' && !f.is_public) {
+      let allowed = !!u && C.ACCESS.notices.includes(u.role);
+      try {
+        const settings = await C.settingsOrDefault(), hiddenNotices = (settings.hiddenPages || []).includes('notices');
+        if (hiddenNotices && (!u || u.role !== 'sg')) allowed = false;
+        if (!hiddenNotices) {
+          const linked = (await D.query("select exists(select 1 from notices n where not n.draft and exists(select 1 from jsonb_array_elements(case when jsonb_typeof(n.data->'attachments')='array' then n.data->'attachments' else '[]'::jsonb end) as a(value) where a.value->>'id'=$1)) ok", [id])).rows[0].ok;
+          if (linked) allowed = true;
+        }
+      } catch {}
+      if (!allowed) return send(u?403:401,{error:'Sign in required.'});
+    }
     if (req.method === 'PUT') { if (!write) return deny(); const i = parseInt(part);
       if (f.done || !(i >= 0 && i < f.chunks)) return send(400, { error: 'Bad chunk.' });
       const buf = await C.rawBody(req, CHUNK + 1024);

@@ -158,6 +158,8 @@ form.auth{width:100%;display:grid;gap:16px;text-align:left;background:color-mix(
 .brand span{line-height:1}
 .nav .seg{margin-inline:auto}
 .nav-r{display:flex;align-items:center;gap:10px;flex:none}
+/* The controls live in the site's top bar now (see pushBar); this header stays in the DOM only because the scripts read from it. */
+#app>header.nav{display:none}
 .sync{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
 .me{all:unset;cursor:var(--cur-pointer,pointer);display:flex;align-items:center;gap:9px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--line-2);background:var(--ink-3);font-size:13.5px;font-weight:600}
 .me .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--brass);color:var(--ink)}
@@ -168,7 +170,7 @@ form.auth{width:100%;display:grid;gap:16px;text-align:left;background:color-mix(
 /* SHELL */
 .shell{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;padding-block:28px 96px;align-items:start}
 @media (max-width:960px){.shell{grid-template-columns:1fr}}
-aside.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--od-h,0px) + 88px);display:grid;gap:14px}
+aside.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--od-h,0px) + 24px);display:grid;gap:14px}
 @media (max-width:960px){aside.side{position:static}}
 .side-head{display:grid;gap:8px;padding-inline:4px}
 .side-head h2{font-size:34px;line-height:1}
@@ -679,16 +681,11 @@ select.dd-native{display:none!important}
     <span class="logo" role="img" aria-label="DIADEM Society crest"></span>
     <p class="eyebrow" id="loginEyebrow">Controls · Secretariat only</p>
     <h1><span class="g"><span class="w">Sessions</span></span></h1>
-    <form class="auth" id="authForm" autocomplete="on" novalidate="">
-      <div class="field">
-        <span class="lbl">Who are you?</span>
-        <div class="who-pick">
-          <button type="button" class="who" data-u="ak" aria-pressed="false"><span class="av">AK</span><b>Anmol Kabra</b><span>Co-Secretary-General</span></button>
-          <button type="button" class="who" data-u="ks" aria-pressed="false"><span class="av">KS</span><b>Khushagra Singh</b><span>Co-Secretary-General</span></button>
-        </div>
-      </div>
+    <p class="hint" id="loginMsg" hidden></p>
+    <form class="auth" id="authForm" autocomplete="on" novalidate>
+      <div class="field"><label for="uHandle">Handle</label><input type="text" id="uHandle" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="@handle"></div>
       <div class="field"><label for="uPass">Password</label><input type="password" id="uPass" autocomplete="current-password" placeholder="••••••••"></div>
-      <p class="err" id="authErr" hidden=""></p>
+      <p class="err" id="authErr" hidden></p>
       <button class="btn shine magnet" type="submit" id="authBtn"><span>Open Controls</span><span class="arrow">→</span></button>
     </form>
     <p class="foot-note" hidden=""><span class="dot ok" id="loginDot"></span><span id="loginSync">Ready</span></p>
@@ -737,38 +734,9 @@ const mean = a => a.length ? sum(a) / a.length : null;
 const initials = n => String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
 const ss = { get(k){ try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v){ try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} } };
 
-/* ---------------- SHA-256 (passwords are compared as hashes) ---------------- */
-function sha256(str){
-  const rr = (v, a) => (v >>> a) | (v << (32 - a));
-  const H = [], K = []; let p = 2, n = 0;
-  const frac = x => ((x - Math.floor(x)) * 4294967296) | 0;
-  while (n < 64){ let prime = true; for (let f = 2; f * f <= p; f++) if (p % f === 0){ prime = false; break; }
-    if (prime){ if (n < 8) H[n] = frac(Math.pow(p, 1/2)); K[n] = frac(Math.pow(p, 1/3)); n++; } p++; }
-  const b = new TextEncoder().encode(str), l = b.length;
-  const m = new Uint8Array(((l + 9 + 63) >> 6) << 6); m.set(b); m[l] = 0x80;
-  const dv = new DataView(m.buffer); dv.setUint32(m.length - 4, l * 8);
-  const w = new Array(64);
-  for (let i = 0; i < m.length; i += 64){
-    for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4);
-    for (let j = 16; j < 64; j++){ const a = w[j-15], c = w[j-2];
-      w[j] = (w[j-16] + (rr(a,7) ^ rr(a,18) ^ (a >>> 3)) + w[j-7] + (rr(c,17) ^ rr(c,19) ^ (c >>> 10))) | 0; }
-    let [A,B,C,D,E,F,G,Hh] = H;
-    for (let j = 0; j < 64; j++){
-      const t1 = (Hh + (rr(E,6) ^ rr(E,11) ^ rr(E,25)) + ((E & F) ^ (~E & G)) + K[j] + w[j]) | 0;
-      const t2 = ((rr(A,2) ^ rr(A,13) ^ rr(A,22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0;
-      Hh = G; G = F; F = E; E = (D + t1) | 0; D = C; C = B; B = A; A = (t1 + t2) | 0;
-    }
-    H[0]=(H[0]+A)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+C)|0;H[3]=(H[3]+D)|0;H[4]=(H[4]+E)|0;H[5]=(H[5]+F)|0;H[6]=(H[6]+G)|0;H[7]=(H[7]+Hh)|0;
-  }
-  return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
-}
-const ADMIN_HASH = "";  /* legacy shared password retired: sign in with a OneDIADEM Secretariat account */
-
 /* ---------------- DOMAIN ---------------- */
-const ACCOUNTS = [
-  { id: "ak", name: "Anmol Kabra", title: "Co-Secretary-General", account: true },
-];
-ACCOUNTS.push(...(window.OD_USER && !["ak"].includes(window.OD_USER.who) ? [{ id: window.OD_USER.who, name: window.OD_USER.name, title: window.OD_USER.title, account: true }] : []));
+/* Accounts come from the site (SG, EB and Adjudicator accounts) through /api/sessions; nothing is hard-coded here. */
+const ACCOUNTS = [];
 const MODES = {
   avg:   { label: "Average", short: "Average", help: "Each confirmed mark is kept. The score is their mean." },
   total: { label: "Absolute · total", short: "Absolute · total", help: "Each confirmed mark adds to the score. More good contributions, more marks." },
@@ -828,8 +796,10 @@ function newBp(n){ return { id: uid(), kind: "bp", name: "Round " + n, motion: "
   extras: [ { id: "decorum", name: "Decorum", max: 10, locked: true } ] }; }
 
 /* ---------------- STATE + STORE ---------------- */
-const S = { cfg: null, events: {}, sheets: {}, live: {}, mode: "local", ready: false };
-let db = null, me = ss.get("diadem.cr.who");
+const S = { cfg: null, events: {}, sheets: {}, live: {}, mode: "cloud", ready: false };
+let me = null, ME = null; /* ME: the signed-in site account and what it may control; me: its session id */
+const ctl = h => !!(ME && ME.ctl && ME.ctl[h || UI.house]);
+const anyCtl = () => ctl("mun") || ctl("bp");
 const UI = { mode: "public", house: ss.get("diadem.cr.house") || "mun", sel: { mun: ss.get("diadem.cr.sel.mun"), bp: ss.get("diadem.cr.sel.bp") }, tab: {}, del: {}, munView: {}, q: "" };
 const DEFAULT_CFG = () => ({ staff: clone(ACCOUNTS) });
 const cfg = () => S.cfg || DEFAULT_CFG();
@@ -854,10 +824,10 @@ async function flush(kind, id){
   const data = kind === "cfg" ? S.cfg : S[kind][id];
   let tries = 0;
   for (;;){
-    try { if (data) await db.doc(key).set(clone(data)); else await db.doc(key).delete(); break; }
+    try { await ledgerPut(kind, id, data ? clone(data) : null); recent[key] = Date.now(); break; }
     catch (e){
-      if (e && e.code === "unavailable" && tries++ < 1){ await new Promise(r => setTimeout(r, 600 + Math.random() * 800)); continue; }
-      toast(e && e.code === "invalid_argument" ? "Couldn't save. Your access to this page may be view-only; ask Anmol to make you a Contributor." : e && e.code === "quota_exceeded" ? "Storage is full. Delete old rounds, then try again." : "Couldn't save just now. Your change is kept on screen; edit again to retry.", true);
+      if (e && e.code === "unavailable" && tries++ < 2){ await new Promise(r => setTimeout(r, 600 + Math.random() * 800)); continue; }
+      toast(e && e.status === 403 ? e.message : e && e.status === 401 ? "You were signed out. Sign in again to keep editing." : "Couldn't save just now. Your change is kept on screen; edit again to retry.", true);
       break;
     }
   }
@@ -867,7 +837,7 @@ async function flush(kind, id){
 }
 function busy(){ return Object.keys(W).some(k => k !== "__local"); }
 function setSync(){
-  const dot = $("#syncDot"), t = $("#syncTxt"); if (!dot) return;
+  const dot = $("#syncDot"), t = $("#syncTxt"); if (!dot) return; queueMicrotask(pushBar);
   if (S.mode === "local"){ dot.className = "dot ok"; t.textContent = "Saved"; $("#sync").title = "All changes are saved."; return; }
   if (busy()){ dot.className = "dot busy"; t.textContent = "Saving…"; } else { dot.className = "dot ok"; t.textContent = "Live · shared ledger"; }
   $("#sync").title = "Both accounts see the same committees and rounds, live.";
@@ -881,31 +851,46 @@ function watchResults(){
   for (const e of Object.values(S.events)){ const k = status(e).k; if (lastStatus[e.id] && lastStatus[e.id] !== "done" && k === "done") toast("Results are in for " + e.name + "."); lastStatus[e.id] = k; }
 }
 
+const recent = {};
+const fresh = key => !!W[key] || (recent[key] && Date.now() - recent[key] < 3500);
+let pollV = 0, pullBusy = false, pollT = 0, firstPull = true, failures = 0;
+async function ledgerPut(kind, id, data){
+  const r = await fetch("/api/sessions", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ ops: [{ kind, id: kind === "cfg" ? "main" : id, data }] }) });
+  if (!r.ok){ let j = {}; try { j = await r.json(); } catch {} const e = new Error(j.error || "Couldn't save."); e.status = r.status; e.code = r.status === 409 || r.status >= 500 ? "unavailable" : "rejected"; throw e; }
+  pollSoon(150);
+}
+function pollSoon(ms){ clearTimeout(pollT); pollT = setTimeout(pull, ms); }
+async function pull(){
+  if (pullBusy) return; pullBusy = true; const dot = $("#loginDot"), txt = $("#loginSync");
+  let next = document.hidden ? 8000 : 2000;
+  try {
+    const r = await fetch("/api/sessions?since=" + pollV, { credentials: "same-origin", cache: "no-store" }), j = await r.json().catch(() => ({}));
+    if (r.status === 503){ S.mode = "local"; if (firstPull){ localLoad(); } S.ready = true; dot.className = "dot warn"; txt.textContent = "The sessions ledger is offline right now."; firstPull = false; schedulePaint(); next = 15000; throw 0; }
+    if (!r.ok) throw new Error(j.error || "error");
+    S.mode = "cloud"; failures = 0;
+    const meChanged = JSON.stringify(j.me || null) !== JSON.stringify(ME);
+    ME = j.me || null; me = ME ? ME.sid : null;
+    if (Array.isArray(j.roster)) ACCOUNTS.splice(0, ACCOUNTS.length, ...j.roster);
+    if (!j.same){
+      pollV = j.v;
+      for (const k of ["events", "sheets", "live"]){ const inc = j[k] || {};
+        for (const id of Object.keys(S[k])) if (!(id in inc) && !fresh(k + "/" + id)) delete S[k][id];
+        for (const [id, d] of Object.entries(inc)) if (!fresh(k + "/" + id)) S[k][id] = clone(d); }
+      if (!fresh("cfg/main")) S.cfg = j.cfg ? clone(j.cfg) : null;
+    }
+    const wasFirst = firstPull; firstPull = false; S.ready = true; dot.className = "dot ok"; txt.textContent = anyCtl() ? "Live \u00b7 shared ledger" : "Live";
+    setSync(); if (anyCtl()) watchResults();
+    if ((wasFirst || meChanged) && parseRoute().page === "controls") route(); else if (!j.same || meChanged || wasFirst) schedulePaint();
+  } catch (e){
+    if (e !== 0){ failures++; dot.className = "dot warn"; txt.textContent = "Reconnecting\u2026"; next = Math.min(15000, 2000 + failures * 2000); if (firstPull && failures > 3){ S.ready = true; schedulePaint(); } }
+  }
+  pullBusy = false; pollSoon(next);
+}
 async function connect(){
   const dot = $("#loginDot"), txt = $("#loginSync");
   new MutationObserver(() => { $("#homeDot").className = dot.className; $("#homeSync").textContent = txt.textContent; }).observe(txt, { childList: true, characterData: true, subtree: true });
-  let ns = null;
-  for (let i = 0; i < 15 && !(window.claude && typeof window.claude.use === "function"); i++) await new Promise(r => setTimeout(r, 100));
-  if (window.claude && typeof window.claude.use === "function"){
-    try { ns = await Promise.race([window.claude.use("db"), new Promise(r => setTimeout(() => r(null), 10000))]); } catch { ns = null; }
-  }
-  if (!ns){ S.mode = "local"; if (!W.__local) localLoad(); S.ready = true; dot.className = "dot ok"; txt.textContent = "Ready";
-    addEventListener("storage", e => { if (e.key === LKEY){ localLoad(); watchResults(); schedulePaint(); } });
-    return; }
-  db = ns; S.mode = "cloud"; clearTimeout(W.__local); delete W.__local; S.cfg = null; S.events = {}; S.sheets = {}; S.live = {};
-  let got = 0; const need = 4; const timer = setTimeout(() => { if (!S.ready){ S.ready = true; txt.textContent = "The shared ledger is slow to answer. You can sign in; data will appear when it connects."; dot.className = "dot warn"; } }, 10000);
-  const done = () => { if (++got === need){ clearTimeout(timer); S.ready = true; dot.className = "dot ok"; txt.textContent = "Connected · shared ledger"; } };
-  const onErr = () => { dot.className = "dot warn"; txt.textContent = "Lost the shared ledger. Reload the page to reconnect."; setSync(); };
-  const coll = name => { let first = true;
-    db.collection(name).onSnapshot(snap => {
-      for (const ch of snap.docChanges()){ const id = ch.doc.id; if (W[name + "/" + id]) continue;
-        if (ch.type === "removed") delete S[name][id]; else S[name][id] = clone(ch.doc.data()); }
-      if (first && !snap.metadata.fromCache){ first = false; done(); }
-      watchResults(); schedulePaint();
-    }, onErr); };
-  coll("events"); coll("sheets"); coll("live");
-  let firstC = true;
-  db.doc("cfg/main").onSnapshot(snap => { if (!W["cfg/main"]) S.cfg = snap.exists ? clone(snap.data()) : null; if (firstC && !snap.metadata.fromCache){ firstC = false; done(); } schedulePaint(); }, onErr);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) pollSoon(100); });
+  await pull();
 }
 
 /* ---------------- ROLES + STATUS ---------------- */
@@ -1025,13 +1010,13 @@ const cur = () => { if (UI.house === "mun") return S.events[MUN_ID] || null; con
 
 function paint(){
   const a = document.activeElement; const id = a && a.id; let s0 = null, s1 = null; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch {}
-  $$("#houseSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.house === UI.house)));
+  $$("#houseSeg button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.house === UI.house)); b.hidden = !ctl(b.dataset.house); }); $("#houseSeg").hidden = !(ctl("mun") && ctl("bp"));
   const admin = UI.mode === "admin";
   $("#meBtn").hidden = !admin || !me; $("#ctrlBtn").hidden = admin; $("#panelBtn").hidden = !admin; $("#sync").hidden = !admin;
   $("#brandSub").textContent = "Controls";
   $("#panelBtn").textContent = UI.house === "mun" ? "Committee Display" : "Debate Display"; $("#panelBtn").dataset.h = UI.house;
   if (me){ const p = person(me); $("#meAv").textContent = initials(p.name); $("#meNm").textContent = p.name.split(" ")[0]; }
-  if (UI.house === "mun" && admin && me){ const c = ensureCommittee(); if (c && !c.chitsV){ c.chitsV = 1; if (!c.params.some(p => p.id === "chits")){ const at = c.params.findIndex(p => p.id === "mod"); c.params.splice(at < 0 ? Math.max(0, c.params.findIndex(p => p.locked)) : at + 1, 0, presetParam("chits")); } touch(c); } }
+  if (UI.house === "mun" && admin && me && ctl("mun")){ const c = ensureCommittee(); if (c && !c.chitsV){ c.chitsV = 1; if (!c.params.some(p => p.id === "chits")){ const at = c.params.findIndex(p => p.id === "mod"); c.params.splice(at < 0 ? Math.max(0, c.params.findIndex(p => p.locked)) : at + 1, 0, presetParam("chits")); } touch(c); } }
   renderSide(); renderView(); setSync(); tick(); if ($("[data-cert-prev]")) certPreviews();
   if (id){ const n = document.getElementById(id); if (n && n !== document.activeElement){ n.focus({ preventScroll: true }); try { if (s0 != null) n.setSelectionRange(s0, s1); } catch {} } }
 }
@@ -1111,7 +1096,7 @@ function renderHome(){
       <div><h2>${mun ? "MUNSoc" : "Debate Union"}</h2><p class="line">${mun ? "One committee, delegates and awards" : "British Parliamentary rounds"}</p></div>
       ${mun ? (() => { const e = L[0], lv = e && S.live[e.id]; return `<div class="stats"><div><b>${e ? esc(e.name || "—") : "—"}</b><span>Committee</span></div><div><b>${e ? e.delegates.length : 0}</b><span>Delegates</span></div><div><b>${lv && lv.mode !== "idle" ? esc(LMODES_MUN.find(m => m[0] === lv.mode)[1]) : e && status(e).k === "done" ? "Results" : "—"}</b><span>Now</span></div></div>`; })()
         : `<div class="stats"><div><b>${L.length}</b><span>Rounds</span></div><div><b>${live}</b><span>In session</span></div><div><b>${done}</b><span>Results out</span></div></div>`}
-      <div class="acts"><button class="btn ghost" type="button" data-go="display" data-h="${k}">${mun ? "Committee Display" : "Debate Display"}</button><button class="btn shine magnet" type="button" data-go="controls" data-h="${k}"><span>Controls</span><span class="arrow">→</span></button></div>
+      <div class="acts"><button class="btn ghost" type="button" data-go="display" data-h="${k}">${mun ? "Committee Display" : "Debate Display"}</button>${ctl(k) ? `<button class="btn shine magnet" type="button" data-go="controls" data-h="${k}"><span>Controls</span><span class="arrow">→</span></button>` : !ME ? `<button class="btn ghost" type="button" data-go="controls" data-h="${k}">Staff sign in</button>` : ""}</div>
     </article>`; };
   $("#houses").innerHTML = card("mun") + card("bp");
 }
@@ -1120,17 +1105,37 @@ function renderHome(){
 function parseRoute(){ const h = location.hash.slice(1); let m = h.match(/^(panel|controls|display)-(mun|bp)$/); if (m) return { page: m[1] === "panel" ? "display" : m[1], house: m[2] };
   if (/^display-/.test(h)) return { page: "display", house: "mun" }; return { page: "home" }; }
 function go(page, house){ const h = page === "home" ? "" : page + "-" + (house || UI.house); if (location.hash.slice(1) !== h) location.hash = h; else route(); }
+/* Staff controls (house switch, display link, settings, connection status) sit in the site's own top bar. */
+function pushBar(){
+  const B = window.ODBar; if (!B || !B.set) return;
+  const r = parseRoute(); if (!(r.page === "controls" && ctl(r.house))){ B.set(null); return; }
+  const dc = ($("#syncDot") || {}).className || "", tone = /warn/.test(dc) ? "warn" : /busy/.test(dc) ? "busy" : "ok", text = ($("#syncTxt") || {}).textContent || "";
+  const items = [];
+  if (ctl("mun") && ctl("bp")) items.push({ kind: "seg", label: "House", items: [{ label: "MUNSoc", href: "#controls-mun", on: r.house === "mun" }, { label: "Debate Union", href: "#controls-bp", on: r.house === "bp" }] });
+  items.push({ kind: "link", label: "Display", title: r.house === "mun" ? "Open the Committee Display" : "Open the Debate Display", href: "#display-" + r.house }, { kind: "btn", id: "settings", label: "Settings", icon: "gear" }, { kind: "status", tone, text });
+  B.set(items);
+}
+addEventListener("od:bar", e => { if (e.detail && e.detail.id === "settings") $("#meBtn").click(); });
+function renderLogin(house){
+  const mun = house === "mun", who = mun ? "the Secretary-General and the Executive Board" : "the Secretary-General and Adjudicators";
+  const msg = $("#loginMsg"), form = $("#authForm"); $("#loginEyebrow").textContent = (mun ? "MUNSoc" : "Debate Union") + " controls \u00b7 staff only";
+  if (!S.ready){ msg.hidden = false; msg.textContent = "Checking your account\u2026"; form.hidden = true; return; }
+  if (ME){ msg.hidden = false; msg.textContent = ME.name + " (" + ME.title + "), this account can't run " + (mun ? "MUN" : "BP") + " controls. They are for " + who + ". Everyone can still open the " + (mun ? "Committee" : "Debate") + " Display."; form.hidden = true; return; }
+  msg.hidden = false; msg.textContent = (mun ? "MUN" : "BP") + " controls are for " + who + ". Sign in with your DIADEM staff account. Everyone can open the display without signing in."; form.hidden = false; $("#authErr").hidden = true; $("#uPass").value = "";
+}
 function route(){
   const r = parseRoute();
+  if (r.page === "controls" && ME && !ctl(r.house)){ const other = r.house === "mun" ? "bp" : "mun"; if (ctl(other)){ location.replace("#controls-" + other); return; } }
   if (r.house){ UI.house = r.house; ss.set("diadem.cr.house", r.house); }
+  const allowed = r.page === "controls" && ctl(r.house);
   UI.mode = "admin"; UI.disp = r.page === "display" ? r : null; UI.dHtml = null; UI.dKey = null; UI.dPrevQ = null;
   document.body.classList.toggle("on-disp", r.page === "display");
-  $("#home").hidden = r.page !== "home"; $("#login").hidden = !(r.page === "controls" && !me); $("#app").hidden = r.page !== "controls" || !me; $("#disp").hidden = r.page !== "display";
+  $("#home").hidden = r.page !== "home"; $("#login").hidden = !(r.page === "controls" && !allowed); $("#app").hidden = !allowed; $("#disp").hidden = r.page !== "display";
   if (r.page === "home"){ renderHome(); scramble($("#homeEyebrow"), "Society for Diplomacy, International Affairs, Development, Engagement & Multilateralism"); }
-  else if (r.page === "controls" && !me){ $$(".who").forEach(x => x.setAttribute("aria-pressed", "false")); $("#uPass").value = ""; $("#authErr").hidden = true; scramble($("#loginEyebrow"), "Controls · Secretariat only"); }
+  else if (r.page === "controls" && !allowed){ renderLogin(r.house); }
   else if (r.page === "display"){ renderDisplay(); keepAwake(); }
   else { watchResults(); paint(); }
-  scrollTo(0, 0);
+  scrollTo(0, 0); pushBar();
 }
 addEventListener("hashchange", route);
 document.addEventListener("click", ev => { const g = ev.target.closest("[data-go]"); if (!g) return; go(g.dataset.go, g.dataset.h); });
@@ -1487,8 +1492,8 @@ async function copyText(txt){ try { await navigator.clipboard.writeText(txt); to
 /* ---------------- SETTINGS ---------------- */
 $("#meBtn").addEventListener("click", () => {
   const p = person(me); const extra = staff().filter(s => !s.account);
-  modal(`<h3>${esc(p.name)}</h3><p class="muted" style="margin-top:-8px">${esc(p.title || "")} · signed in as <b>${esc(me)}</b></p>
-    ${S.mode === "cloud" ? `<div class="notice">Shared ledger: both accounts see the same committees, rounds and sealed sheets, on any device that opens this page.</div>` : ""}
+  modal(`<h3>${esc(p.name)}</h3><p class="muted" style="margin-top:-8px">${esc(p.title || "")}</p>
+    ${S.mode === "cloud" ? `<div class="notice">Shared ledger: everyone on the panel sees the same committees, rounds and sealed sheets, live, on any device. The public display follows what you do here.</div>` : ""}
 
     ${extra.length ? `<hr><div class="field"><span class="lbl">Panelists without a login</span>${extra.map(s => `<div class="pe-row"><div class="who-n"><b>${esc(s.name)}</b></div><button class="icon-btn" data-rmp="${s.id}" aria-label="Remove ${esc(s.name)}">${IC.x}</button></div>`).join("")}</div>` : ""}
     <hr>
@@ -1498,7 +1503,7 @@ $("#meBtn").addEventListener("click", () => {
         Object.values(S.events).forEach(ev => { if (ev.panel?.[id]){ delete ev.panel[id]; save("events", ev.id); } }); btn.closest(".pe-row").remove(); paint(); });
       root.querySelector("#bkCopy").onclick = () => copyText(JSON.stringify({ diadem: "control-room", v: 2, at: new Date().toISOString(), events: S.events, sheets: S.sheets, staff: staff() }));
       root.querySelector("#bkLoad").onclick = () => restoreBackup();
-      root.querySelector("#signOut").onclick = () => { me = null; ss.set("diadem.cr.who", null); $("#modalRoot").innerHTML = ""; go("home"); };
+      root.querySelector("#signOut").onclick = async () => { try { await fetch("/api/account", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: "logout" }) }); } catch {} try { localStorage.removeItem("onediadem.user"); } catch {} location.href = "/sessions/"; };
     });
 });
 function restoreBackup(){
@@ -2086,7 +2091,7 @@ function onAir(house){
 function renderDisplay(){
   const r = UI.disp || parseRoute(), root = $("#disp"), mun = (r.house || "mun") === "mun"; let html;
   const e = onAir(r.house || "mun"); if (e) UI.disp = { ...r, id: e.id };
-  html = e ? dispEvent(e) : `<div class="d-wrap">${dTop(mun ? "Committee Display" : "Debate Display", S.ready ? "Nothing on air" : "Connecting…", false)}<main class="d-main solo"><p class="d-empty">${S.ready ? (mun ? "The committee hasn't been set up yet. Open Controls to set it up." : "No round has been set up yet. Start one in Controls.") : "Connecting…"}</p></main></div>`;
+  html = e ? dispEvent(e) : `<div class="d-wrap">${dTop(mun ? "Committee Display" : "Debate Display", S.ready ? "Nothing on air" : "Connecting…", false)}<main class="d-main solo"><p class="d-empty">${S.ready ? (ctl(r.house || "mun") ? (mun ? "The committee hasn't been set up yet. Open Controls to set it up." : "No round has been set up yet. Start one in Controls.") : "Nothing is on air right now. This page updates by itself when the session starts.") : "Connecting…"}</p></main></div>`;
   if (html !== UI.dHtml){ root.innerHTML = html; UI.dHtml = html; }
   tick();
 }
@@ -2275,17 +2280,20 @@ async function downloadCert(e, x){
   return saveBlob(blob, `DIADEM-${(e.name || "MUN").replace(/[^\w]+/g, "")}-${x.award.replace(/\s+/g, "-")}-${nm}.png`);
 }
 
-/* ---------------- AUTH ---------------- */
-let picked = null;
-$$(".who").forEach(b => b.addEventListener("click", () => { picked = b.dataset.u; $$(".who").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("#authErr").hidden = true; $("#uPass").focus(); }));
+/* ---------------- AUTH (the site's own staff sign-in) ---------------- */
 $("#authForm").addEventListener("submit", async ev => {
-  ev.preventDefault(); const err = $("#authErr"); err.hidden = true;
-  picked = ($(".who[aria-pressed='true']") || {}).dataset?.u || null;
-  if (!picked){ err.textContent = "Choose who you are first."; err.hidden = false; return; }
-  const p = $("#uPass").value;
-  if (sha256("diadem:" + p) !== ADMIN_HASH){ err.textContent = "Sign in with your Secretariat account from the top bar."; err.hidden = false; $("#uPass").select(); const f = $("#authForm"); f.animate && !reduce && f.animate([{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "translateX(0)" }], { duration: 260 }); return; }
-  me = picked; ss.set("diadem.cr.who", me); $("#uPass").value = ""; route();
-  const r = $("#meBtn").getBoundingClientRect(); window.__burst && window.__burst(r.left + r.width / 2, r.top + r.height / 2, 12, 1.2);
+  ev.preventDefault(); const err = $("#authErr"), btn = $("#authBtn"); err.hidden = true;
+  const login = $("#uHandle").value.trim(), password = $("#uPass").value;
+  if (!login || !password){ err.textContent = "Enter your handle and password."; err.hidden = false; return; }
+  btn.disabled = true;
+  try {
+    const r = await fetch("/api/account", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: "login", login, password }) }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Sign-in failed.");
+    location.reload();
+  } catch (e){
+    err.textContent = e.message || "Sign-in failed."; err.hidden = false; btn.disabled = false; $("#uPass").select(); const f = $("#authForm");
+    f.animate && !reduce && f.animate([{ transform: "translateX(0)" }, { transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "translateX(0)" }], { duration: 260 });
+  }
 });
 
 /* ---------------- REACTBITS-STYLE MOTION ---------------- */
@@ -2357,8 +2365,6 @@ new MutationObserver(() => { if (reduce) return; $$("[data-count]:not([data-coun
 /* ---------------- BOOT ---------------- */
 $("#countryList").innerHTML = COUNTRIES.map(c => `<option value="${esc(c.name)}"></option>`).join("");
 $("#charList").innerHTML = CHARS.map(c => `<option value="${esc(c[0])}"></option>`).join("");
-if (me && !ACCOUNTS.some(a => a.id === me)) me = null;
-localLoad();
 route();
 connect().then(() => schedulePaint());
 </script>

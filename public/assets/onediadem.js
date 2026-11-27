@@ -8,14 +8,14 @@
   const FONT = '"SF Pro DU","SF Pro Text","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
   const root = document.documentElement, INLINE = root.dataset.od === 'inline';
   const ACCENT = '#a81d2c'; // DIADEM Red, taken from the badge
-  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Committees', '/committees/', 'nav.com'],
+  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Sessions', '/sessions/', 'nav.sessions'], ['Committees', '/committees/', 'nav.com'],
     ['Secretariat', '/#secretariat', 'nav.secretariat'], ['Executive Board', '/executive-board/', 'nav.executive'], ['Register', '/#register', 'nav.register'], ['Resources', '/resources/', 'nav.resources'], ['Policies', '/#policies', 'nav.policies']]
     .map(([label, href, i18n]) => ({ label, href, i18n }));
   const withRequiredNav = items => { const nav = (Array.isArray(items) ? items.filter(x => x && typeof x === 'object') : []).map(x => String(x.href || '').replace(/\/+$/, '') === '/#committee-list' ? { ...x, href: '/committees/' } : x);
-    for (const x of [{ label: 'Training', href: '/training/', i18n: 'nav.training' }, { label: 'Notices', href: '/notices/', i18n: 'nav.notices' }]) {
+    let prev = -1;
+    for (const x of [{ label: 'Training', href: '/training/', i18n: 'nav.training' }, { label: 'Notices', href: '/notices/', i18n: 'nav.notices' }, { label: 'Sessions', href: '/sessions/', i18n: 'nav.sessions' }]) {
       const path = x.href.replace(/\/+$/, ''), i = nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === path);
-      if (i >= 0) nav[i] = { ...nav[i], ...x, hidden: false }; else { const training = x.href === '/notices/' ? nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/training') : -1;
-        const after = training >= 0 ? training : nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/schedule'); nav.splice(after >= 0 ? after + 1 : nav.length, 0, x); }
+      if (i >= 0) { nav[i] = { ...nav[i], ...x, hidden: false }; prev = i; } else { const after = prev >= 0 ? prev : nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/schedule'), at = after >= 0 ? after + 1 : nav.length; nav.splice(at, 0, x); prev = at; }
     } return nav; };
   const LABELS = { fr: { 'nav.training': 'Formation', 'nav.notices': 'Annonces', 'nav.home': 'Accueil', 'nav.about': 'À propos', 'nav.schedule': 'Programme', 'nav.com': 'Comités', 'nav.secretariat': 'Secrétariat', 'nav.executive': 'Bureau exécutif', 'nav.register': "S'inscrire", 'nav.resources': 'Ressources', 'nav.policies': 'Politiques' },
     hi: { 'nav.training': 'प्रशिक्षण', 'nav.notices': 'सूचनाएँ', 'nav.home': 'होम', 'nav.about': 'परिचय', 'nav.schedule': 'कार्यक्रम', 'nav.com': 'कमेटियाँ', 'nav.secretariat': 'सचिवालय', 'nav.executive': 'कार्यकारी बोर्ड', 'nav.register': 'पंजीकरण', 'nav.resources': 'संसाधन', 'nav.policies': 'नीतियाँ' } };
@@ -36,11 +36,20 @@
 
   let user = t(() => JSON.parse(localStorage.getItem(CK))), cached = t(() => JSON.parse(localStorage.getItem(NK))) || {};
   let navData = withRequiredNav(Array.isArray(cached.nav) && cached.nav.length ? cached.nav : fallback), bannerData = null, applyRoles = cached.apply || [], hiddenPages = Array.isArray(cached.hiddenPages) ? cached.hiddenPages : [], offline = false;
+  window.OD_TEXT = cached.text || {};
+  // Edit mode (Secretariat): the real site with Edit / Add / Delete controls. The editor itself is /assets/edit.js, loaded only when it is switched on.
+  let editOn = t(() => sessionStorage.getItem('od.edit') === '1') === true;
+  const canEdit = () => !!(user && user.role === 'sg');
+  const syncEditor = () => { const want = canEdit() && editOn;
+    if (want) { const go = () => window.ODEdit && window.ODEdit.set(true); if (window.ODEdit) go(); else if (!document.getElementById('od-edit-js')) { const s = document.createElement('script'); s.id = 'od-edit-js'; s.src = '/assets/edit.js'; s.onload = go; document.head.appendChild(s); } }
+    else if (window.ODEdit && window.ODEdit.on) window.ODEdit.set(false); };
+  const toggleEdit = () => { editOn = !editOn; t(() => sessionStorage.setItem('od.edit', editOn ? '1' : '0')); syncEditor(); if (ui.draw) ui.draw(); };
+  addEventListener('od:edit', e => { editOn = !!(e.detail && e.detail.on); t(() => sessionStorage.setItem('od.edit', editOn ? '1' : '0')); if (ui.draw) ui.draw(); });
   root.style.setProperty('--nav-on', ACCENT);
   const hideHomeSections = list => { if (!['/', '/index.html'].includes(location.pathname)) return;
-    const ids = { about: 'about', houses: 'houses', committees: 'committee-list', practice: 'practice', documents: 'docs', secretariat: 'secretariat', faq: 'faq', register: 'register' }, hidden = new Set(list || []);
+    const ids = { about: 'about', houses: 'houses', committees: 'committee-list', documents: 'docs', secretariat: 'secretariat', faq: 'faq', register: 'register' }, hidden = new Set(list || []);
     Object.entries(ids).forEach(([key, id]) => { const el = document.getElementById(id); if (!el) return; if (hidden.has(key)) { el.hidden = true; el.dataset.odHidden = '1'; } else if (el.dataset.odHidden) { el.hidden = false; delete el.dataset.odHidden; } });
-    const sectionFor = { '#about':'about', '#houses':'houses', '#committee-list':'committees', '#practice':'practice', '#docs':'documents', '#secretariat':'secretariat', '#faq':'faq', '#register':'register' };
+    const sectionFor = { '#about':'about', '#houses':'houses', '#committee-list':'committees', '#docs':'documents', '#secretariat':'secretariat', '#faq':'faq', '#register':'register' };
     document.querySelectorAll('a[href]').forEach(a => { const u=t(()=>new URL(a.getAttribute('href'),location.origin)); if(!u)return; const key=sectionFor[u.hash]; if(!key)return;
       if(hidden.has(key)){a.hidden=true;a.dataset.odLinkHidden='1'}else if(a.dataset.odLinkHidden){a.hidden=false;delete a.dataset.odLinkHidden}
     });
@@ -52,14 +61,17 @@
   const api = (a, body) => fetch('/api/account' + (body ? '' : '?a=' + a), body ? { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a, ...body }) } : { credentials: 'same-origin', cache: 'no-store' })
     .then(r => r.json().then(j => ({ ok: r.ok, ...j })));
   const ui = {};
+  // Pages (the Sessions controls) can add their own controls to this bar: window.ODBar.set([{kind:'seg'|'link'|'btn'|'status', ...}]).
+  // Buttons come back as a 'od:bar' event on window with detail.id.
+  const bar = window.ODBar = Object.assign(window.ODBar || {}, { set(items) { const list = Array.isArray(items) && items.length ? items : null, key = JSON.stringify(list); if (key === this._k) return; this._k = key; this.items = list; if (ui.draw) ui.draw(); } });
   api('me').then(r => { if (!('user' in r)) return; offline = !!r.offline; if (offline) { user = null; store(null); wipe(); if (ui.draw) ui.draw(); return; }
     if (r.user) { const changed = !user || user.who !== r.user.who || user.role !== r.user.role || JSON.stringify(user.access) !== JSON.stringify(r.user.access);
-      user = r.user; store(user); seed(user); if (changed && !again) reload(); else if (ui.draw) ui.draw(); }
+      user = r.user; store(user); seed(user); if (changed && !again) reload(); else { if (ui.draw) ui.draw(); syncEditor(); } }
     else if (user) { user = null; store(null); wipe(); if (!again) reload(); } }).catch(() => {});
   fetch('/api/content?e=settings', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(s => { if (!s) return;
-    navData = withRequiredNav(Array.isArray(s.nav) && s.nav.length ? s.nav : fallback); bannerData = s.banner || null; applyRoles = (s.applications && s.applications.roles) || [];
+    navData = withRequiredNav(Array.isArray(s.nav) && s.nav.length ? s.nav : fallback); bannerData = s.banner || null; applyRoles = (s.applications && s.applications.roles) || []; const nextText = s.text || {}, textChanged = JSON.stringify(nextText) !== JSON.stringify(window.OD_TEXT || {}); window.OD_TEXT = nextText; if (textChanged) dispatchEvent(new Event('od:text'));
     hiddenPages = Array.isArray(s.hiddenPages) ? s.hiddenPages : []; hideHomeSections(hiddenPages);
-    root.style.setProperty('--nav-on', ACCENT); t(() => localStorage.setItem(NK, JSON.stringify({ nav: navData, accent: ACCENT, apply: applyRoles, hiddenPages })));
+    root.style.setProperty('--nav-on', ACCENT); t(() => localStorage.setItem(NK, JSON.stringify({ nav: navData, accent: ACCENT, apply: applyRoles, hiddenPages, text: window.OD_TEXT || {} })));
     if (ui.draw) ui.draw(); }).catch(() => {});
 
   const q = new URLSearchParams(location.search), qtype = (q.get('type') || '').toLowerCase(), wantLogin = q.get('login') === 'True' && q.get('dragon') === 'ok' && TYPES[qtype];
@@ -68,15 +80,28 @@
   const navOn = h => { const u = new URL(h, location.origin), p = u.pathname.replace(/\/$/, '') || '/', cur = here();
     if (p === '/') return cur === '/' && (u.hash || '#top') === (spy || '#top');
     return cur === p || cur.startsWith(p + '/'); };
-  const pills = () => navData.filter(x => !x.hidden).map(x => `<a href="${esc(x.href)}"${navOn(x.href) ? ' class="on" aria-current="page"' : ''}>${esc(labelFor(x))}</a>`).join('');
+  const pills = () => { const ctl = user && Array.isArray(user.controls) && user.controls.length ? user.controls[0] : null, onCtl = here() === '/sessions' && /^#controls/.test(location.hash);
+    const isSessions = x => String(x.href || '').split('#')[0].replace(/\/+$/, '') === '/sessions';
+    const out = []; let placed = false;
+    navData.filter(x => !x.hidden).forEach(x => { out.push({ href: x.href, label: labelFor(x), on: navOn(x.href) && !(onCtl && isSessions(x)) });
+      if (ctl && isSessions(x)) { out.push({ href: '/sessions/#controls-' + ctl, label: 'Controls', on: onCtl }); placed = true; } });
+    if (ctl && !placed) out.push({ href: '/sessions/#controls-' + ctl, label: 'Controls', on: onCtl });
+    return out.map(x => `<a href="${esc(x.href)}"${x.on ? ' class="on" aria-current="page"' : ''}>${esc(x.label)}</a>`).join(''); };
+  const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  const extras = () => { const it = bar.items; if (!it) return '';
+    return '<div class="xt">' + it.map(x => x.kind === 'seg' ? `<span class="xs" role="group" aria-label="${esc(x.label || 'House')}">${(x.items || []).filter(y => y.show !== false).map(y => `<a href="${esc(y.href)}"${y.on ? ' class="on" aria-current="true"' : ''}>${esc(y.label)}</a>`).join('')}</span>`
+      : x.kind === 'link' ? `<a class="t-btn" href="${esc(x.href)}"${x.title ? ` title="${esc(x.title)}" aria-label="${esc(x.title)}"` : ''}>${esc(x.label)}</a>`
+      : x.kind === 'btn' ? `<button type="button" class="t-btn${x.icon ? ' t-icon' : ''}" data-xt="${esc(x.id)}" title="${esc(x.title || x.label)}" aria-label="${esc(x.title || x.label)}">${x.icon === 'gear' ? GEAR : esc(x.label)}</button>`
+      : x.kind === 'status' ? `<span class="xd" title="${esc(x.text)}" role="status"><i class="${esc(x.tone || 'ok')}"></i><b>${esc(x.text)}</b></span>` : '').join('') + '</div>'; };
   const ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const tools = cls => { const n = user && user.newApplications ? `<i class="${cls}dot" title="${user.newApplications} new applications">${user.newApplications}</i>` : '';
     return `<button type="button" class="${cls}btn ${cls}icon" data-od="search" aria-label="Search the site" title="Search (Ctrl K)">${ICON}</button>`
       + (applyRoles.length && !user ? `<a class="${cls}btn ${cls}gold" href="/apply/">Apply</a>` : '')
+      + (canEdit() ? `<button type="button" class="${cls}btn" data-od="edit" aria-pressed="${editOn}" style="${editOn ? 'background:#d4a94a;color:#0e0608;border-color:#d4a94a' : ''}">${editOn ? 'Done editing' : 'Edit site'}</button>` : '')
       + (user ? `<button type="button" class="${cls}btn" data-od="me">${esc(user.name.split(' ')[0])} · ${esc(user.role.toUpperCase())}${n} ▾</button>` : `<button type="button" class="${cls}btn" data-od="staff">Staff sign in</button>`); };
 
   const CSS = `:host{all:initial}*{box-sizing:border-box;font-family:${FONT}}*{font-size:14px;line-height:1.35}
-.bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:48px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:0 10px;background:#060304;border-bottom:1px solid rgba(212,169,74,.28);color:#f3e9d6}
+.bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;min-height:48px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:0 10px;background:#060304;border-bottom:1px solid rgba(212,169,74,.28);color:#f3e9d6}
 .nav{display:flex;gap:7px;align-items:center;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
 .nav a{flex:none;font-weight:600;letter-spacing:.005em;color:#f6f1e8;text-decoration:none;white-space:nowrap;padding:8px 16px;border-radius:999px;background:radial-gradient(120% 140% at 50% 0%,#1d1611 0%,#0d0907 70%);box-shadow:inset 0 0 0 1px rgba(212,169,74,.16);transition:color .18s,box-shadow .18s}
 .nav a:hover{color:#d4a94a;box-shadow:inset 0 0 0 1px rgba(212,169,74,.4)}.nav a.on{color:#f6f1e8;background:var(--nav-on,#a81d2c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
@@ -95,9 +120,16 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
 .find input{border:0;border-bottom:1px solid rgba(243,233,214,.16);border-radius:0;background:none;padding:16px 18px;font-size:17px}.find input:focus{outline:0}
 .res{max-height:min(56vh,440px);overflow:auto;padding:6px}.res a{display:block;padding:10px 12px;border-radius:10px;color:#f3e9d6;text-decoration:none}.res a.sel,.res a:hover{background:#2a1117}
 .res small{display:block;color:#b49c9a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res em{font-style:normal;color:#d4a94a;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-right:8px}.res p{color:#b49c9a;margin:14px 12px}
-.sx-top-banner{position:fixed;top:calc(env(safe-area-inset-top,0px) + 48px);left:0;right:0;z-index:2147481900;background:#201709;color:#f3e9d6;padding:7px 14px;text-align:center;border-bottom:1px solid rgba(212,169,74,.35)}
+.sx-top-banner{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--barh,48px));left:0;right:0;z-index:2147481900;background:#201709;color:#f3e9d6;padding:7px 14px;text-align:center;border-bottom:1px solid rgba(212,169,74,.35)}
 .sx-top-banner a{color:#d4a94a;margin-left:10px}.sx-top-banner.crimson{background:#351017}.sx-top-banner.green{background:#10241b}.sx-top-banner.plain{background:#1a0b0f}
 @media(max-width:600px){.bar{gap:5px;padding:0 6px}.nav{gap:5px}.nav a{font-size:13px;padding:8px 12px}.t-btn{font-size:12px;padding:7px 9px}}
+
+.xt{display:flex;align-items:center;gap:6px;flex:none}
+.xs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid rgba(212,169,74,.28);background:#0d0907}
+.xs a{padding:5px 12px;border-radius:999px;color:#b49c9a;font-weight:600;text-decoration:none;white-space:nowrap}.xs a:hover{color:#d4a94a}.xs a.on{background:#f3e9d6;color:#0e0608}
+.xd{display:inline-flex;align-items:center;gap:6px;color:#b49c9a;white-space:nowrap}.xd i{width:8px;height:8px;border-radius:50%;background:#5fd39a;flex:none}.xd i.warn{background:#e6b655}.xd i.busy{background:#d4a94a}.xd b{font-weight:600;font-size:12px}
+@media(max-width:1180px){.xd b{display:none}}
+@media(max-width:900px){.bar{flex-wrap:wrap;padding-top:6px;padding-bottom:6px;row-gap:6px}.xt{order:3;flex-basis:100%;gap:5px}.xs a{padding:5px 10px}.xt .t-btn{padding:6px 10px}}
 @media print{.bar,.menu,.scrim,.sx-top-banner{display:none}}`;
 
   const start = () => {
@@ -122,7 +154,7 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
           bannerEl.innerHTML = `<span>${esc(bannerData.text)}</span>${bannerData.link ? ` <a href="${esc(bannerData.link)}">${esc(bannerData.linkLabel || 'Details')} →</a>` : ''}`; }
         else if (bannerEl) { bannerEl.remove(); bannerEl = null; }
       } else {
-        h += `<div class="bar"><nav class="nav" aria-label="Main">${pills()}</nav>${tools('t-')}</div>`;
+        h += `<div class="bar"><nav class="nav" aria-label="Main">${pills()}</nav>${extras()}${tools('t-')}</div>`;
         if (bannerData) h += `<div class="sx-top-banner ${esc(bannerData.tone || 'gold')}">${esc(bannerData.text)}${bannerData.link ? `<a href="${esc(bannerData.link)}">${esc(bannerData.linkLabel || 'Details')} →</a>` : ''}</div>`;
       }
       // 2. overlays
@@ -138,17 +170,19 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
       if (find) h += `<div class="scrim top" id="findscrim"><div class="find" role="dialog" aria-label="Search the site"><input id="findq" type="search" placeholder="Search committees, motions, training, pages…" value="${esc(findQ)}" autocomplete="off" spellcheck="false"><div class="res" id="res">${resHtml()}</div></div></div>`;
       const focusId = r.activeElement && r.activeElement.name, focusForm = r.activeElement && r.activeElement.form && r.activeElement.form.id, vals = [...r.querySelectorAll('form input')].map(i => [i.form.id + '.' + i.name, i.value]);
       r.innerHTML = h;
+      if (!navEl) { const nv = r.querySelector('.nav'), cur = nv && nv.querySelector('.on'); if (cur) nv.scrollLeft = Math.max(0, cur.offsetLeft - (nv.clientWidth - cur.offsetWidth) / 2); }
       vals.forEach(([k, v]) => { const [f, n] = k.split('.'), i = r.querySelector(`#${f} [name="${n}"]`); if (i && i.type !== 'hidden') i.value = v; });
       if (focusForm) { const i = r.querySelector(`#${focusForm} [name="${focusId}"]`); if (i) i.focus(); }
       if (find) { const i = r.getElementById('findq'); i.focus(); i.setSelectionRange(findQ.length, findQ.length); }
-      if (!navEl) requestAnimationFrame(() => { const n = r.querySelector('.sx-top-banner'); root.style.setProperty('--od-h', (48 + (n ? n.getBoundingClientRect().height : 0)) + 'px'); });
+      if (!navEl) requestAnimationFrame(() => { const n = r.querySelector('.sx-top-banner'), b = r.querySelector('.bar'), bh = b ? b.offsetHeight : 48; host.style.setProperty('--barh', bh + 'px'); root.style.setProperty('--od-h', (bh + (n ? n.getBoundingClientRect().height : 0)) + 'px'); });
     };
     const openFind = () => { find = true; menu = login = false; findQ = ''; sel = 0; ui.draw();
       if (!index) fetch('/api/content?e=search').then(x => x.json()).then(j => { index = Array.isArray(j) ? j : []; if (find) r.getElementById('res').innerHTML = resHtml(); }).catch(() => { index = []; }); };
-    const act = a => { if (a === 'me') { menu = !menu; login = false; ui.draw(); } else if (a === 'staff') { login = !login; menu = false; err = ''; ui.draw(); if (login) { const i = r.querySelector('#login input'); if (i) i.focus(); } } else if (a === 'search') openFind(); };
+    const act = a => { if (a === 'me') { menu = !menu; login = false; ui.draw(); } else if (a === 'staff') { login = !login; menu = false; err = ''; ui.draw(); if (login) { const i = r.querySelector('#login input'); if (i) i.focus(); } } else if (a === 'search') openFind(); else if (a === 'edit') toggleEdit(); };
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-od-acct] [data-od]'); if (b) act(b.dataset.od); });
     r.addEventListener('click', e => { if (e.target.id === 'findscrim') { find = false; return ui.draw(); }
       const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.xt) { window.dispatchEvent(new CustomEvent('od:bar', { detail: { id: b.dataset.xt } })); return; }
       if (b.dataset.od) act(b.dataset.od); else if (b.id === 'cancel') { login = false; err = ''; ui.draw(); }
       else if (b.id === 'out') api('logout', {}).catch(() => {}).finally(() => { store(null); wipe(); reload(); }); });
     r.addEventListener('input', e => { if (e.target.id === 'findq') { findQ = e.target.value; sel = 0; r.getElementById('res').innerHTML = resHtml(); } });
@@ -170,7 +204,8 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
           const el = t(() => document.getElementById(decodeURIComponent(u.hash.slice(1)))); if (el && el.offsetParent !== null && el.getBoundingClientRect().top <= off) best = u.hash; });
         if (best !== spy) { spy = best; ui.draw(); } };
       addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(scan); }, { passive: true }); addEventListener('hashchange', () => setTimeout(scan, 60)); setTimeout(scan, 300); }
-    ui.draw(); new MutationObserver(() => { lastPills = ''; ui.draw(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
+    addEventListener('hashchange', () => ui.draw());
+    ui.draw(); syncEditor(); new MutationObserver(() => { lastPills = ''; ui.draw(); }).observe(root, { attributes: true, attributeFilter: ['lang'] });
   };
   const mountAssistant = () => {
     if (/^\/(admin|sessions|placards|registrations|applications|ai)(\/|$)/.test(location.pathname) || !document.body || document.getElementById('diadem-ai-host')) return;

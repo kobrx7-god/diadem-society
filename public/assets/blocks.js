@@ -130,7 +130,7 @@
     divider: b => `<hr class="b-div ${['space', 'ornament'].includes(b.style) ? b.style : 'line'}">`
   };
   const renderBlock = (b, ctx = {}) => { const f = b && R[b.type]; if (!f) return ''; try { return f(b, ctx); } catch (e) { return ''; } };
-  const render = (blocks, ctx = {}) => (Array.isArray(blocks) ? blocks : []).map(b => `<div class="b-wrap b-${esc(b.type)}">${renderBlock(b, ctx)}</div>`).join('');
+  const render = (blocks, ctx = {}) => (Array.isArray(blocks) ? blocks : []).map((b, i) => `<div class="b-wrap b-${esc(b.type)}" data-oe="block" data-oe-i="${i}">${renderBlock(b, ctx)}</div>`).join('');
 
   // Strip anything unknown before saving (the server calls this too).
   const clean = blocks => (Array.isArray(blocks) ? blocks : []).slice(0, 200).map(b => { const T = b && TYPES[b.type]; if (!T) return null; const o = { type: b.type };

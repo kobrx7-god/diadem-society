@@ -12,10 +12,10 @@ const searchIndex = async (settings = {}) => {
     ...(hidden.has('committees') ? [] : committees.map(c => ({ k: 'Committee', t: `${c.ab} · ${c.name}`, u: '/committees/' + c.slug + '/', x: plain([c.blurb, c.lede, c.tag, (c.topics || []).join(' ')].join(' ')).slice(0, 1200) }))),
     ...(hidden.has('training') ? [] : training.map(m => ({ k: 'Training', t: m.title, u: '/training/#m' + m.id, x: plain(m.track + ' ' + m.summary + ' ' + m.body).slice(0, 1500) }))),
     ...(hidden.has('documents') ? [] : docs.map(d => ({ k: 'Document', t: d.title, u: '/#docs', x: plain(d.kicker + ' ' + d.body).slice(0, 1200) }))),
-    ...(hidden.has('practice') ? [] : motions.map(m => ({ k: 'Motion', t: m.text, u: '/#practice', x: plain([m.cat, m.format, m.infoslide].join(' ')).slice(0, 400) }))),
   ];
   if (!hidden.has('committees')) out.push({ k: 'Page', t: 'Committees', u: '/committees/', x: 'committees unsc unicef ccc unhrc unga mun simulate agenda' });
   if (!hidden.has('apply')) out.push({ k: 'Page', t: 'Apply to the team (USG, Executive Board, Adjudicator)', u: '/apply/', x: 'application apply recruitment under-secretary-general chair adjudicator judge status' });
+  if (!hidden.has('sessions')) out.push({ k: 'Page', t: 'Sessions', u: '/sessions/', x: 'committee display debate display live session timer speakers list round results' });
   if (!hidden.has('training')) out.push({ k: 'Page', t: 'Training', u: '/training/', x: 'modules learn practice delegates speakers chairs' });
   if (!hidden.has('notices')) out.push({ k: 'Page', t: 'Notices', u: '/notices/', x: 'public society announcements updates secretariat' });
   return out;

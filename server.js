@@ -28,6 +28,7 @@ mount('/api/registrations', 'registrations');
 mount('/api/ai', 'ai');
 mount('/api/files', 'files');
 mount('/api/files/:id/:part?', 'files', 'all', req => { setQuery(req, { id: req.params.id, part: req.params.part }); });
+mount('/api/sessions', 'sessions');
 mount('/api/notices', 'notices');
 mount('/api/notices/:id', 'notices', 'all', req => { setQuery(req, { id: req.params.id }); });
 app.get('/health', (req, res, next) => { setQuery(req, { e: 'health' }); return Promise.resolve(api('content')(req, res)).catch(next); });

@@ -79,3 +79,33 @@ The whole site uses one cursor pack (from `tools/cursors/cur.zip`), on every pag
 - Render runs `node server.js`. Vercel uses the included function routes and rewrites. Both must point at the same database to share content.
 - I could not test a live sign-in or database save without your hosted database. `/health` shows whether each deployment can reach it.
 - The font files include Apple SF Pro and New York. Verify the rights to host them publicly before launch.
+
+
+## Sessions (public display, staff controls)
+
+- `/sessions/` is open to everyone: the home page and the **Committee Display** (MUN) and **Debate Display** (BP). It follows the controls live (it polls `/api/sessions` every couple of seconds).
+- **Controls** are per house. MUN controls: Secretary-General and Executive Board. BP controls: Secretary-General and Adjudicators. Under-Secretaries-General and everyone else get the display only. The API enforces this, not just the page.
+- Staff sign in with their normal site account (handle and password). The old shared Secretariat password and the hard-coded accounts are gone.
+- Visitors only see the MUN committee and BP rounds that are on air, running or finished. Upcoming rounds stay private, and judges' marks stay hidden until the committee is closed (MUN) or every judge has sealed (BP).
+- Data lives in the `session_docs` table, created automatically on first start. Nothing is migrated from the old browser-only version of the page.
+
+## Committee cards
+
+`/committees/` shows two-sided cards. In **Admin, Committees** upload a **Card front picture** and, optionally, a **Card back picture** (PNG, JPG, WebP or AVIF under 4 MB each, portrait about 3:4 works best). Cards flip on hover, on keyboard focus, and on the first tap on phones. With no back picture the back shows the abbreviation, name, summary and a link; with no front picture the front is a plain card with the abbreviation.
+
+## Staff controls in the top bar
+
+Signed-in SG, EB and Adjudicator accounts get a **Controls** pill in the site's top bar (next to Sessions). On the controls page the house switch (only the houses the account may run), a Display shortcut, Settings and the connection status sit in that same bar, so there is no second header. The bar is `public/assets/onediadem.js`; a page can add its own items with `window.ODBar.set([...])`.
+
+
+## Editing the site in place (Secretariat)
+
+Secretaries-General see an **Edit site** button in the top bar. Switching it on keeps the site exactly as visitors see it and adds controls where you hover (or tap on a phone):
+
+- **Custom pages:** Edit, Add below, Duplicate, move up/down and Delete on every block, plus + Add block and Page settings (title, path, description, published, show in menu, delete page).
+- **Committees:** Edit, Hide/show, Duplicate, move and Delete on each card or committee page, and + Add committee.
+- **Documents** on the Society page, **Training modules** and the **wording** of the Society page (hover any text and choose Edit text; Back to original undoes it).
+- **+ New page** creates a page at any path. A path with a slash such as `guides/chairs` becomes `/guides/chairs/`.
+- **Menu** edits the top navigation.
+
+Notices already have their own Edit / New notice buttons for USG and SG. Everything saves through `/api/admin`, so only an SG account can change things even if someone loads `edit.js` by hand. The editor is `public/assets/edit.js`; it loads only when Edit site is switched on. Pages mark what is editable with `data-oe` attributes, which only the Secretariat is sent. Admin still works for everything else, such as accounts, applications and history.

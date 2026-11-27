@@ -13,7 +13,7 @@ const loadCommittees = async isSG => {
   }
   return (await C.content('committees')) || [];
 };
-const pageHtml = (p, settings, committees, motions, req) => {
+const pageHtml = (p, settings, committees, motions, req, isSG) => {
   const data = p.data && typeof p.data === 'object' ? p.data : {}, title = String(p.title || 'DIADEM Society').slice(0,120), description = String(data.description || '').slice(0,300);
   const local = '/' + p.slug.split('/').map(encodeURIComponent).join('/') + '/';
   const canonical = settings.siteUrl ? esc(settings.siteUrl + local) : '';
@@ -23,7 +23,7 @@ const pageHtml = (p, settings, committees, motions, req) => {
     <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><style>:root{--nav-on:${esc(settings.accent || '#a81d2c')}}@font-face{font-display:swap}</style>
     <script src="/assets/onediadem.js"></script><script defer src="/assets/blocks.js"></script></head><body class="dp-body">
     ${B.navHtml(settings,local)}${draft ? '<div class="dp-draft" role="status">Preview only · this page is not published</div>' : ''}
-    <main class="dp ${draft?'dp-draft-on':''}" id="main">${B.render(data.blocks,{committees,motions})}</main>${B.footHtml()}
+    <main class="dp ${draft?'dp-draft-on':''}" id="main"${isSG && p.id ? ` data-oe-page="${p.id}" data-oe-slug="${B.esc(p.slug)}" data-oe-add="block"` : ''}>${B.render(data.blocks,{committees,motions})}</main>${B.footHtml()}
     <script>document.addEventListener('DOMContentLoaded',()=>{if(window.DIADEM_BLOCKS)window.DIADEM_BLOCKS.hydrate(document)});</script></body></html>`;
 };
 module.exports = async (req, res) => {
@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
     }
     settings = { ...settings, ...C.publicSettings(settings, isSG) };
     res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
-    res.end(pageHtml(p,settings,committees,motions,req));
+    res.end(pageHtml(p,settings,committees,motions,req,isSG));
     return;
   }
   if (name === 'committees') {
@@ -74,6 +74,12 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','notices-public.html')));
   }
+  if (name === 'sessions') {
+    // Open to everyone: the Committee / Debate Display. The controls inside the page unlock only for SG, EB (MUN) and Adjudicators (BP), and the API enforces that too.
+    if (await hiddenForVisitor('sessions', req)) return unavailable(res);
+    res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
+    res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','sessions.html')));
+  }
   if (name === 'apply') {
     if (await hiddenForVisitor('apply', req)) return unavailable(res);
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
@@ -85,3 +91,5 @@ module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'private, no-store');
   res.end(fs.readFileSync(path.join(__dirname, '..', 'private', name + '.html')));
 };
+
+module.exports.pageHtml = pageHtml; // used by tests

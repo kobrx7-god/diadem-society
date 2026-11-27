@@ -16,7 +16,8 @@
 
   // Keep the five original document entries, then append any SG-authored public documents.
   const list = document.querySelector('#docs .doc-list');
-  if (list) docs.forEach(d => { const n = list.querySelectorAll('.doc-row').length + 1, a = document.createElement('a'); a.className = 'doc-row'; a.href = '#';
+  if (list) list.dataset.oeAdd = 'doc';
+  if (list) docs.forEach(d => { const n = list.querySelectorAll('.doc-row').length + 1, a = document.createElement('a'); a.className = 'doc-row'; a.href = '#'; a.dataset.oe = 'doc'; a.dataset.oeId = d.id;
     a.innerHTML = `<span class="doc-n">${String(n).padStart(2, '0')}</span><span class="doc-h"><span class="doc-ix">${esc(d.kicker || 'DIADEM')}</span><b>${esc(d.title)}</b><span class="doc-d">${esc(d.version)}</span></span><span class="doc-go"><span>Read</span><span class="arrow" aria-hidden="true">→</span></span>`;
     a.onclick = e => { e.preventDefault(); modal(`<div class="k">${esc(d.kicker)}</div><h2>${esc(d.title)}</h2><p style="color:#b49c9a">${esc(d.version)}</p>${md(d.body)}`); }; list.appendChild(a); });
 })();

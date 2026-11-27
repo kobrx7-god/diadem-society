@@ -485,69 +485,6 @@ section{padding-block:clamp(84px,11vw,140px)}
 .tabs{background:var(--surface)}
 .step h3{font-size:17px}
 
-/* ---------- PRACTICE ROOM ---------- */
-.pr-switch{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--surface);border:1px solid var(--line);margin-bottom:28px}
-.pr-switch button{all:unset;cursor:var(--cur-pointer,pointer);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:background .3s,color .3s;display:inline-flex;align-items:center;gap:8px}
-.pr-switch button i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-.pr-switch button[aria-selected="true"]{background:var(--paper);color:var(--ink)}
-.pr-switch button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-.pr{border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,var(--surface),color-mix(in srgb,var(--ink) 86%,transparent));padding:clamp(20px,3vw,36px);display:grid;gap:22px;animation:blurIn .6s cubic-bezier(.2,.7,.2,1) both}
-.pr-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,32px);align-items:start}
-@media (max-width:900px){.pr-grid{grid-template-columns:minmax(0,1fr)}}
-.pr-box{border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.4vw,26px);background:color-mix(in srgb,var(--ink) 60%,transparent);display:grid;gap:16px;min-width:0}
-.pr-box h3{font-family:var(--body);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.motion-txt{font-family:var(--serif2);font-size:clamp(22px,2.6vw,32px);line-height:1.18;min-height:2.4em;text-wrap:balance}
-.motion-txt em{font-style:normal;color:var(--brass)}
-.pr-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pr-row .spacer{flex:1}
-.mini-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
-.mini-seg button{all:unset;cursor:var(--cur-pointer,pointer);padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
-.mini-seg button[aria-pressed="true"]{background:var(--ink-3);color:var(--paper)}
-.mini-seg button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
-.btn.xs{padding:8px 13px;font-size:13px}
-.big-clock{font:600 clamp(64px,9vw,112px)/.9 var(--body);letter-spacing:-.04em;font-variant-numeric:tabular-nums;transition:color .3s}
-.big-clock.sm{font-size:clamp(44px,5vw,64px)}
-[data-st="warn"] .big-clock{color:var(--azure)}
-[data-st="over"] .big-clock{color:var(--bad)}
-.bar{--p:0;height:6px;border-radius:99px;background:var(--line);position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);border-radius:inherit;background:linear-gradient(90deg,var(--brass),var(--azure));transition:width .25s linear}
-[data-st="over"] .bar i{background:var(--bad)}
-.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--paper);opacity:.4;border-radius:2px}
-.poi{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
-.poi i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.poi[data-s="open"]{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
-.poi[data-s="grace"]{color:var(--azure);border-color:color-mix(in srgb,var(--azure) 45%,transparent)}
-.poi[data-s="time"]{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
-.order{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-@media (max-width:560px){.order{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.order button{all:unset;cursor:var(--cur-pointer,pointer);text-align:center;padding:9px 0;border-radius:12px;border:1px solid var(--line);font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--c);--c:var(--ember)}
-.order button.opp{--c:var(--azure)}
-.order button[aria-current="true"]{background:color-mix(in srgb,var(--c) 16%,transparent);border-color:var(--c)}
-.order button.done{opacity:.4}
-.spk{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.spk b{font-family:var(--display);font-weight:400;font-size:clamp(26px,3vw,36px);line-height:1}
-.spk span{color:var(--muted);font-size:14px}
-.prep-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.prep-line .big-clock{font-size:clamp(40px,4.4vw,56px)}
-.queue{display:flex;flex-wrap:wrap;gap:6px}
-.queue span{font-size:12.5px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-.queue span:first-child{border-color:color-mix(in srgb,var(--brass) 50%,transparent);color:var(--paper)}
-.council{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-@media (max-width:420px){.council{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.council button{all:unset;cursor:var(--cur-pointer,pointer);display:grid;gap:3px;justify-items:center;padding:10px 4px;border-radius:12px;border:1px solid var(--line);text-align:center;transition:background .2s,border-color .2s;min-width:0}
-.council button b{font-size:12px;font-weight:700;letter-spacing:.06em}
-.council button span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.council button.p5 b::after{content:" ★";color:var(--brass);font-size:10px}
-.council button[data-v="for"]{background:color-mix(in srgb,var(--ok) 16%,transparent);border-color:color-mix(in srgb,var(--ok) 55%,transparent)}
-.council button[data-v="against"]{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
-.council button[data-v="abstain"]{background:var(--surface-2);border-color:var(--line-2)}
-.council button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-.tally{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
-.tally b{color:var(--paper);font-variant-numeric:tabular-nums}
-.verdict{font-family:var(--display);font-size:clamp(22px,2.4vw,30px);line-height:1.15}
-.verdict.pass{color:var(--ok)}.verdict.fail{color:var(--bad)}.verdict.idle{color:var(--muted)}
-.pr-note{font-size:13px;color:var(--muted)}
-
 /* ---------- DOCUMENTS: a clean index ---------- */
 .doc-list{border-top:1px solid var(--line-2)}
 .doc-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:clamp(12px,3vw,32px);align-items:center;padding:26px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;transition:background .3s,padding .3s}
@@ -658,7 +595,6 @@ footer{border-top:1px solid var(--line)}
       <a href="/#about" data-i18n="nav.about">About</a>
       <a href="/#houses" data-i18n="nav.houses">The Houses</a>
       <a href="/committees/" data-i18n="nav.com">Committees</a>
-      <a href="/#practice" data-i18n="nav.practice">Practice</a>
       <a href="/#docs" data-i18n="nav.docs">Documents</a>
       <a href="/#secretariat" data-i18n="nav.secretariat">Secretariat</a>
       <a href="/#faq" data-i18n="nav.faq">FAQ</a>
@@ -809,69 +745,6 @@ footer{border-top:1px solid var(--line)}
   </section>
 
 
-  <!-- PRACTICE ROOM -->
-  <section id="practice" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="kicker" data-i18n="pr.kicker">Practice room</span>
-        <h2 class="h2" data-i18n="pr.title">Try the chamber before you're in it.</h2>
-        <p class="lead" data-i18n="pr.body">Two small tools from our sessions. Chair a committee and call a Security Council vote, or run a debate on the clock.</p>
-      </div>
-      <div class="pr-switch" role="tablist" aria-label="Practice tools">
-        <button role="tab" id="prt-dais" aria-selected="true" aria-controls="pr-dais" style="--c:var(--azure)"><i></i><span data-i18n="pr.dais">The Dais</span></button>
-        <button role="tab" id="prt-clock" aria-selected="false" aria-controls="pr-clock" style="--c:var(--ember)"><i></i><span data-i18n="pr.clock">The Chamber Clock</span></button>
-      </div>
-
-      <div class="pr" id="pr-dais" role="tabpanel" aria-labelledby="prt-dais">
-        <div class="pr-grid">
-          <div class="pr-box" data-st="" id="gslBox">
-            <div class="pr-row"><h3 data-i18n="pr.gsl">General Speakers' List</h3><span class="spacer"></span>
-              <div class="mini-seg" role="group" aria-label="Speaking time" id="gslSeg"><button type="button" data-len="60" aria-pressed="false">1:00</button><button type="button" data-len="90" aria-pressed="true">1:30</button><button type="button" data-len="120" aria-pressed="false">2:00</button></div></div>
-            <div class="spk" id="gslNow"><b>The floor is open</b><span>Press Next speaker to open the list</span></div>
-            <span class="big-clock sm" id="gslClock">1:30</span>
-            <div class="bar" id="gslBar" style="--p: 0;"><i></i></div>
-            <div class="queue" id="gslQueue" aria-label="Up next"><span>Pakistan</span><span>Bahrain</span><span>Colombia</span><span>China</span><span>Greece</span><span>United Kingdom</span></div>
-            <div class="pr-row"><button class="btn sm" type="button" id="gslGo">Start</button><button class="btn ghost sm" type="button" id="gslNext" data-i18n="pr.next">Next speaker</button><button class="btn ghost sm" type="button" id="gslYield" data-i18n="pr.yield">Yield to the Chair</button></div>
-          </div>
-          <div class="pr-box">
-            <div class="pr-row"><h3 data-i18n="pr.vote">Security Council vote</h3><span class="spacer"></span>
-              <div class="mini-seg" role="group" aria-label="Vote type" id="voteSeg"><button type="button" data-k="sub" aria-pressed="true" data-i18n="pr.sub">Substantive</button><button type="button" data-k="proc" data-i18n="pr.proc" aria-pressed="false">Procedural</button></div></div>
-            <p class="pr-note" data-i18n="pr.voteNote">Tap a placard to cycle For, Against and Abstain. ★ marks the permanent five.</p>
-            <div class="council" id="council"><button type="button" class="p5" title="China" aria-label="China: no vote yet"><b>CN</b><span>—</span></button><button type="button" class="p5" title="France" aria-label="France: no vote yet"><b>FR</b><span>—</span></button><button type="button" class="p5" title="Russia" aria-label="Russia: no vote yet"><b>RU</b><span>—</span></button><button type="button" class="p5" title="United Kingdom" aria-label="United Kingdom: no vote yet"><b>UK</b><span>—</span></button><button type="button" class="p5" title="United States" aria-label="United States: no vote yet"><b>US</b><span>—</span></button><button type="button" title="Bahrain" aria-label="Bahrain: no vote yet"><b>BH</b><span>—</span></button><button type="button" title="Colombia" aria-label="Colombia: no vote yet"><b>CO</b><span>—</span></button><button type="button" title="DR Congo" aria-label="DR Congo: no vote yet"><b>CD</b><span>—</span></button><button type="button" title="Latvia" aria-label="Latvia: no vote yet"><b>LV</b><span>—</span></button><button type="button" title="Liberia" aria-label="Liberia: no vote yet"><b>LR</b><span>—</span></button><button type="button" title="Denmark" aria-label="Denmark: no vote yet"><b>DK</b><span>—</span></button><button type="button" title="Greece" aria-label="Greece: no vote yet"><b>GR</b><span>—</span></button><button type="button" title="Pakistan" aria-label="Pakistan: no vote yet"><b>PK</b><span>—</span></button><button type="button" title="Panama" aria-label="Panama: no vote yet"><b>PA</b><span>—</span></button><button type="button" title="Somalia" aria-label="Somalia: no vote yet"><b>SO</b><span>—</span></button></div>
-            <div class="tally" id="tally"><span>For <b>0</b></span><span>Against <b>0</b></span><span>Abstain <b>0</b></span></div>
-            <p class="verdict idle" id="verdict" aria-live="polite">No votes cast yet.</p>
-            <div class="pr-row"><button class="btn sm shine" type="button" id="voteSim" data-i18n="pr.sim">Simulate a vote</button><button class="btn ghost sm" type="button" id="voteClear" data-i18n="pr.clear">Clear</button></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pr" id="pr-clock" role="tabpanel" aria-labelledby="prt-clock" hidden="">
-        <div class="pr-grid">
-          <div class="pr-box">
-            <h3 data-i18n="pr.motion">Motion</h3>
-            <p class="motion-txt" id="motionTxt" aria-live="polite">Draw a motion to begin. Every team hears it at the same time.</p>
-            <div class="pr-row"><button class="btn sm shine" type="button" id="drawMotion"><span data-i18n="pr.draw">Draw a motion</span><span class="arrow" aria-hidden="true">↻</span></button></div>
-            <div class="prep-line" data-st="" id="prepBox">
-              <span class="big-clock" id="prepClock">15:00</span>
-              <div class="pr-row"><button class="btn ghost xs" type="button" id="prepGo">Start prep</button><button class="btn ghost xs" type="button" id="prepReset" data-i18n="pr.reset">Reset</button></div>
-            </div>
-            <p class="pr-note" data-i18n="pr.prepNote">Fifteen minutes of team prep. No internet.</p>
-          </div>
-          <div class="pr-box" data-st="" id="speechBox">
-            <div class="pr-row"><h3 data-i18n="pr.speech">Speech</h3><span class="spacer"></span>
-              <div class="mini-seg" role="group" aria-label="Speech length" id="lenSeg"><button type="button" data-len="180" aria-pressed="false">3:00</button><button type="button" data-len="300" aria-pressed="true">5:00</button><button type="button" data-len="420" aria-pressed="false">7:00</button></div></div>
-            <div class="spk" id="spkLine"><b>Proposition 1</b><span>Speech 1 of 8</span></div>
-            <div class="pr-row" style="align-items:baseline;gap:16px"><span class="big-clock" id="speechClock">0:00</span><span class="poi" id="poiChip" data-s=""><i></i><span>Not started</span></span></div>
-            <div class="bar" id="speechBar" style="--p: 0;"><i></i><b style="left: 20%;"></b><b style="left: 80%;"></b></div>
-            <div class="order" id="order" role="group" aria-label="Speaking order"><button type="button" class="" aria-current="true" title="Proposition 1">P1</button><button type="button" class="opp" aria-current="false" title="Opposition 1">O1</button><button type="button" class="" aria-current="false" title="Proposition 2">P2</button><button type="button" class="opp" aria-current="false" title="Opposition 2">O2</button><button type="button" class="" aria-current="false" title="Proposition 3">P3</button><button type="button" class="opp" aria-current="false" title="Opposition 3">O3</button><button type="button" class="" aria-current="false" title="Proposition 4">P4</button><button type="button" class="opp" aria-current="false" title="Opposition 4">O4</button></div>
-            <div class="pr-row"><button class="btn sm" type="button" id="speechGo">Start</button><button class="btn ghost sm" type="button" id="speechNext" data-i18n="pr.next">Next speaker</button><button class="btn ghost sm" type="button" id="speechReset" data-i18n="pr.reset">Reset</button></div>
-            <p class="pr-note" data-i18n="pr.bells">A bell rings when Points of Information open and close, twice at time, and three times when grace runs out.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- DOCUMENTS -->
   <section id="docs" style="padding-top:0">
     <div class="wrap">
@@ -909,7 +782,7 @@ footer{border-top:1px solid var(--line)}
                 <p class="pc-title" data-i18n="role.sg">Co-Secretary-General</p>
                 <div class="roles"><span data-i18n="role.tech">USG Tech</span><span data-i18n="role.lead">USG Leadership</span></div>
                 <p data-i18n="bio.a">Builds the tech behind DIADEM, this site included. Chairs committees and adjudicates rounds alongside Khushagra.</p>
-                <div class="pc-contact"><a href="tel:+917400398446"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"></path></svg></span><span>+91 74003 98446</span></a><a href="mailto:secretarait.diadem.society@gmail.com"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 7l8.5 6 8.5-6"></path></svg></span><span>secretarait.diadem.society@gmail.com</span></a></div>
+                <div class="pc-contact"><a href="tel:+917400398446"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"></path></svg></span><span>+91 74003 98446</span></a><a href="mailto:secretariat.diadem.society@gmail.com"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 7l8.5 6 8.5-6"></path></svg></span><span>secretariat.diadem.society@gmail.com</span></a></div>
               </div>
             </div>
           </article>
@@ -924,7 +797,7 @@ footer{border-top:1px solid var(--line)}
                 <p class="pc-title" data-i18n="role.sg">Co-Secretary-General</p>
                 <div class="roles"><span data-i18n="role.rec">USG Recruitment</span><span data-i18n="role.org">USG Organizing</span></div>
                 <p data-i18n="bio.k">Handles recruitment and organizing: bringing new members in, and making sure sessions, conferences and rounds actually happen.</p>
-                <div class="pc-contact"><a href="tel:+918424020513"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"></path></svg></span><span>+91 84240 20513</span></a><a href="mailto:secretarait.diadem.society@gmail.com"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 7l8.5 6 8.5-6"></path></svg></span><span>secretarait.diadem.society@gmail.com</span></a></div>
+                <div class="pc-contact"><a href="tel:+918424020513"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"></path></svg></span><span>+91 84240 20513</span></a><a href="mailto:secretariat.diadem.society@gmail.com"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3.5 7l8.5 6 8.5-6"></path></svg></span><span>secretariat.diadem.society@gmail.com</span></a></div>
               </div>
             </div>
           </article>
@@ -1068,7 +941,7 @@ footer{border-top:1px solid var(--line)}
 const DIADEM_CONFIG = {
   endpoint: "/api/registrations",   // registrations are stored in the site; the Secretariat reads them at /registrations/
   noticeBoard: "/notices/",   // "Watch the notice board" link
-  contactEmail: "secretarait.diadem.society@gmail.com",          // e.g. "dusoc@yourschool.org" (shown in the footer)
+  contactEmail: "secretariat.diadem.society@gmail.com",          // e.g. "dusoc@yourschool.org" (shown in the footer)
   instagram: "",             // e.g. "https://instagram.com/dusoc"
   photos: { anmol: "", khushagra: "" }  // optional image URLs or file names next to index.html
 };
@@ -1222,51 +1095,6 @@ const GB = {
  "grade.college":"College / university",
  "grade.other":"Other",
  "reg.signedAs":"Signed in as",
- "nav.practice":"Practice",
- "pr.kicker":"Practice room",
- "pr.title":"Try the chamber before you're in it.",
- "pr.body":"Two small tools from our sessions. Chair a committee and call a Security Council vote, or run a debate on the clock.",
- "pr.clock":"The Chamber Clock",
- "pr.dais":"The Dais",
- "pr.motion":"Motion",
- "pr.draw":"Draw a motion",
- "pr.prepGo":"Start prep",
- "pr.reset":"Reset",
- "pr.prepNote":"Fifteen minutes of team prep. No internet.",
- "pr.speech":"Speech",
- "pr.start":"Start",
- "pr.next":"Next speaker",
- "pr.bells":"A bell rings when Points of Information open and close, twice at time, and three times when grace runs out.",
- "pr.gsl":"General Speakers' List",
- "pr.yield":"Yield to the Chair",
- "pr.vote":"Security Council vote",
- "pr.sub":"Substantive",
- "pr.proc":"Procedural",
- "pr.voteNote":"Tap a placard to cycle For, Against and Abstain. ★ marks the permanent five.",
- "pr.sim":"Simulate a vote",
- "pr.clear":"Clear",
- "pr.noMotion":"Draw a motion to begin. Every team hears it at the same time.",
- "pr.prop":"Proposition",
- "pr.opp":"Opposition",
- "pr.speakerOf":"Speech {n} of 8",
- "pr.floorOpen":"The floor is open",
- "pr.nowSpeaking":"Now speaking",
- "pr.pressNext":"Press Next speaker to open the list",
- "pr.v.for":"For",
- "pr.v.against":"Against",
- "pr.v.abstain":"Abstain",
- "pr.noVote":"no vote yet",
- "pr.noVotes":"No votes cast yet.",
- "pr.pass":"Adopted: {n} in favour, no veto.",
- "pr.veto":"Fails: vetoed by {who}.",
- "pr.fail":"Fails: {n} in favour, nine needed.",
- "pr.pause":"Pause",
- "pr.resume":"Resume",
- "pr.notStarted":"Not started",
- "pr.protected":"Protected time",
- "pr.poiOpen":"POIs open",
- "pr.grace":"Grace",
- "pr.time":"Time",
  "com.more.t":"More might come",
  "com.more.d":"New committees are added as DIADEM grows. Nothing is promised; anything new is posted on the notice board.",
  "com.more.m":"Watch the notice board",
@@ -1441,51 +1269,6 @@ const FR = { ...GB,
  "grade.college":"Université",
  "grade.other":"Autre",
  "reg.signedAs":"Connecté·e en tant que",
- "nav.practice":"Entraînement",
- "pr.kicker":"Salle d'entraînement",
- "pr.title":"Essayez la salle avant d'y entrer.",
- "pr.body":"Deux petits outils tirés de nos séances. Présidez un comité et faites voter le Conseil de sécurité, ou lancez un débat chronométré.",
- "pr.clock":"L'horloge de la Chambre",
- "pr.dais":"L'estrade",
- "pr.motion":"Motion",
- "pr.draw":"Tirer une motion",
- "pr.prepGo":"Lancer la préparation",
- "pr.reset":"Réinitialiser",
- "pr.prepNote":"Quinze minutes de préparation en équipe. Sans internet.",
- "pr.speech":"Discours",
- "pr.start":"Démarrer",
- "pr.next":"Orateur suivant",
- "pr.bells":"Une cloche sonne à l'ouverture et à la fermeture des points d'information, deux fois à la fin du temps, et trois fois à la fin de la tolérance.",
- "pr.gsl":"Liste générale des orateurs",
- "pr.yield":"Céder à la présidence",
- "pr.vote":"Vote du Conseil de sécurité",
- "pr.sub":"Fond",
- "pr.proc":"Procédure",
- "pr.voteNote":"Touchez une pancarte pour passer de Pour à Contre puis Abstention. ★ indique les cinq membres permanents.",
- "pr.sim":"Simuler un vote",
- "pr.clear":"Effacer",
- "pr.noMotion":"Tirez une motion pour commencer. Toutes les équipes l'entendent en même temps.",
- "pr.prop":"Proposition",
- "pr.opp":"Opposition",
- "pr.speakerOf":"Discours {n} sur 8",
- "pr.floorOpen":"La parole est libre",
- "pr.nowSpeaking":"A la parole",
- "pr.pressNext":"Appuyez sur Orateur suivant pour ouvrir la liste",
- "pr.v.for":"Pour",
- "pr.v.against":"Contre",
- "pr.v.abstain":"Abstention",
- "pr.noVote":"pas encore de vote",
- "pr.noVotes":"Aucun vote pour l'instant.",
- "pr.pass":"Adoptée : {n} voix pour, sans veto.",
- "pr.veto":"Rejetée : veto de {who}.",
- "pr.fail":"Rejetée : {n} voix pour, neuf requises.",
- "pr.pause":"Pause",
- "pr.resume":"Reprendre",
- "pr.notStarted":"Pas commencé",
- "pr.protected":"Temps protégé",
- "pr.poiOpen":"Points d'information ouverts",
- "pr.grace":"Tolérance",
- "pr.time":"Temps écoulé",
  "com.more.t":"D'autres pourraient venir",
  "com.more.d":"De nouveaux comités s'ajoutent à mesure que DIADEM grandit. Rien n'est promis ; toute nouveauté est annoncée sur le tableau d'affichage.",
  "com.more.m":"Voir le tableau d'affichage",
@@ -1648,51 +1431,6 @@ const HI = { ...GB,
  "grade.college":"कॉलेज / विश्वविद्यालय",
  "grade.other":"अन्य",
  "reg.signedAs":"साइन इन:",
- "nav.practice":"अभ्यास",
- "pr.kicker":"अभ्यास कक्ष",
- "pr.title":"सदन में जाने से पहले उसे आज़माएँ।",
- "pr.body":"हमारे सत्रों के दो छोटे टूल। समिति की अध्यक्षता करें और सुरक्षा परिषद में वोट कराएँ, या घड़ी के साथ बहस चलाएँ।",
- "pr.clock":"सदन की घड़ी",
- "pr.dais":"मंच",
- "pr.motion":"प्रस्ताव",
- "pr.draw":"प्रस्ताव निकालें",
- "pr.prepGo":"तैयारी शुरू करें",
- "pr.reset":"रीसेट",
- "pr.prepNote":"टीम की तैयारी के पंद्रह मिनट। इंटरनेट नहीं।",
- "pr.speech":"भाषण",
- "pr.start":"शुरू करें",
- "pr.next":"अगला वक्ता",
- "pr.bells":"पॉइंट्स ऑफ़ इन्फ़ॉर्मेशन खुलने और बंद होने पर घंटी बजती है, समय पूरा होने पर दो बार, और छूट का समय खत्म होने पर तीन बार।",
- "pr.gsl":"जनरल स्पीकर्स लिस्ट",
- "pr.yield":"अध्यक्ष को समय सौंपें",
- "pr.vote":"सुरक्षा परिषद का वोट",
- "pr.sub":"मूल विषय",
- "pr.proc":"प्रक्रिया",
- "pr.voteNote":"पक्ष, विपक्ष और तटस्थ के बीच बदलने के लिए तख्ती पर टैप करें। ★ पाँच स्थायी सदस्य दिखाता है।",
- "pr.sim":"वोट का अनुकरण करें",
- "pr.clear":"साफ़ करें",
- "pr.noMotion":"शुरू करने के लिए प्रस्ताव निकालें। सभी टीमें इसे एक साथ सुनती हैं।",
- "pr.prop":"पक्ष",
- "pr.opp":"विपक्ष",
- "pr.speakerOf":"8 में से भाषण {n}",
- "pr.floorOpen":"मंच खुला है",
- "pr.nowSpeaking":"अभी बोल रहे हैं",
- "pr.pressNext":"सूची खोलने के लिए अगला वक्ता दबाएँ",
- "pr.v.for":"पक्ष",
- "pr.v.against":"विपक्ष",
- "pr.v.abstain":"तटस्थ",
- "pr.noVote":"अभी वोट नहीं",
- "pr.noVotes":"अभी कोई वोट नहीं पड़ा।",
- "pr.pass":"पारित: {n} पक्ष में, कोई वीटो नहीं।",
- "pr.veto":"असफल: {who} ने वीटो किया।",
- "pr.fail":"असफल: {n} पक्ष में, नौ चाहिए।",
- "pr.pause":"रोकें",
- "pr.resume":"जारी रखें",
- "pr.notStarted":"शुरू नहीं हुआ",
- "pr.protected":"संरक्षित समय",
- "pr.poiOpen":"पॉइंट्स खुले",
- "pr.grace":"छूट",
- "pr.time":"समय पूरा",
  "com.more.t":"और भी आ सकती हैं",
  "com.more.d":"DIADEM के बढ़ने के साथ नई समितियाँ जुड़ती हैं। कोई वादा नहीं; जो भी नया होगा, नोटिस बोर्ड पर लगेगा।",
  "com.more.m":"नोटिस बोर्ड देखें",
@@ -1720,7 +1458,9 @@ const HI = { ...GB,
 const DICT = { "en-GB":GB, "en-US":US, fr:FR, hi:HI };
 const CODES = { "en-GB":"EN-GB", "en-US":"EN-US", fr:"FR", hi:"हि" };
 let lang = "en-GB";
-const t = k => (DICT[lang] && DICT[lang][k] !== undefined) ? DICT[lang][k] : (GB[k] ?? k);
+const t = k => { const o = window.OD_TEXT && window.OD_TEXT[lang]; if (o && typeof o[k] === "string") return o[k]; return (DICT[lang] && DICT[lang][k] !== undefined) ? DICT[lang][k] : (GB[k] ?? k); };
+window.OD_LANG = () => lang;
+addEventListener("od:text", () => applyLang(lang, false));
 
 function pickInitialLang(){
   const saved = store.get("dusoc-lang"); if (saved && DICT[saved]) return saved;
@@ -1754,7 +1494,6 @@ function applyLang(next, animate){
   buildMarquee(); renderFlow(curFlow, false); updateCard(); positionPill();
   if (animate !== false) scramble($("#eyebrow"), t("hero.eyebrow"));
   if (curRoute) route(curRoute);
-  if (typeof PR !== "undefined") renderPractice();
   store.set("dusoc-lang", next);
 }
 
@@ -2368,7 +2107,7 @@ const FAQS = [
 ["sec", "Who sits on the Executive Board?", "Anmol and Khushagra. They chair committees and adjudicate rounds between them."],
 ["sec", "Can I become a Chair or adjudicator?", "Not at the moment. The Board is the two Co-Secretaries-General. Any change will be announced on the notice board."],
 ["sec", "Can I help organise things?", "Yes, and the Secretariat needs it: logistics, media, research and tech. Tick the options on the registration form or just ask."],
-["sec", "How do I contact the Secretariat?", "By email at secretarait.diadem.society@gmail.com, or by phone to either Co-Secretary-General. The numbers are on the Secretariat cards."],
+["sec", "How do I contact the Secretariat?", "By email at secretariat.diadem.society@gmail.com, or by phone to either Co-Secretary-General. The numbers are on the Secretariat cards."],
 ["sec", "Where do I find the rules?", "In Documents: the MUN Rules of Procedure, the Debate Rules of Procedure, both constitutions and the Conference Policies."],
 ["sec", "Can the rules change?", "Yes. The Co-Secretaries-General can amend them, and changes take effect once members have been told."],
 ["sec", "What is the notice board?", "Where the Secretariat posts updates: session timings, allocations, deadlines and new committees."],
@@ -2625,135 +2364,6 @@ const QR = (() => {
 })();
 
 
-/* ------------------------------ PRACTICE ROOM ------------------------------ */
-const MOTIONS = [
-  "This House would lower the voting age to sixteen.",
-  "This House would ban homework in schools.",
-  "This House believes that social media has done more harm than good.",
-  "This House would make community service compulsory for students.",
-  "This House regrets the rise of influencer culture.",
-  "This House would replace exams with continuous assessment.",
-  "This House would give the UN General Assembly a binding vote on sanctions.",
-  "This House would abolish the veto in the Security Council.",
-  "This House believes that space exploration is a waste of public money.",
-  "This House would ban single-use plastics outright.",
-  "This House would make learning a second language compulsory until the age of eighteen.",
-  "This House believes that artificial intelligence should be banned in classrooms.",
-  "This House would tax sugary food and drink.",
-  "This House would let students grade their teachers.",
-  "This House regrets the commercialisation of sport.",
-  "This House would ban zoos.",
-  "This House believes that richer countries should pay climate reparations.",
-  "This House would require every company to publish its pay gap.",
-  "This House would move schools to a four-day week.",
-  "This House believes that hosting the Olympics is not worth the cost."
-];
-const ORDER4 = [["P1", "prop"], ["O1", "opp"], ["P2", "prop"], ["O2", "opp"], ["P3", "prop"], ["O3", "opp"], ["P4", "prop"], ["O4", "opp"]];
-const UNSC15 = [["China", "CN", 1], ["France", "FR", 1], ["Russia", "RU", 1], ["United Kingdom", "UK", 1], ["United States", "US", 1], ["Bahrain", "BH"], ["Colombia", "CO"], ["DR Congo", "CD"], ["Latvia", "LV"], ["Liberia", "LR"], ["Denmark", "DK"], ["Greece", "GR"], ["Pakistan", "PK"], ["Panama", "PA"], ["Somalia", "SO"]];
-const PR = {
-  motion: -1,
-  prep: { dur: 900, at: null, acc: 0 },
-  sp: { len: 300, idx: 0, at: null, acc: 0, done: new Set() },
-  gsl: { len: 90, at: null, acc: 0, queue: [], cur: null },
-  vote: { kind: "sub", v: {} }
-};
-const mmss = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? "+" : "") + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-const elapsed = c => (c.acc + (c.at ? (performance.now() - c.at) : 0)) / 1000;
-const run = c => !!c.at;
-const startStop = c => { if (c.at){ c.acc += performance.now() - c.at; c.at = null; } else c.at = performance.now(); };
-const resetC = c => { c.at = null; c.acc = 0; };
-let actx = null;
-function bell(n){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch { return; }
-  for (let i = 0; i < n; i++){ const t0 = actx.currentTime + i * .32; for (const [f, g] of [[880, .2], [1760, .06]]){ const o = actx.createOscillator(), a = actx.createGain(); o.frequency.value = f; a.gain.setValueAtTime(0, t0); a.gain.linearRampToValueAtTime(g, t0 + .005); a.gain.exponentialRampToValueAtTime(.0001, t0 + 1.3); o.connect(a).connect(actx.destination); o.start(t0); o.stop(t0 + 1.4); } } }
-const protectOf = len => len <= 180 ? 30 : 60;
-
-function showMotion(){
-  const m = PR.motion < 0 ? null : MOTIONS[PR.motion]; const box = $("#motionTxt");
-  if (!m){ box.textContent = t("pr.noMotion"); return; }
-  const k = m.match(/^(This House (?:would|believes that|regrets))\s(.*)$/);
-  box.innerHTML = ""; if (k){ const em = document.createElement("em"); em.textContent = k[1] + " "; box.append(em, document.createTextNode(k[2])); } else box.textContent = m;
-}
-function renderOrder(){
-  const o = $("#order"); o.textContent = "";
-  ORDER4.forEach(([code, side], i) => { const b = document.createElement("button"); b.type = "button"; b.className = side === "opp" ? "opp" : ""; if (PR.sp.done.has(i)) b.classList.add("done"); b.textContent = code; b.setAttribute("aria-current", String(i === PR.sp.idx)); b.title = t(side === "opp" ? "pr.opp" : "pr.prop") + " " + code.slice(1);
-    b.addEventListener("click", () => { PR.sp.idx = i; resetC(PR.sp); lastSp = 0; renderOrder(); paintPractice(); }); o.appendChild(b); });
-  const [code, side] = ORDER4[PR.sp.idx]; const line = $("#spkLine"); line.textContent = "";
-  const b = document.createElement("b"); b.textContent = t(side === "opp" ? "pr.opp" : "pr.prop") + " " + code.slice(1);
-  const s = document.createElement("span"); s.textContent = t("pr.speakerOf").replace("{n}", PR.sp.idx + 1); line.append(b, s);
-  const bar = $("#speechBar"); bar.querySelectorAll("b").forEach(x => x.remove()); const p = protectOf(PR.sp.len);
-  [p, PR.sp.len - p].forEach(x => { const m = document.createElement("b"); m.style.left = (x / PR.sp.len * 100) + "%"; bar.appendChild(m); });
-}
-function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function renderGsl(){
-  const now = $("#gslNow"); now.textContent = ""; const b = document.createElement("b"); const s = document.createElement("span");
-  b.textContent = PR.gsl.cur || t("pr.floorOpen"); s.textContent = PR.gsl.cur ? t("pr.nowSpeaking") : t("pr.pressNext"); now.append(b, s);
-  const q = $("#gslQueue"); q.textContent = ""; PR.gsl.queue.slice(0, 6).forEach(n => { const x = document.createElement("span"); x.textContent = n; q.appendChild(x); });
-}
-function renderCouncil(){
-  const c = $("#council"); c.textContent = "";
-  UNSC15.forEach(([name, code, p5]) => { const b = document.createElement("button"); b.type = "button"; if (p5) b.classList.add("p5"); const v = PR.vote.v[code]; if (v) b.dataset.v = v;
-    const x = document.createElement("b"); x.textContent = code; const y = document.createElement("span"); y.textContent = v ? t("pr.v." + v) : "—"; b.append(x, y); b.title = name; b.setAttribute("aria-label", name + ": " + (v ? t("pr.v." + v) : t("pr.noVote")));
-    b.addEventListener("click", () => { const order = [undefined, "for", "against", "abstain"]; PR.vote.v[code] = order[(order.indexOf(PR.vote.v[code]) + 1) % 4]; if (!PR.vote.v[code]) delete PR.vote.v[code]; renderCouncil(); }); c.appendChild(b); });
-  const V = PR.vote.v, n = k => Object.values(V).filter(x => x === k).length, f = n("for"), a = n("against"), ab = n("abstain");
-  const ta = $("#tally"); ta.innerHTML = ""; [[t("pr.v.for"), f], [t("pr.v.against"), a], [t("pr.v.abstain"), ab]].forEach(([l, k]) => { const s = document.createElement("span"); const bb = document.createElement("b"); bb.textContent = k; s.append(document.createTextNode(l + " "), bb); ta.appendChild(s); });
-  const vd = $("#verdict"); const vetoes = UNSC15.filter(([, c, p]) => p && V[c] === "against").map(([nm]) => nm);
-  if (!f && !a && !ab){ vd.className = "verdict idle"; vd.textContent = t("pr.noVotes"); return; }
-  if (f >= 9 && (PR.vote.kind === "proc" || !vetoes.length)){ vd.className = "verdict pass"; vd.textContent = t("pr.pass").replace("{n}", f); }
-  else if (f >= 9){ vd.className = "verdict fail"; vd.textContent = t("pr.veto").replace("{who}", vetoes.join(", ")); }
-  else { vd.className = "verdict fail"; vd.textContent = t("pr.fail").replace("{n}", f); }
-}
-function renderPractice(){
-  showMotion(); renderOrder(); renderGsl(); renderCouncil();
-  $$("#lenSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.len === PR.sp.len)));
-  $$("#gslSeg button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.len === PR.gsl.len)));
-  $$("#voteSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === PR.vote.kind)));
-  paintPractice();
-}
-let lastSp = 0;
-function paintPractice(){
-  // prep (counts down)
-  const pl = PR.prep.dur - elapsed(PR.prep); $("#prepClock").textContent = mmss(Math.max(0, pl));
-  $("#prepBox").dataset.st = pl <= 0 ? "over" : pl <= 60 && run(PR.prep) ? "warn" : "";
-  $("#prepGo").textContent = run(PR.prep) ? t("pr.pause") : PR.prep.acc ? t("pr.resume") : t("pr.prepGo");
-  if (pl <= 0 && run(PR.prep)){ startStop(PR.prep); PR.prep.acc = PR.prep.dur * 1000; bell(2); }
-  // speech (counts up, like a real timekeeper)
-  const e = elapsed(PR.sp), L = PR.sp.len, p = protectOf(L), g = 15;
-  $("#speechClock").textContent = mmss(e); $("#speechBar").style.setProperty("--p", Math.min(1, e / L));
-  $("#speechBox").dataset.st = e >= L ? "over" : e >= L - 30 ? "warn" : "";
-  const chip = $("#poiChip"); const s = !run(PR.sp) && !e ? ["", t("pr.notStarted")] : e < p ? ["", t("pr.protected")] : e < L - p ? ["open", t("pr.poiOpen")] : e < L ? ["", t("pr.protected")] : e < L + g ? ["grace", t("pr.grace")] : ["time", t("pr.time")];
-  chip.dataset.s = s[0]; chip.lastElementChild.textContent = s[1];
-  $("#speechGo").textContent = run(PR.sp) ? t("pr.pause") : e ? t("pr.resume") : t("pr.start");
-  if (run(PR.sp)){ for (const [x, n] of [[p, 1], [L - p, 1], [L, 2], [L + g, 3]]) if (lastSp < x && e >= x){ bell(n); break; } }
-  lastSp = e;
-  // GSL (counts down)
-  const gl = PR.gsl.len - elapsed(PR.gsl); $("#gslClock").textContent = mmss(Math.max(0, gl)); $("#gslBar").style.setProperty("--p", Math.min(1, elapsed(PR.gsl) / PR.gsl.len));
-  $("#gslBox").dataset.st = gl <= 0 ? "over" : gl <= 10 && run(PR.gsl) ? "warn" : "";
-  $("#gslGo").textContent = run(PR.gsl) ? t("pr.pause") : elapsed(PR.gsl) ? t("pr.resume") : t("pr.start");
-  if (gl <= 0 && run(PR.gsl)){ startStop(PR.gsl); PR.gsl.acc = PR.gsl.len * 1000; bell(1); }
-}
-(function practice(){
-  PR.gsl.queue = shuffle(UNSC15.map(x => x[0]));
-  const tabs = [["#prt-dais", "#pr-dais"], ["#prt-clock", "#pr-clock"]];
-  const pick = i => tabs.forEach(([b, p], j) => { $(b).setAttribute("aria-selected", String(i === j)); $(p).hidden = i !== j; });
-  tabs.forEach(([b], i) => $(b).addEventListener("click", () => pick(i)));
-  $(".pr-switch").addEventListener("keydown", e => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = $("#prt-dais").getAttribute("aria-selected") === "true" ? 1 : 0; pick(i); $(tabs[i][0]).focus(); });
-  $("#drawMotion").addEventListener("click", () => { let n; do { n = (Math.random() * MOTIONS.length) | 0; } while (n === PR.motion && MOTIONS.length > 1); PR.motion = n; showMotion(); scramble($("#motionTxt"), $("#motionTxt").textContent); setTimeout(showMotion, 700); });
-  $("#prepGo").addEventListener("click", () => { if (PR.prep.acc >= PR.prep.dur * 1000) resetC(PR.prep); startStop(PR.prep); paintPractice(); });
-  $("#prepReset").addEventListener("click", () => { resetC(PR.prep); paintPractice(); });
-  $("#speechGo").addEventListener("click", () => { startStop(PR.sp); paintPractice(); });
-  $("#speechReset").addEventListener("click", () => { resetC(PR.sp); lastSp = 0; paintPractice(); });
-  $("#speechNext").addEventListener("click", () => { PR.sp.done.add(PR.sp.idx); PR.sp.idx = (PR.sp.idx + 1) % 8; if (PR.sp.idx === 0) PR.sp.done.clear(); resetC(PR.sp); lastSp = 0; renderOrder(); paintPractice(); });
-  $("#lenSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; PR.sp.len = +b.dataset.len; resetC(PR.sp); lastSp = 0; renderPractice(); });
-  $("#gslSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; PR.gsl.len = +b.dataset.len; resetC(PR.gsl); renderPractice(); });
-  $("#gslGo").addEventListener("click", () => { if (!PR.gsl.cur){ $("#gslNext").click(); return; } if (elapsed(PR.gsl) >= PR.gsl.len) resetC(PR.gsl); startStop(PR.gsl); paintPractice(); });
-  $("#gslNext").addEventListener("click", () => { if (!PR.gsl.queue.length) PR.gsl.queue = shuffle(UNSC15.map(x => x[0])); PR.gsl.cur = PR.gsl.queue.shift(); resetC(PR.gsl); startStop(PR.gsl); renderGsl(); paintPractice(); });
-  $("#gslYield").addEventListener("click", () => { if (!PR.gsl.cur) return; resetC(PR.gsl); PR.gsl.cur = null; renderGsl(); paintPractice(); });
-  $("#voteSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; PR.vote.kind = b.dataset.k; renderPractice(); });
-  $("#voteSim").addEventListener("click", () => { PR.vote.v = {}; UNSC15.forEach(([, c, p5]) => { const r = Math.random(); PR.vote.v[c] = r < (p5 ? .62 : .66) ? "for" : r < (p5 ? .8 : .82) ? "against" : "abstain"; }); renderCouncil(); });
-  $("#voteClear").addEventListener("click", () => { PR.vote.v = {}; renderCouncil(); });
-  setInterval(() => { if (!$("#practice") || $("#view-home").hidden) return; paintPractice(); }, 200);
-})();
-
 
 /* ------------------------------ QUESTIONS PAGE ------------------------------ */
 const faqSlug = (c, i) => "q-" + c + "-" + i;
@@ -2817,18 +2427,11 @@ addEventListener("scroll", onScrollDoc, { passive: true });
 /* ------------------------------ BOOT ------------------------------ */
 applyLang(pickInitialLang(), true);
 renderFlow("mun", false);
-renderPractice();
 route();
-// This callback lets the server-backed editor update the BP practice room without a redeploy. Committees now live at /committees/.
-window.DIADEM_SET_MOTIONS = rows => {
-  if (!Array.isArray(rows)) return;
-  MOTIONS.splice(0, MOTIONS.length, ...rows.filter(m => !m.hidden && (!m.format || m.format === "BP" || m.format === "Any")).map(m => m.text).filter(Boolean));
-  PR.motion = -1; showMotion();
-};
 })();
 </script>
 
-<!-- DIADEM favicon: paste right before <script src="/assets/ui.js"></script><script src="/assets/society-live.js" defer></script></body> -->
+<script src="/assets/ui.js"></script><script src="/assets/society-live.js" defer></script>
 <script>
 (() => {
   const ICON = "data:image/png;base64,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";

@@ -130,7 +130,7 @@ dds.section.set(['A','B','C','D'].map(v=>({v,t:v})));
 const urlish=t=>/^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}([\/?#]\S*)?$/i.test(t);
 function check(d,consent){const e={},digits=d.phone.replace(/\D/g,'').length;
   if(!roles.includes(d.role))e.role=d.role?'Applications for that role are closed. Please choose one of the open roles.':'Please choose the role you are applying for.';
-  if(d.name.length<2||!/\p{L}/u.test(d.name))e.name='Enter your full name, as it appears at school.';
+  if(d.name.length<2||!isNaN(d.name))e.name='Enter your full name, as it appears at school.';
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email))e.email='Enter a valid email address, like name@example.com.';
   if(!['6','7','8','9','10','11','12'].includes(d.grade))e.grade='Choose your grade, from 6 to 12.';
   if(!['A','B','C','D'].includes(d.section))e.section='Choose your section: A, B, C or D.';

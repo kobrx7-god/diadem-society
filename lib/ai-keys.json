@@ -1,0 +1,7 @@
+{
+  "_help": "Put API keys inside the [ ] brackets as quoted strings, comma-separated. Use either provider or both. A provider can also be written as {\"keys\": [...], \"models\": [...]} to choose models. Keys stay on the server and are never sent to the browser. Keep this repo PRIVATE: public repos get keys auto-revoked.",
+  "gemini": [],
+  "openrouter": [],
+  "order": ["gemini", "openrouter"],
+  "limits": { "perMinute": 6, "perHour": 40, "perDay": 150, "globalPerDay": 1500 }
+}

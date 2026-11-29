@@ -5,80 +5,184 @@
   <meta name="theme-color" content="#0e0608"><title>Notices · DIADEM Society</title>
   <script src="/assets/onediadem.js"></script>
   <script src="/assets/md.js"></script>
-  <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/pages.css">
   <style>
-    .notice-wrap{max-width:920px;margin:0 auto;padding:52px 22px 100px}.notice-wrap h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1;margin:8px 0 16px}.notice-lead{max-width:650px;color:var(--muted);font-size:1.05rem;line-height:1.65}.notice-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 18px}.notice-btn{border:1px solid var(--line-2);background:var(--ink-3);color:var(--paper);border-radius:8px;padding:10px 14px;font:inherit;cursor:var(--cur-pointer,pointer)}.notice-btn:hover,.notice-btn:focus-visible{border-color:var(--ember);outline:2px solid color-mix(in srgb,var(--ember) 45%,transparent);outline-offset:2px}.notice-btn.primary{background:var(--ember);border-color:var(--ember);color:#fff}.notice-list{display:grid;gap:14px}.notice-card,.notice-compose{border:1px solid var(--line);background:var(--ink-2);border-radius:12px;padding:20px}.notice-card.pinned{border-color:color-mix(in srgb,var(--ember) 65%,var(--line))}.notice-card h2{font-size:1.35rem;line-height:1.25;margin:8px 0}.notice-meta,.notice-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:.84rem}.notice-tags span,.notice-state{border:1px solid var(--line);border-radius:99px;padding:3px 9px}.notice-state{color:var(--ember)}.notice-body{overflow-wrap:anywhere;margin:15px 0;color:var(--paper)}.md{display:grid;gap:14px;line-height:1.72;font-size:1rem}.md>*{margin:0;min-width:0}.md h1,.md h2,.md h3,.md h4,.md h5,.md h6{font-family:var(--display);font-weight:400;line-height:1.18;color:var(--paper)}.md h1{font-size:1.7em}.md h2{font-size:1.4em}.md h3{font-size:1.18em}.md h4,.md h5,.md h6{font-size:1.05em}.md a{color:var(--ember);text-underline-offset:3px}.md a.md-cta{font-weight:700;color:var(--paper);text-decoration:underline;text-decoration-color:var(--ember)}.md u{text-underline-offset:3px;text-decoration-color:var(--ember)}.md mark{background:color-mix(in srgb,var(--ember) 30%,transparent);color:inherit;padding:1px 4px;border-radius:4px}.md code{font-size:.88em;background:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:2px 6px}.md .md-pre{background:var(--ink-3);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto}.md .md-pre code{background:none;border:0;padding:0}.md blockquote{border-left:2px solid var(--ember);padding:2px 0 2px 16px;display:grid;gap:10px;color:var(--muted)}.md ul,.md ol{display:grid;gap:7px;padding-left:24px}.md li>ul,.md li>ol{margin-top:7px}.md li.md-task{list-style:none;margin-left:-22px;display:flex;gap:9px}.md hr{border:0;border-top:1px solid var(--line);margin-block:6px}.md img{max-width:100%;height:auto;border-radius:10px;display:block}.md .md-table{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.md table{border-collapse:collapse;width:100%}.md th,.md td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.md .md-notes{border-top:1px solid var(--line);padding-top:12px;font-size:.9rem;color:var(--muted)}.notice-tags .t-urgent{color:#ffb6bd;border-color:#ffb6bd}.notice-file-row{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:.9rem}.notice-file-row span{overflow-wrap:anywhere}.notice-hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}.notice-attachments{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.notice-attachments a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}.notice-actions{display:flex;gap:8px;margin-top:14px}.notice-status{padding:18px 0;color:var(--muted)}.notice-compose{margin:18px 0}.notice-compose h2{margin:0 0 16px}.notice-compose label{display:block;font-size:.88rem;margin:12px 0 5px}.notice-compose input[type=text],.notice-compose textarea{box-sizing:border-box;width:100%;border:1px solid var(--line-2);border-radius:7px;background:var(--ink-3);color:var(--paper);font:inherit;padding:10px}.notice-compose textarea{min-height:180px;resize:vertical;line-height:1.55}.notice-check{display:flex!important;align-items:center;gap:8px}.notice-error{color:#ffb6bd}.notice-empty{border:1px dashed var(--line-2);padding:26px;border-radius:10px;color:var(--muted)}
-    @media(max-width:600px){.notice-wrap{padding:36px 16px 76px}.notice-card,.notice-compose{padding:16px}.notice-toolbar{align-items:flex-start;flex-direction:column}}
-    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    /* notice board */
+    .nb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 20px}
+    .nb-count{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:.95rem}
+    .nb-count i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+    .nb-list{display:grid;gap:18px}
+    .nb-card{--accent:var(--brass);padding-left:clamp(20px,3.4vw,30px);overflow:hidden}
+    .nb-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+    .nb-card.pinned{--accent:var(--ember);border-color:color-mix(in srgb,var(--ember) 42%,var(--line))}
+    .nb-card.urgent{--accent:#ff5d6f;box-shadow:0 18px 50px -28px rgba(216,38,59,.6)}
+    .nb-card.draft{border-style:dashed}
+    .nb-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+    .nb-card h2{font-size:clamp(1.5rem,3.2vw,2.1rem);line-height:1.12;margin:0 0 12px}
+    .nb-meta{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.88rem;margin:0 0 18px}
+    .nb-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font:700 12px/1 var(--body);text-transform:uppercase;color:var(--ink);background:linear-gradient(135deg,var(--azure),var(--brass))}
+    .nb-body{overflow-wrap:anywhere}
+    .nb-files{margin-top:20px;display:grid;gap:14px}
+    .nb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+    .nb-gal button{all:unset;display:block;position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line-2);background:var(--ink-3);cursor:var(--cur-zoom-in,zoom-in)}
+    .nb-gal button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+    .nb-gal img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+    .nb-gal button:hover img{transform:scale(1.05)}
+    .nb-docs{display:flex;flex-wrap:wrap;gap:10px}
+    .nb-doc{display:inline-flex;align-items:center;gap:12px;max-width:100%;padding:10px 16px 10px 10px;border:1px solid var(--line-2);border-radius:14px;background:rgba(255,255,255,.025);color:var(--paper)!important;text-decoration:none;transition:border-color .2s,background .2s}
+    .nb-doc:hover{border-color:var(--brass);background:color-mix(in srgb,var(--brass) 8%,transparent)}
+    .nb-doc .ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none;font:700 10px/1 var(--body);letter-spacing:.06em;color:var(--ink);background:var(--brass)}
+    .nb-doc .ic.pdf{background:var(--ember);color:#fff}.nb-doc .ic.doc{background:#5b8def;color:#fff}.nb-doc .ic.xls{background:#3fae7d;color:#fff}.nb-doc .ic.ppt{background:#e08a3c;color:#fff}
+    .nb-doc b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(60vw,340px)}.nb-doc small{display:block;color:var(--muted);font-size:.78rem}
+    .nb-act{display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+    .nb-empty{display:grid;justify-items:center;gap:14px;text-align:center;padding:clamp(34px,7vw,64px) 20px;border:1px dashed var(--line-2);border-radius:18px;color:var(--muted)}
+    .nb-empty svg{width:88px;height:88px;color:var(--brass)}
+    .nb-compose{margin:0 0 22px}
+    .nb-compose h2{font-size:1.7rem;margin:0 0 18px}
+    .nb-pending{display:grid;gap:8px;margin:6px 0 4px}
+    .nb-pend{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+    .nb-pend img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}.nb-pend .ic{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--ink-3);font:700 10px/1 var(--body);color:var(--brass)}
+    .nb-pend span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .nb-form-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    /* lightbox */
+    .nb-lb{position:fixed;inset:0;z-index:100;background:rgba(8,3,5,.92);display:grid;place-items:center;padding:clamp(12px,4vw,40px);backdrop-filter:blur(6px)}
+    .nb-lb img{max-width:100%;max-height:calc(100dvh - 120px);border-radius:14px;box-shadow:0 30px 90px #000}
+    .nb-lb figcaption{margin-top:14px;text-align:center;color:var(--muted);font-size:.9rem}
+    .nb-lb figure{margin:0;display:grid;justify-items:center}
+    .nb-lb .x{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:16px}
+    .nb-lb .nav{position:absolute;top:50%;transform:translateY(-50%)}.nb-lb .nav.l{left:12px}.nb-lb .nav.r{right:12px}
+    /* markdown */
+    .md{display:grid;gap:14px;line-height:1.75;font-size:1.02rem}.md>*{margin:0;min-width:0}
+    .md h1,.md h2,.md h3,.md h4,.md h5,.md h6{font-family:var(--display);font-weight:400;line-height:1.18;color:var(--paper)}
+    .md h1{font-size:1.7em}.md h2{font-size:1.4em}.md h3{font-size:1.18em}.md h4,.md h5,.md h6{font-size:1.05em}
+    .md a{color:var(--brass);text-underline-offset:3px}.md a.md-cta{display:inline-block;font-weight:700;color:var(--ink);background:var(--brass);padding:10px 18px;border-radius:999px;text-decoration:none}
+    .md u{text-underline-offset:3px;text-decoration-color:var(--ember)}.md mark{background:color-mix(in srgb,var(--ember) 30%,transparent);color:inherit;padding:1px 4px;border-radius:4px}
+    .md code{font-size:.88em;background:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+    .md .md-pre{background:var(--ink-3);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto}.md .md-pre code{background:none;border:0;padding:0}
+    .md blockquote{border-left:3px solid var(--ember);padding:2px 0 2px 16px;display:grid;gap:10px;color:var(--muted)}
+    .md ul,.md ol{display:grid;gap:7px;padding-left:24px}.md li>ul,.md li>ol{margin-top:7px}.md li::marker{color:var(--brass)}
+    .md li.md-task{list-style:none;margin-left:-22px;display:flex;gap:9px}.md hr{border:0;border-top:1px solid var(--line);margin-block:6px}
+    .md img{display:block;max-width:100%;max-height:min(70vh,560px);width:auto;height:auto;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:var(--ink-3);cursor:var(--cur-zoom-in,zoom-in)}
+    .md .md-table{overflow-x:auto;border:1px solid var(--line);border-radius:12px}.md table{border-collapse:collapse;width:100%}.md th,.md td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.md th{color:var(--brass);font-weight:600}
+    .md .md-notes{border-top:1px solid var(--line);padding-top:12px;font-size:.9rem;color:var(--muted)}
+    @media(max-width:600px){.nb-bar{align-items:flex-start;flex-direction:column}.nb-doc b{max-width:58vw}}
   </style>
 </head>
-<body>
+<body class="pg">
   <header class="sx-head"><div class="sx-row"><a class="sx-brand" href="/" aria-label="DIADEM home"><span class="sx-logo" aria-hidden="true"></span><span>DIADEM<small>Society</small></span></a><div class="sx-actions" data-od-acct aria-label="Site tools"></div></div><nav class="sx-strip" aria-label="Main"><div class="sx-pills" data-od-nav></div></nav></header>
-  <main class="notice-wrap">
-    <span class="kicker">Community</span><h1>Notices</h1>
-    <p class="notice-lead">Public updates and announcements from the DIADEM Society. Under-Secretaries-General and Co-Secretaries-General can publish and edit notices.</p>
-    <div class="notice-toolbar"><div id="notice-status" class="notice-status" role="status" aria-live="polite">Loading notices…</div><button id="new-notice" class="notice-btn primary" type="button" hidden>Write a notice</button></div>
-    <section id="notice-compose" class="notice-compose" hidden aria-label="Notice editor"></section>
-    <section id="notice-list" class="notice-list" aria-live="polite"></section>
+  <main class="pg-wrap">
+    <span class="pg-kicker">Community</span><h1 class="pg-h1">Notices</h1>
+    <p class="pg-lead">Public updates and announcements from the DIADEM Society. Under-Secretaries-General and Co-Secretaries-General can publish and edit notices.</p>
+    <div class="nb-bar"><div id="notice-status" class="nb-count" role="status" aria-live="polite">Loading notices…</div><button id="new-notice" class="pg-btn primary" type="button" hidden>Write a notice</button></div>
+    <section id="notice-compose" class="pg-card nb-compose" hidden aria-label="Notice editor"></section>
+    <section id="notice-list" class="nb-list" aria-live="polite"><div class="pg-skel"></div><div class="pg-skel"></div></section>
   </main>
+  <div id="nb-lb" class="nb-lb" role="dialog" aria-modal="true" aria-label="Picture viewer" hidden></div>
 <script>
 (() => {
-  const $ = s => document.querySelector(s), status = $('#notice-status'), list = $('#notice-list'), compose = $('#notice-compose'), newBtn = $('#new-notice');
-  let notices = [], canWrite = false, editing = null;
-  const TAGS={du:'Debate Union',mun:'MUNSoc',sec:'Secretariat',urgent:'Urgent'}, bytes=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const api = async (url, options={}) => {
-    const r = await fetch(url, { credentials:'same-origin', cache:'no-store', ...options, headers:{'content-type':'application/json', ...(options.headers||{})} });
-    let j={}; try{j=await r.json()}catch{}
-    if(!r.ok) throw new Error(j.error || 'The notices service is unavailable.');
+  const $ = s => document.querySelector(s), status = $('#notice-status'), list = $('#notice-list'), compose = $('#notice-compose'), newBtn = $('#new-notice'), lb = $('#nb-lb');
+  let notices = [], canWrite = false;
+  const TAGS = { du: ['Debate Union', 'red'], mun: ['MUNSoc', 'gold'], sec: ['Secretariat', 'brass'], urgent: ['Urgent', 'red'] };
+  const bytes = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : n + ' B';
+  const isImg = a => /^image\/(png|jpe?g|webp|avif|gif)$/i.test(a.type || '') || /\.(png|jpe?g|webp|avif|gif)$/i.test(a.name || '');
+  const kind = a => { const t = (a.type || '') + ' ' + (a.name || ''); return /pdf/i.test(t) ? ['pdf', 'PDF'] : /word|\.docx?$/i.test(t) ? ['doc', 'DOC'] : /sheet|excel|\.xlsx?$|csv/i.test(t) ? ['xls', 'XLS'] : /presentation|powerpoint|\.pptx?$/i.test(t) ? ['ppt', 'PPT'] : /^video\//i.test(a.type || '') ? ['', 'VID'] : /^audio\//i.test(a.type || '') ? ['', 'AUD'] : /zip|rar|7z/i.test(t) ? ['', 'ZIP'] : ['', ((a.name || '').split('.').pop() || 'FILE').slice(0, 4).toUpperCase()]; };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const api = async (url, options = {}) => {
+    const r = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'content-type': 'application/json', ...(options.headers || {}) } });
+    let j = {}; try { j = await r.json(); } catch {}
+    if (!r.ok) throw new Error(j.error || 'The notices service is unavailable.');
     return j;
   };
-  const date = n => { const d = new Date(Number(n)); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); };
-  function render(){
+  const date = n => { const d = new Date(Number(n)); return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }); };
+
+  // ---------- picture viewer ----------
+  let gallery = [], gi = 0;
+  const showLb = () => { const g = gallery[gi]; if (!g) return; lb.hidden = false; lb.replaceChildren();
+    const fig = el('figure'), im = el('img'); im.src = g.src; im.alt = g.alt || ''; fig.append(im); if (g.alt) fig.append(el('figcaption', '', g.alt));
+    const x = el('button', 'pg-btn x', 'Close'); x.type = 'button'; x.addEventListener('click', closeLb); lb.append(fig, x);
+    if (gallery.length > 1) for (const [c, d, t] of [['l', -1, '‹'], ['r', 1, '›']]) { const b = el('button', 'pg-btn nav ' + c, t); b.type = 'button'; b.setAttribute('aria-label', d < 0 ? 'Previous picture' : 'Next picture'); b.addEventListener('click', e => { e.stopPropagation(); gi = (gi + d + gallery.length) % gallery.length; showLb(); }); lb.append(b); }
+    x.focus(); };
+  const closeLb = () => { lb.hidden = true; lb.replaceChildren(); };
+  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+  addEventListener('keydown', e => { if (lb.hidden) return; if (e.key === 'Escape') closeLb(); else if (gallery.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { gi = (gi + (e.key === 'ArrowLeft' ? -1 : 1) + gallery.length) % gallery.length; showLb(); } });
+
+  function render() {
     list.replaceChildren();
-    if(!notices.length){const empty=document.createElement('p');empty.className='notice-empty';empty.textContent='There are no published notices yet.';list.append(empty);return;}
-    notices.forEach(n=>{
-      const article=document.createElement('article');article.className='notice-card'+(n.pinned?' pinned':'');
-      const tags=document.createElement('div');tags.className='notice-tags';
-      if(n.pinned){const pin=document.createElement('span');pin.textContent='Pinned';tags.append(pin)}
-      if(n.draft){const draft=document.createElement('span');draft.className='notice-state';draft.textContent='Draft';tags.append(draft)}
-      (n.tags||[]).forEach(t=>{const tag=document.createElement('span');tag.textContent=TAGS[t]||t;if(t==='urgent')tag.className='t-urgent';tags.append(tag)});
-      if(tags.childNodes.length)article.append(tags);
-      const title=document.createElement('h2');title.textContent=n.title||'Untitled notice';article.append(title);
-      const meta=document.createElement('div');meta.className='notice-meta';meta.textContent=`${n.by?`Posted by ${n.by} · `:''}${date(n.edited||n.at)}`;article.append(meta);
-      const body=document.createElement('div');body.className='notice-body';if(window.DIADEM_MD){const md=document.createElement('div');md.className='md';md.innerHTML=window.DIADEM_MD.render(n.body||'').html;body.append(md)}else body.textContent=n.body||'';article.append(body);
-      const attachments=Array.isArray(n.attachments)?n.attachments:[];
-      if(attachments.length){const wrap=document.createElement('div');wrap.className='notice-attachments';attachments.forEach(a=>{const link=document.createElement('a');link.href='/api/files/'+encodeURIComponent(a.id);link.textContent=(a.name||'Attachment')+(a.size?' ('+bytes(a.size)+')':'');link.target='_blank';link.rel='noopener';wrap.append(link)});article.append(wrap)}
-      if(canWrite){const actions=document.createElement('div');actions.className='notice-actions';const edit=document.createElement('button');edit.className='notice-btn';edit.type='button';edit.textContent='Edit';edit.addEventListener('click',()=>showEditor(n));const del=document.createElement('button');del.className='notice-btn';del.type='button';del.textContent='Delete';del.addEventListener('click',()=>removeNotice(n));actions.append(edit,del);article.append(actions)}
-      list.append(article);
+    if (!notices.length) {
+      const e = el('div', 'nb-empty'); e.innerHTML = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 26v12a3 3 0 0 0 3 3h6l22 12V11L17 23h-6a3 3 0 0 0-3 3Z"/><path d="M47 24a10 10 0 0 1 0 16M53 17a19 19 0 0 1 0 30"/><path d="M19 41l3 12h6l-3-9"/></svg>';
+      e.append(el('b', '', 'Nothing posted yet'), el('span', '', 'There are no published notices yet. Check back soon.')); list.append(e); return;
+    }
+    notices.forEach(n => {
+      const urgent = (n.tags || []).includes('urgent'), card = el('article', 'pg-card nb-card' + (n.pinned ? ' pinned' : '') + (urgent ? ' urgent' : '') + (n.draft ? ' draft' : ''));
+      const tags = el('div', 'nb-tags');
+      if (n.pinned) tags.append(el('span', 'pg-chip red', '📌 Pinned'));
+      if (n.draft) tags.append(el('span', 'pg-chip brass', 'Draft · only staff can see this'));
+      (n.tags || []).forEach(t => { const [label, tone] = TAGS[t] || [t, '']; tags.append(el('span', 'pg-chip ' + tone, label)); });
+      if (tags.childNodes.length) card.append(tags);
+      card.append(el('h2', '', n.title || 'Untitled notice'));
+      const meta = el('div', 'nb-meta'); if (n.by) meta.append(el('span', 'nb-av', String(n.by).replace(/[^A-Za-z0-9]/g, '').slice(0, 2)));
+      meta.append(el('span', '', `${n.by ? `Posted by ${n.by} · ` : ''}${date(n.at)}${n.edited ? ` · edited ${date(n.edited)}` : ''}`)); card.append(meta);
+      const body = el('div', 'nb-body');
+      if (window.DIADEM_MD) { const md = el('div', 'md'); md.innerHTML = window.DIADEM_MD.render(n.body || '').html; md.querySelectorAll('img').forEach(im => { im.loading = 'lazy'; im.decoding = 'async'; if (!im.alt) im.alt = 'Picture in notice'; });
+        md.addEventListener('click', e => { const im = e.target.closest('img'); if (!im || im.closest('a')) return; gallery = [{ src: im.currentSrc || im.src, alt: im.alt }]; gi = 0; showLb(); }); body.append(md); }
+      else body.textContent = n.body || '';
+      card.append(body);
+      const atts = (Array.isArray(n.attachments) ? n.attachments : []), pics = atts.filter(isImg), docs = atts.filter(a => !isImg(a));
+      if (atts.length) {
+        const files = el('div', 'nb-files');
+        if (pics.length) { const g = el('div', 'nb-gal'), set = pics.map(a => ({ src: '/api/files/' + encodeURIComponent(a.id), alt: a.name || 'Attached picture' }));
+          pics.forEach((a, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'View picture: ' + (a.name || 'attachment')); const im = el('img'); im.src = '/api/files/' + encodeURIComponent(a.id) + '?w=640'; im.alt = a.name || 'Attached picture'; im.loading = 'lazy'; im.decoding = 'async'; b.append(im); b.addEventListener('click', () => { gallery = set; gi = i; showLb(); }); g.append(b); }); files.append(g); }
+        if (docs.length) { const d = el('div', 'nb-docs'); docs.forEach(a => { const [cls, abbr] = kind(a), link = el('a', 'nb-doc'); link.href = '/api/files/' + encodeURIComponent(a.id); link.target = '_blank'; link.rel = 'noopener';
+            link.append(el('span', 'ic ' + cls, abbr)); const t = el('span'); t.append(el('b', '', a.name || 'Attachment'), el('small', '', a.size ? bytes(a.size) : 'Download')); link.append(t); d.append(link); }); files.append(d); }
+        card.append(files);
+      }
+      if (canWrite) { const act = el('div', 'nb-act'), edit = el('button', 'pg-btn sm', 'Edit'), del = el('button', 'pg-btn sm danger', 'Delete'); edit.type = del.type = 'button'; edit.addEventListener('click', () => showEditor(n)); del.addEventListener('click', () => removeNotice(n)); act.append(edit, del); card.append(act); }
+      list.append(card);
     });
   }
-  function showEditor(n=null){
-    editing=n;compose.hidden=false;compose.innerHTML=`<h2>${n?'Edit notice':'Write a notice'}</h2><form id="notice-form"><label for="notice-title">Title</label><input id="notice-title" name="title" type="text" maxlength="300" required value="${esc(n?.title||'')}"><label for="notice-body">Notice</label><textarea id="notice-body" name="body" maxlength="200000" required>${esc(n?.body||'')}</textarea><label for="notice-tags">Tags, separated by commas</label><input id="notice-tags" name="tags" type="text" maxlength="300" value="${esc((n?.tags||[]).join(', '))}"><label class="notice-check"><input name="pinned" type="checkbox" ${n?.pinned?'checked':''}> Pin this notice</label><label class="notice-check"><input name="draft" type="checkbox" ${n?.draft?'checked':''}> Keep as a draft</label><label for="notice-files">Attachments</label><input id="notice-files" type="file" multiple><div id="notice-att"></div><p class="notice-hint">Markdown works: # headings, **bold**, *italic*, _underline_, lists, [links](https://…), tables and code. Up to 20 files per notice.</p><p class="notice-error" id="form-error" role="alert"></p><div class="notice-actions"><button class="notice-btn primary" type="submit">Save notice</button><button class="notice-btn" id="cancel-edit" type="button">Cancel</button></div></form>`;
-    $('#cancel-edit').addEventListener('click',closeEditor);
-    $('#notice-form').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target),id=n?.id||('n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8));const payload={id,title:f.get('title'),body:f.get('body'),tags:String(f.get('tags')||'').split(',').map(x=>x.trim()).filter(Boolean),pinned:f.has('pinned'),draft:f.has('draft'),at:n?.at||Date.now(),edited:n?Date.now():0,attachments:atts};if(busy){$('#form-error').textContent='Please wait for the files to finish uploading.';return}const b=e.target.querySelector('button[type=submit]');b.disabled=true;try{await api('/api/notices?id='+encodeURIComponent(id),{method:'PUT',body:JSON.stringify(payload)});await load();closeEditor()}catch(err){$('#form-error').textContent=err.message;b.disabled=false}});
-    
-    const atts=[...(n?.attachments||[])],attBox=$('#notice-att'),fileIn=$('#notice-files');let busy=0;
-    const paint=()=>{attBox.replaceChildren();atts.forEach((a,i)=>{const row=document.createElement('div');row.className='notice-file-row';const nm=document.createElement('span');nm.textContent=a.name+(a.size?' ('+bytes(a.size)+')':'');const rm=document.createElement('button');rm.type='button';rm.className='notice-btn';rm.textContent='Remove';rm.addEventListener('click',()=>{atts.splice(i,1);paint()});row.append(nm,rm);attBox.append(row)})};
+
+  function showEditor(n = null) {
+    compose.hidden = false;
+    compose.innerHTML = `<h2>${n ? 'Edit notice' : 'Write a notice'}</h2><form id="notice-form"><div class="pg-field"><label for="notice-title">Title</label><input id="notice-title" name="title" type="text" maxlength="300" required value="${esc(n?.title || '')}"></div><div class="pg-field"><label for="notice-body">Notice</label><textarea id="notice-body" name="body" maxlength="200000" required rows="9">${esc(n?.body || '')}</textarea><p class="pg-hint">Markdown works: # headings, **bold**, *italic*, _underline_, lists, [links](https://…), tables and code. Pictures you attach below appear as a gallery under the text.</p></div><div class="pg-field"><label for="notice-tags">Tags, separated by commas</label><input id="notice-tags" name="tags" type="text" maxlength="300" value="${esc((n?.tags || []).join(', '))}"><p class="pg-hint">Known tags: du, mun, sec, urgent.</p></div><label class="pg-check"><input name="pinned" type="checkbox" ${n?.pinned ? 'checked' : ''}> Pin this notice to the top</label><label class="pg-check"><input name="draft" type="checkbox" ${n?.draft ? 'checked' : ''}> Keep as a draft (only staff can see it)</label><div class="pg-field"><label for="notice-files">Attachments</label><input id="notice-files" type="file" multiple><div id="notice-att" class="nb-pending"></div><p class="pg-hint">Up to 20 files per notice.</p></div><p class="pg-err" id="form-error" role="alert"></p><div class="nb-form-act"><button class="pg-btn primary" type="submit">Save notice</button><button class="pg-btn" id="cancel-edit" type="button">Cancel</button></div></form>`;
+    $('#cancel-edit').addEventListener('click', closeEditor);
+    const atts = [...(n?.attachments || [])], attBox = $('#notice-att'), fileIn = $('#notice-files'); let busy = 0;
+    $('#notice-form').addEventListener('submit', async e => {
+      e.preventDefault(); const f = new FormData(e.target), id = n?.id || ('n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+      if (busy) { $('#form-error').textContent = 'Please wait for the files to finish uploading.'; return; }
+      const payload = { id, title: f.get('title'), body: f.get('body'), tags: String(f.get('tags') || '').split(',').map(x => x.trim()).filter(Boolean), pinned: f.has('pinned'), draft: f.has('draft'), at: n?.at || Date.now(), edited: n ? Date.now() : 0, attachments: atts };
+      const b = e.target.querySelector('button[type=submit]'); b.disabled = true;
+      try { await api('/api/notices?id=' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(payload) }); await load(); closeEditor(); } catch (err) { $('#form-error').textContent = err.message; b.disabled = false; }
+    });
+    const paint = () => { attBox.replaceChildren(); atts.forEach((a, i) => { const row = el('div', 'nb-pend');
+      if (isImg(a)) { const im = el('img'); im.src = '/api/files/' + encodeURIComponent(a.id) + '?w=120'; im.alt = ''; row.append(im); } else row.append(el('span', 'ic', kind(a)[1]));
+      row.append(el('span', '', a.name + (a.size ? ' (' + bytes(a.size) + ')' : ''))); const rm = el('button', 'pg-btn sm', 'Remove'); rm.type = 'button'; rm.addEventListener('click', () => { atts.splice(i, 1); paint(); }); row.append(rm); attBox.append(row); }); };
     paint();
-    const upload=async file=>{
-      const type=file.type||'application/octet-stream',start=await api('/api/files',{method:'POST',body:JSON.stringify({name:file.name,type,size:file.size})});
-      for(let i=0;i<start.chunks;i++){const r=await fetch('/api/files/'+start.id+'/'+i,{method:'PUT',credentials:'same-origin',headers:{'content-type':'application/octet-stream'},body:file.slice(i*start.chunkSize,(i+1)*start.chunkSize)});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Upload failed.')}}
-      const fin=await fetch('/api/files/'+start.id+'/complete',{method:'POST',credentials:'same-origin'}),meta=await fin.json().catch(()=>({}));
-      if(!fin.ok)throw new Error(meta.error||'Upload failed.');return meta;
+    const upload = async file => {
+      const type = file.type || 'application/octet-stream', start = await api('/api/files', { method: 'POST', body: JSON.stringify({ name: file.name, type, size: file.size }) });
+      for (let i = 0; i < start.chunks; i++) { const r = await fetch('/api/files/' + start.id + '/' + i, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/octet-stream' }, body: file.slice(i * start.chunkSize, (i + 1) * start.chunkSize) }); if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Upload failed.'); } }
+      const fin = await fetch('/api/files/' + start.id + '/complete', { method: 'POST', credentials: 'same-origin' }), meta = await fin.json().catch(() => ({}));
+      if (!fin.ok) throw new Error(meta.error || 'Upload failed.'); return meta;
     };
-    fileIn.addEventListener('change',async()=>{
-      const files=[...fileIn.files];fileIn.value='';const err=$('#form-error');err.textContent='';
-      for(const f of files){if(atts.length>=20){err.textContent='A notice can carry up to 20 files.';break}
-        busy++;err.textContent='Uploading '+f.name+'…';
-        try{atts.push(await upload(f));err.textContent='';paint()}catch(e){err.textContent=f.name+': '+e.message}finally{busy--}}
+    fileIn.addEventListener('change', async () => {
+      const files = [...fileIn.files]; fileIn.value = ''; const err = $('#form-error'); err.textContent = '';
+      for (const f of files) { if (atts.length >= 20) { err.textContent = 'A notice can carry up to 20 files.'; break; }
+        busy++; err.textContent = 'Uploading ' + f.name + '…';
+        try { atts.push(await upload(f)); err.textContent = ''; paint(); } catch (e) { err.textContent = f.name + ': ' + e.message; } finally { busy--; } }
     });
-    $('#notice-title').focus();
+    $('#notice-title').focus(); compose.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   }
-  function closeEditor(){compose.hidden=true;compose.replaceChildren();editing=null}
-  async function removeNotice(n){if(!confirm(`Delete “${n.title||'this notice'}”?`))return;try{await api('/api/notices?id='+encodeURIComponent(n.id),{method:'DELETE'});await load()}catch(e){status.textContent=e.message}}
-  async function load(){status.textContent='Loading notices…';try{const [items,account]=await Promise.all([api('/api/notices'),api('/api/account?a=me').catch(()=>({user:null}))]);notices=Array.isArray(items)?items:[];const role=account.user?.role;canWrite=role==='usg'||role==='sg';newBtn.hidden=!canWrite;status.textContent=notices.length?`${notices.length} notice${notices.length===1?'':'s'}`:'Updates from DIADEM';render()}catch(e){status.textContent=e.message;list.replaceChildren();const retry=document.createElement('button');retry.className='notice-btn';retry.type='button';retry.textContent='Try again';retry.addEventListener('click',load);list.append(retry)}}
-  newBtn.addEventListener('click',()=>showEditor());load();
+  function closeEditor() { compose.hidden = true; compose.replaceChildren(); }
+  async function removeNotice(n) { if (!confirm(`Delete “${n.title || 'this notice'}”?`)) return; try { await api('/api/notices?id=' + encodeURIComponent(n.id), { method: 'DELETE' }); await load(); } catch (e) { status.textContent = e.message; } }
+  async function load() {
+    status.textContent = 'Loading notices…';
+    try {
+      const [items, account] = await Promise.all([api('/api/notices'), api('/api/account?a=me').catch(() => ({ user: null }))]);
+      notices = Array.isArray(items) ? items : []; const role = account.user?.role; canWrite = role === 'usg' || role === 'sg'; newBtn.hidden = !canWrite;
+      status.replaceChildren(el('i'), document.createTextNode(notices.length ? `${notices.length} notice${notices.length === 1 ? '' : 's'}` : 'Updates from DIADEM')); render();
+    } catch (e) { status.textContent = e.message; list.replaceChildren(); const retry = el('button', 'pg-btn', 'Try again'); retry.type = 'button'; retry.addEventListener('click', load); list.append(retry); }
+  }
+  newBtn.addEventListener('click', () => showEditor()); load();
 })();
 </script>
 </body>

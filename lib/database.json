@@ -1,0 +1,4 @@
+{
+  "_help": "Optional. Paste your Supabase (or any Postgres) connection string here as \"url\" if you don't set DATABASE_URL on Render. For Supabase on Render use the SESSION POOLER string (Supabase > Connect), with your password filled in. Keep this repo PRIVATE.",
+  "url": ""
+}

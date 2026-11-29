@@ -1769,7 +1769,7 @@ async function send(payload){
   try {
     const res = await fetch(url, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" });
     const data = await res.json();
-    if (!data.ok) throw Object.assign(new Error("server"), { server: true });
+    if (!data.ok) throw Object.assign(new Error("server"), { server: true, serverMessage: data && data.code && data.error ? String(data.error) : "" });
     return data;
   } catch (err) {
     if (err.server || !(err instanceof TypeError)) throw Object.assign(err, { server: true });
@@ -1800,7 +1800,7 @@ form.addEventListener("submit", async e => {
     if (!DIADEM_CONFIG.endpoint.trim()) { demo = true; await new Promise(r => setTimeout(r, 700)); result = { ok: true, memberId: "DIA-DEMO" }; }
     else result = await send(payload);
   } catch (err) {
-    showMsg(box, "err", err.server ? t("err.server") : t("err.network"));
+    showMsg(box, "err", err.serverMessage || (err.server ? t("err.server") : t("err.network")));
   }
   busy = false; btn.disabled = false; $("#submitLabel").textContent = t("submit");
   btn.querySelector(".spinner").outerHTML = '<span class="arrow" aria-hidden="true">→</span>';

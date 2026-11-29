@@ -29,6 +29,7 @@ mount('/api/ai', 'ai');
 mount('/api/files', 'files');
 mount('/api/files/:id/:part?', 'files', 'all', req => { setQuery(req, { id: req.params.id, part: req.params.part }); });
 mount('/api/sessions', 'sessions');
+mount('/api/allotments', 'allotments');
 mount('/api/notices', 'notices');
 mount('/api/notices/:id', 'notices', 'all', req => { setQuery(req, { id: req.params.id }); });
 app.get('/health', (req, res, next) => { setQuery(req, { e: 'health' }); return Promise.resolve(api('content')(req, res)).catch(next); });
@@ -39,7 +40,7 @@ app.get(['/apply', '/apply/*', '/apply.html'], (req, res, next) => { setQuery(re
 const privatePage = (name, method = 'get') => app[method]([`/${name}`, `/${name}/*`], (req, res, next) => {
   setQuery(req, { name }); return Promise.resolve(api('page')(req, res)).catch(next);
 });
-for (const name of ['training', 'sessions', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
+for (const name of ['training', 'sessions', 'allotments', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
 app.get(['/committees', '/committees/*'], (req, res, next) => {
   let slug = ''; try { slug = decodeURIComponent(req.path).replace(/^\/committees\/?/, '').replace(/\/+$/, ''); } catch { return res.status(404).type('text').send('Not found'); }
   setQuery(req, { name: 'committees', slug }); return Promise.resolve(api('page')(req, res)).catch(next);
@@ -51,9 +52,13 @@ app.get('*', (req, res, next) => {
   return Promise.resolve(api('page')(req, res)).catch(next);
 });
 app.use((err, req, res, next) => {
-  console.error('Request error:', err && (err.stack || err.message || err));
   if (res.headersSent) return next(err);
-  res.status(500).type('text').send('The page could not be served. Please refresh or try again later.');
+  const isApi = req.path.startsWith('/api/'), say = (code, msg) => isApi ? res.status(code).json({ error: msg }) : res.status(code).type('text').send(msg);
+  if (err instanceof URIError) return say(400, 'That address is not valid.');                                          // bad %-escapes in the URL
+  if (err && err.type === 'entity.parse.failed') return say(400, 'The request body was not valid JSON.');              // malformed JSON body
+  if (err && err.type === 'entity.too.large') return say(413, 'That request is too large.');
+  console.error('Request error:', err && (err.stack || err.message || err));
+  say(500, isApi ? 'The request could not be completed. Please try again.' : 'The page could not be served. Please refresh or try again later.');
 });
 const port = Number(process.env.PORT) || 10000;
 if (require.main === module) app.listen(port, '0.0.0.0', () => console.log(`DIADEM ready on ${port}`));

@@ -26,8 +26,20 @@ const pageHtml = (p, settings, committees, motions, req, isSG) => {
     <main class="dp ${draft?'dp-draft-on':''}" id="main"${isSG && p.id ? ` data-oe-page="${p.id}" data-oe-slug="${B.esc(p.slug)}" data-oe-add="block"` : ''}>${B.render(data.blocks,{committees,motions})}</main>${B.footHtml()}
     <script>document.addEventListener('DOMContentLoaded',()=>{if(window.DIADEM_BLOCKS)window.DIADEM_BLOCKS.hydrate(document)});</script></body></html>`;
 };
+const setQuery = (req, add) => Object.defineProperty(req, 'query', { value: { ...(req.query || {}), ...add }, configurable: true, writable: true });
 module.exports = async (req, res) => {
-  const name = String((req.query || {}).name || '');
+  let name = String((req.query || {}).name || '');
+  // Built-in pages can be moved to another path (Edit mode > Paths). The new path arrives here as a custom path and is handed to the real page; the old path redirects.
+  if (name === 'custom' || C.BUILTIN_PATHS.includes(name)) {
+    const paths = ((await C.settingsOrDefault()).paths) || {};
+    if (name === 'custom') {
+      const parts = String((req.query || {}).slug || '').replace(/^\/+|\/+$/g, '').split('/').filter(Boolean), hit = parts.length ? Object.keys(paths).find(k => paths[k] === parts[0]) : null;
+      if (hit) { name = hit; setQuery(req, { name: hit, slug: parts.slice(1).join('/') }); }
+    } else if (paths[name]) {
+      const rest = String((req.query || {}).slug || '').replace(/^\/+|\/+$/g, '');
+      res.statusCode = 302; res.setHeader('Location', '/' + paths[name] + '/' + (rest ? rest + '/' : '')); res.setHeader('Cache-Control', 'no-store'); return res.end();
+    }
+  }
   if (name === 'custom') {
     const slug = String((req.query || {}).slug || '').replace(/^\/+|\/+$/g,'').split('/').filter(Boolean).join('/');
     if (!C.slugOk(slug)) return res.status(404).end('Not found');
@@ -79,6 +91,12 @@ module.exports = async (req, res) => {
     if (await hiddenForVisitor('sessions', req)) return unavailable(res);
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','sessions.html')));
+  }
+  if (name === 'allotments') {
+    // Open to everyone: a member types their ID to see their weekly allotment. SGs also get the week manager inside the page.
+    if (await hiddenForVisitor('allotments', req)) return unavailable(res);
+    res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
+    res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','allotments.html')));
   }
   if (name === 'apply') {
     if (await hiddenForVisitor('apply', req)) return unavailable(res);

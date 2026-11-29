@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-od="inline">
+<head><link rel="stylesheet" href="/assets/cursors.css"><script defer src="/assets/cursors.js"></script><link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0e0608"><meta name="description" content="Enter your DIADEM member ID to see your MUN and Debate Union allotments for the week.">
+  <title>Allotments · DIADEM Society</title>
+  <script src="/assets/onediadem.js"></script>
+  <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/pages.css">
+  <style>
+    .al-tabs{display:inline-flex;gap:4px;padding:4px;margin:26px 0 0;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.02)}
+    .al-tabs button{all:unset;cursor:var(--cur-pointer,pointer);padding:9px 18px;border-radius:999px;font:600 14px/1 var(--body);color:var(--muted)}
+    .al-tabs button[aria-selected=true]{background:var(--paper);color:var(--ink)}.al-tabs button:not([aria-selected=true]):hover{color:var(--brass)}
+    .al-look{margin:30px 0 8px;max-width:560px}
+    .al-row{display:flex;gap:10px;flex-wrap:wrap}.al-row input{flex:1;min-width:190px}
+    .al-row #mid{font-size:1.1rem!important;letter-spacing:.06em;text-transform:uppercase}
+    .al-row #mid::placeholder{text-transform:none;letter-spacing:0}
+    .al-week{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:34px 0 16px}
+    .al-week h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:0 6px 0 0}
+    .al-note{border-left:3px solid var(--brass);padding:4px 0 4px 14px;margin:0 0 18px;color:var(--paper)}
+    .al-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    @media(max-width:760px){.al-panels{grid-template-columns:1fr}}
+    .al-panel{--c:var(--azure);padding:0;overflow:hidden}
+    .al-panel.du{--c:var(--ember)}
+    .al-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 22%,transparent),transparent 75%);border-bottom:1px solid var(--line)}
+    .al-panel header b{font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+    .al-panel .bd{padding:22px}
+    .al-main{font:400 clamp(1.8rem,4vw,2.6rem)/1.05 var(--display);margin:0 0 4px;overflow-wrap:anywhere}
+    .al-sub{color:var(--muted);margin:0 0 18px}
+    .al-pos{display:inline-grid;place-items:center;min-width:84px;height:84px;padding:0 18px;border-radius:20px;margin:0 0 12px;font:400 2.6rem/1 var(--display);color:var(--ink);background:linear-gradient(135deg,#ff8b98,var(--ember))}
+    .al-dl{display:grid;gap:12px;margin:0}.al-dl div{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:baseline;padding-top:12px;border-top:1px dashed var(--line-2)}
+    .al-dl dt{font:600 11px/1.3 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.al-dl dd{margin:0;overflow-wrap:anywhere}
+    .al-none{color:var(--muted);padding:6px 0}
+    .al-help{margin-top:30px}
+    /* manager */
+    .al-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 12px}
+    .al-bar .grow{flex:1}.al-bar input[type=date]{width:auto;min-width:170px}
+    .al-stat{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+    .al-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}.al-tools input[type=search]{max-width:280px}
+    .al-tw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--ink-2);max-height:70vh}
+    table.al-t{border-collapse:separate;border-spacing:0;width:100%;min-width:980px;font-size:14px}
+    .al-t th{position:sticky;top:0;z-index:2;background:#140a0d;text-align:left;padding:11px 10px;font:600 11px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line-2);white-space:nowrap}
+    .al-t th.mun{color:var(--azure)}.al-t th.du{color:#ff8b98}
+    .al-t td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+    .al-t tr.dirty td{background:color-mix(in srgb,var(--brass) 9%,transparent)}
+    .al-t td input,.al-t td select{padding:8px 10px!important;font-size:14px!important;border-radius:9px!important;min-width:110px}
+    .al-t td.id{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brass)}.al-t td.nm{min-width:150px}.al-t td.nm small{display:block;color:var(--muted)}
+    .al-t td.more{padding:0 8px 12px;background:rgba(255,255,255,.02)}
+    .al-more{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 10px;padding:12px;border:1px dashed var(--line-2);border-radius:12px}
+    .al-more h4{grid-column:1/-1;margin:0;font:600 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    .al-save{position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;padding:12px 150px 12px 16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--brass) 55%,transparent);background:rgba(14,6,8,.96);box-shadow:0 14px 40px #000c}
+    .al-scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.74);display:grid;place-items:center;padding:14px}
+    .al-dlg{width:min(720px,100%);max-height:calc(100dvh - 28px);overflow:auto}
+    .al-dlg h2{font-size:1.6rem;margin:0 0 6px}
+    .al-dlg code{font-size:.85em;background:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+    .al-probs{max-height:180px;overflow:auto;margin:8px 0 0;padding-left:20px;color:#ffb6bd;font-size:.9rem}
+  </style>
+</head>
+<body class="pg">
+  <header class="sx-head"><div class="sx-row"><a class="sx-brand" href="/" aria-label="DIADEM home"><span class="sx-logo" aria-hidden="true"></span><span>DIADEM<small>Society</small></span></a><div class="sx-actions" data-od-acct aria-label="Site tools"></div></div><nav class="sx-strip" aria-label="Main"><div class="sx-pills" data-od-nav></div></nav></header>
+  <main class="pg-wrap wide" id="main">
+    <span class="pg-kicker">Every week</span><h1 class="pg-h1">Allotments</h1>
+    <p class="pg-lead" id="lead">Enter your member ID to see your MUN and Debate Union allotments for the week. Your ID is on the member card you downloaded when you registered.</p>
+    <div class="al-tabs" id="tabs" role="tablist" hidden><button role="tab" id="tab-look" aria-selected="true" aria-controls="view-look">My allotment</button><button role="tab" id="tab-manage" aria-selected="false" aria-controls="view-manage">Manage (Secretariat)</button></div>
+
+    <section id="view-look" aria-labelledby="tab-look">
+      <form class="al-look" id="lookup" novalidate>
+        <div class="pg-field"><label for="mid">Member ID</label>
+          <div class="al-row"><input id="mid" name="id" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="e.g. DIA-0007" aria-describedby="mid-msg"><button class="pg-btn primary" type="submit" id="go">Show my allotment</button></div>
+          <p class="pg-err" id="mid-msg" role="alert"></p></div>
+      </form>
+      <div id="result" aria-live="polite"></div>
+      <p class="pg-hint al-help">Lost your ID? Ask the Secretariat. Allotments only appear once the Secretariat has published the week.</p>
+    </section>
+
+    <section id="view-manage" aria-labelledby="tab-manage" hidden>
+      <div class="al-bar">
+        <button class="pg-btn sm" id="prev" type="button" aria-label="Previous week">‹ Prev</button>
+        <input type="date" id="wk" aria-label="Pick any date in the week">
+        <button class="pg-btn sm" id="next" type="button" aria-label="Next week">Next ›</button>
+        <button class="pg-btn sm" id="now" type="button">This week</button>
+        <span class="grow"></span>
+        <button class="pg-btn sm" id="import" type="button">Import CSV…</button>
+        <button class="pg-btn sm" id="export" type="button">Export CSV</button>
+        <button class="pg-btn sm" id="copy" type="button">Copy from another week…</button>
+        <button class="pg-btn sm danger" id="clear" type="button">Clear week</button>
+      </div>
+      <div class="al-stat" id="stat"></div>
+      <div class="pg-field" style="max-width:640px"><label for="note">Note shown above this week's allotments (optional)</label><div class="al-row"><input id="note" type="text" maxlength="600" placeholder="e.g. Report to Room 12 by 3:45 pm"><button class="pg-btn sm" id="savenote" type="button">Save note</button></div></div>
+      <div class="al-tools"><input type="search" id="q" placeholder="Search name or ID" aria-label="Search members"><label class="pg-check" style="margin:0"><input type="checkbox" id="onlyun"> Only members with nothing allotted</label>
+        <span class="pg-hint">Fill in the boxes for each member, then press Save. Leave a house empty for no allotment.</span></div>
+      <div class="al-tw"><table class="al-t"><thead><tr><th></th><th>ID</th><th>Member</th><th class="mun">MUN committee</th><th class="mun">Portfolio</th><th class="du">DU position</th><th class="du">Round</th><th class="du">Room</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="9" class="pg-hint" style="padding:18px">Loading…</td></tr></tbody></table></div>
+      <p class="pg-hint" id="more" style="margin-top:10px"></p>
+      <div class="al-save" id="savebar" hidden><span id="savemsg"></span><span style="display:flex;gap:8px"><button class="pg-btn sm" id="discard" type="button">Discard</button><button class="pg-btn sm primary" id="save" type="button">Save changes</button></span></div>
+    </section>
+  </main>
+  <datalist id="committees"></datalist>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const api = async (url, opt = {}) => { const r = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}) }, body: opt.body && typeof opt.body !== 'string' ? JSON.stringify(opt.body) : opt.body });
+    let j = {}; try { j = await r.json(); } catch {} if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong. Please try again.'), { body: j }); return j; };
+  const POS = { OG: 'Opening Government', OO: 'Opening Opposition', CG: 'Closing Government', CO: 'Closing Opposition' };
+  const LAB = { committee: 'Committee', portfolio: 'Portfolio', round: 'Round', position: 'Position', partner: 'Partner', room: 'Room', motion: 'Motion', when: 'When', venue: 'Venue', note: 'Note' };
+  const MUN_F = ['committee', 'portfolio', 'when', 'venue', 'note'], DU_F = ['round', 'position', 'partner', 'room', 'motion', 'when', 'venue', 'note'];
+  const toast = (m, err) => { document.querySelectorAll('.pg-toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'pg-toast' + (err ? ' err' : ''); t.setAttribute('role', 'status'); t.textContent = m; document.body.append(t); setTimeout(() => t.remove(), err ? 6000 : 3000); };
+
+  // ================= member lookup =================
+  const result = $('#result'), midBox = $('#mid'), msg = $('#mid-msg');
+  const dl = (data, fields) => { const rows = fields.filter(f => data[f]); return rows.length ? `<dl class="al-dl">${rows.map(f => `<div><dt>${LAB[f]}</dt><dd>${esc(data[f])}</dd></div>`).join('')}</dl>` : ''; };
+  const panel = (house, data) => {
+    const du = house === 'du', title = du ? 'Debate Union' : 'MUNSoc';
+    if (!data) return `<article class="pg-card al-panel ${house}"><header><b>${title}</b><span class="pg-chip">Nothing this week</span></header><div class="bd"><p class="al-none">No ${du ? 'debate' : 'MUN'} allotment for you this week.</p></div></article>`;
+    const head = du ? `${data.position ? `<div class="al-pos" aria-label="${esc(POS[data.position] || data.position)}">${esc(data.position)}</div><p class="al-main">${esc(POS[data.position] || '')}</p>` : `<p class="al-main">${esc(data.round || 'Debate')}</p>`}<p class="al-sub">${esc(data.position && data.round ? data.round : '')}</p>`
+      : `<p class="al-main">${esc(data.portfolio || data.committee || 'Allotted')}</p><p class="al-sub">${esc(data.portfolio && data.committee ? data.committee : '')}</p>`;
+    return `<article class="pg-card al-panel ${house}"><header><b>${title}</b><span class="pg-chip ok">Allotted</span></header><div class="bd">${head}${dl(data, du ? ['partner', 'room', 'motion', 'when', 'venue', 'note'] : ['when', 'venue', 'note'])}</div></article>`;
+  };
+  const showResult = (j, id) => {
+    if (!j.week) { result.innerHTML = `<div class="pg-card" style="max-width:560px"><b>No allotments published yet</b><p class="pg-hint" style="margin-top:6px">The Secretariat has not published any allotments. Check back soon.</p></div>`; return; }
+    const rel = { this: 'This week', upcoming: 'Coming up', past: 'Earlier week' }[j.relation] || '';
+    const others = (j.weeks || []).filter(w => w.week !== j.week);
+    result.innerHTML = `<div class="al-week"><h2>${esc(j.label)}</h2><span class="pg-chip brass">${esc(rel)}</span>${others.map(w => `<button class="pg-chip" type="button" data-week="${esc(w.week)}">${esc(w.label)}</button>`).join('')}</div>
+      ${j.note ? `<p class="al-note">${esc(j.note)}</p>` : ''}
+      ${!j.mun && !j.du ? `<div class="pg-card" style="margin-bottom:18px"><b>Nothing allotted to ${esc(id)} for this week.</b><p class="pg-hint" style="margin-top:6px">Check that your member ID is correct. If it is, you have no allotment this week.</p></div>` : ''}
+      <div class="al-panels">${panel('mun', j.mun)}${panel('du', j.du)}</div>`;
+  };
+  const look = async (id, week) => {
+    msg.textContent = ''; const btn = $('#go'); btn.disabled = true; btn.textContent = 'Looking…';
+    try { const j = await api('/api/allotments?id=' + encodeURIComponent(id) + (week ? '&week=' + encodeURIComponent(week) : '')); showResult(j, id.toUpperCase()); history.replaceState(null, '', location.pathname + '?id=' + encodeURIComponent(id)); }
+    catch (e) { result.replaceChildren(); msg.textContent = e.message; }
+    finally { btn.disabled = false; btn.textContent = 'Show my allotment'; }
+  };
+  $('#lookup').addEventListener('submit', e => { e.preventDefault(); const v = midBox.value.trim(); if (!v) { msg.textContent = 'Enter your member ID, like DIA-0007.'; midBox.focus(); return; } look(v); });
+  result.addEventListener('click', e => { const b = e.target.closest('[data-week]'); if (b) look(midBox.value.trim(), b.dataset.week); });
+  const qid = new URLSearchParams(location.search).get('id'); if (qid) { midBox.value = qid.slice(0, 14); look(qid.slice(0, 14)); }
+
+  // ================= Secretariat: manage a week =================
+  let wk = '', data = null, edits = new Map(), shown = 200, loaded = false;
+  const key = (id, h) => id + ':' + h, cur = (m, h) => { const e = edits.get(key(m.id, h)); return e !== undefined ? e : (m[h] || {}); };
+  let serverToday = ''; const isoToday = () => serverToday || new Date().toISOString().slice(0, 10);
+  const monday = s => { const d = new Date(s + 'T00:00:00Z'), dow = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - dow); return d.toISOString().slice(0, 10); };
+  const shift = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const has = o => o && Object.values(o).some(v => String(v || '').trim());
+  const unsaved = () => edits.size;
+
+  async function loadWeek(w) {
+    if (unsaved() && !confirm('You have unsaved changes. Leave them behind?')) { $('#wk').value = wk; return; }
+    wk = monday(w); edits = new Map(); $('#wk').value = wk;
+    $('#rows').innerHTML = '<tr><td colspan="9" class="pg-hint" style="padding:18px">Loading…</td></tr>';
+    try { data = await api('/api/allotments?a=week&week=' + wk); } catch (e) { $('#rows').innerHTML = `<tr><td colspan="9" class="pg-err" style="padding:18px">${esc(e.message)}</td></tr>`; return; }
+    $('#committees').innerHTML = (data.committees || []).map(c => `<option value="${esc(c)}">`).join(''); $('#note').value = data.note || ''; shown = 200; drawStat(); drawRows(); drawSave();
+  }
+  function drawStat() {
+    const m = data.members.filter(x => has(x.mun)).length, d = data.members.filter(x => has(x.du)).length;
+    $('#stat').innerHTML = `<h2 style="font-size:1.5rem;margin:0 8px 0 0">${esc(data.label)}</h2><span class="pg-chip ${data.published ? 'ok' : 'brass'}">${data.published ? 'Published: members can see it' : 'Draft: not visible to members'}</span><span class="pg-chip">${m} MUN</span><span class="pg-chip">${d} DU</span><span class="pg-chip">${data.members.length} members</span><button class="pg-btn sm ${data.published ? '' : 'primary'}" id="pub" type="button">${data.published ? 'Unpublish' : 'Publish this week'}</button>`;
+  }
+  const inp = (m, h, f, extra = '') => `<input type="text" data-id="${m.id}" data-h="${h}" data-f="${f}" value="${esc((cur(m, h))[f] || '')}" maxlength="${f === 'motion' ? 400 : f === 'note' ? 300 : 120}" ${f === 'committee' ? 'list="committees"' : ''} ${extra} aria-label="${esc(LAB[f])} for ${esc(m.memberId)}">`;
+  function drawRows() {
+    const q = $('#q').value.trim().toLowerCase(), only = $('#onlyun').checked;
+    const L = data.members.filter(m => (!q || (m.name + ' ' + m.memberId + ' ' + m.grade).toLowerCase().includes(q)) && (!only || !(has(cur(m, 'mun')) || has(cur(m, 'du')))));
+    const part = L.slice(0, shown), ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.id ? [ae.dataset.id, ae.dataset.h, ae.dataset.f, ae.selectionStart] : null;
+    $('#rows').innerHTML = part.map(m => { const du = cur(m, 'du'), mun = cur(m, 'mun'), dirty = edits.has(key(m.id, 'mun')) || edits.has(key(m.id, 'du'));
+      return `<tr class="${dirty ? 'dirty' : ''}" data-row="${m.id}"><td><input type="checkbox" data-sel="${m.id}" aria-label="Select ${esc(m.memberId)}"></td><td class="id">${esc(m.memberId)}</td><td class="nm">${esc(m.name)}<small>${esc(m.grade)}${m.section ? '-' + esc(m.section) : ''}</small></td>
+        <td>${inp(m, 'mun', 'committee', 'placeholder="Committee"')}</td><td>${inp(m, 'mun', 'portfolio', 'placeholder="Country / character"')}</td>
+        <td><select data-id="${m.id}" data-h="du" data-f="position" aria-label="Position for ${esc(m.memberId)}"><option value="">—</option>${['OG', 'OO', 'CG', 'CO'].map(p => `<option ${du.position === p ? 'selected' : ''}>${p}</option>`).join('')}</select></td>
+        <td>${inp(m, 'du', 'round', 'placeholder="Round"')}</td><td>${inp(m, 'du', 'room', 'placeholder="Room"')}</td><td><button class="pg-btn sm" type="button" data-more="${m.id}" aria-expanded="false">More</button></td></tr>
+        <tr class="al-moretr" data-moretr="${m.id}" hidden><td></td><td colspan="8" class="more"><div class="al-more"><h4>MUN details</h4>${['when', 'venue', 'note'].map(f => `<label class="pg-label">${LAB[f]}${inp(m, 'mun', f)}</label>`).join('')}<h4>Debate details</h4>${['partner', 'motion', 'when', 'venue', 'note'].map(f => `<label class="pg-label">${LAB[f]}${inp(m, 'du', f)}</label>`).join('')}</div></td></tr>`; }).join('')
+      || '<tr><td colspan="9" class="pg-hint" style="padding:18px">No members match.</td></tr>';
+    $('#more').textContent = L.length > part.length ? `Showing ${part.length} of ${L.length}. ` : `${L.length} member${L.length === 1 ? '' : 's'}.`;
+    if (L.length > part.length) { const b = document.createElement('button'); b.className = 'pg-btn sm'; b.type = 'button'; b.textContent = 'Show more'; b.onclick = () => { shown += 200; drawRows(); }; $('#more').append(b); }
+    if (keep) { const n = document.querySelector(`[data-id="${keep[0]}"][data-h="${keep[1]}"][data-f="${keep[2]}"]`); if (n) { n.focus(); try { n.setSelectionRange(keep[3], keep[3]); } catch {} } }
+  }
+  function drawSave() { const n = unsaved(); $('#savebar').hidden = !n; $('#savemsg').textContent = n ? `${n} unsaved change${n === 1 ? '' : 's'}` : ''; }
+  const setField = (id, h, f, v) => { const m = data.members.find(x => x.id === id); if (!m) return; const k = key(id, h), next = { ...cur(m, h) }; if (v) next[f] = v; else delete next[f];
+    const orig = m[h] || {}; if (JSON.stringify(Object.entries(next).sort()) === JSON.stringify(Object.entries(orig).sort())) edits.delete(k); else edits.set(k, next); };
+  $('#rows').addEventListener('input', e => { const t = e.target; if (!t.dataset.id) return; setField(+t.dataset.id, t.dataset.h, t.dataset.f, t.value.trim()); const tr = t.closest('tr'); const row = document.querySelector(`tr[data-row="${t.dataset.id}"]`); if (row) row.classList.toggle('dirty', edits.has(key(t.dataset.id, 'mun')) || edits.has(key(t.dataset.id, 'du'))); drawSave(); });
+  $('#rows').addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const tr = document.querySelector(`[data-moretr="${b.dataset.more}"]`); tr.hidden = !tr.hidden; b.setAttribute('aria-expanded', String(!tr.hidden)); b.textContent = tr.hidden ? 'More' : 'Less'; });
+  $('#q').addEventListener('input', () => { shown = 200; drawRows(); }); $('#onlyun').addEventListener('change', () => { shown = 200; drawRows(); });
+  $('#discard').onclick = () => { edits = new Map(); drawRows(); drawSave(); };
+  $('#save').onclick = async () => {
+    const rows = [...edits].map(([k, v]) => { const [id, h] = k.split(':'); return { regId: +id, house: h, data: has(v) ? v : null }; }); if (!rows.length) return;
+    const b = $('#save'); b.disabled = true;
+    try { const r = await api('/api/allotments?a=save', { method: 'PUT', body: { week: wk, rows } }); for (const x of rows) { const m = data.members.find(y => y.id === x.regId); if (m) m[x.house] = x.data; } edits = new Map(); drawStat(); drawRows(); drawSave(); toast(`Saved ${r.saved} change${r.saved === 1 ? '' : 's'}.`); }
+    catch (e) { toast(e.message, true); } finally { b.disabled = false; }
+  };
+  $('#stat').addEventListener('click', async e => { if (e.target.id !== 'pub') return; if (unsaved()) return toast('Save your changes first.', true);
+    try { await api('/api/allotments?a=publish', { method: 'POST', body: { week: wk, published: !data.published, note: $('#note').value } }); data.published = !data.published; drawStat(); toast(data.published ? 'Published. Members can now see this week.' : 'Unpublished.'); } catch (x) { toast(x.message, true); } });
+  $('#savenote').onclick = async () => { try { await api('/api/allotments?a=publish', { method: 'POST', body: { week: wk, published: data.published, note: $('#note').value } }); data.note = $('#note').value; toast('Note saved.'); } catch (x) { toast(x.message, true); } };
+  $('#wk').onchange = e => { if (e.target.value) loadWeek(e.target.value); }; $('#prev').onclick = () => loadWeek(shift(wk, -7)); $('#next').onclick = () => loadWeek(shift(wk, 7)); $('#now').onclick = () => loadWeek(isoToday());
+  $('#clear').onclick = async () => { if (!confirm(`Remove every allotment for ${data.label}? This cannot be undone.`)) return; try { await api('/api/allotments?week=' + wk, { method: 'DELETE' }); edits = new Map(); loadWeek(wk); toast('Week cleared.'); } catch (x) { toast(x.message, true); } };
+  addEventListener('beforeunload', e => { if (unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+
+  // dialogs: import, copy
+  const dialog = html => { const s = document.createElement('div'); s.className = 'al-scrim'; s.innerHTML = `<div class="pg-card al-dlg" role="dialog" aria-modal="true">${html}</div>`; document.body.append(s); const close = () => s.remove(); s.addEventListener('click', e => { if (e.target === s) close(); }); addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); removeEventListener('keydown', k); } }); return { s, close }; };
+  $('#import').onclick = () => {
+    if (unsaved()) return toast('Save your changes before importing.', true);
+    const d = dialog(`<h2>Import allotments</h2><p class="pg-hint">Paste CSV or upload a file. The first row names the columns: <code>Member ID</code>, <code>House</code> (MUN or DU), then any of <code>Committee</code>, <code>Portfolio</code>, <code>Round</code>, <code>Position</code> (OG/OO/CG/CO), <code>Partner</code>, <code>Room</code>, <code>Motion</code>, <code>When</code>, <code>Venue</code>, <code>Note</code>. Imports into ${esc(data.label)}.</p>
+      <div class="pg-field" style="margin-top:14px"><textarea id="csv" rows="8" placeholder="Member ID,House,Committee,Portfolio&#10;DIA-0001,MUN,UNSC,France&#10;DIA-0002,DU,,,OG"></textarea><input type="file" id="csvf" accept=".csv,.tsv,.txt,text/csv"></div>
+      <label class="pg-check"><input type="checkbox" id="rep"> Replace everything already allotted for this week</label><p class="pg-hint" id="imsg"></p><ul class="al-probs" id="iprob" hidden></ul>
+      <div class="nb-form-act" style="display:flex;gap:10px;margin-top:14px"><button class="pg-btn" id="chk" type="button">Check</button><button class="pg-btn primary" id="doimp" type="button">Import</button><button class="pg-btn" id="cx" type="button">Close</button></div>`);
+    const csv = d.s.querySelector('#csv'), msg = d.s.querySelector('#imsg'), pr = d.s.querySelector('#iprob');
+    d.s.querySelector('#csvf').onchange = async e => { const f = e.target.files[0]; if (f) csv.value = (await f.text()).slice(0, 800000); };
+    d.s.querySelector('#cx').onclick = d.close;
+    const run = async dry => { msg.textContent = dry ? 'Checking…' : 'Importing…'; pr.hidden = true; try { const r = await api('/api/allotments?a=import', { method: 'POST', body: { week: wk, csv: csv.value, replace: d.s.querySelector('#rep').checked, dryRun: dry } });
+        msg.textContent = dry ? `${r.wouldSave} row${r.wouldSave === 1 ? '' : 's'} ready to import.` : `Imported ${r.saved} row${r.saved === 1 ? '' : 's'}.`; msg.className = 'pg-ok';
+        pr.hidden = !r.problems.length; pr.innerHTML = r.problems.slice(0, 50).map(p => `<li>Line ${p.line}: ${esc(p.reason)}</li>`).join('') + (r.problems.length > 50 ? `<li>…and ${r.problems.length - 50} more</li>` : '');
+        if (!dry) { await loadWeek(wk); } } catch (e) { msg.textContent = e.message; msg.className = 'pg-err'; } };
+    d.s.querySelector('#chk').onclick = () => run(true); d.s.querySelector('#doimp').onclick = () => { if (d.s.querySelector('#rep').checked && !confirm('Replace everything for this week with this CSV?')) return; run(false); };
+  };
+  $('#copy').onclick = () => {
+    if (unsaved()) return toast('Save your changes before copying.', true);
+    const d = dialog(`<h2>Copy allotments</h2><p class="pg-hint">Copies another week's allotments into ${esc(data.label)}. Anything already allotted here is kept.</p><div class="pg-field" style="margin-top:14px"><label for="from">Copy from the week containing</label><input type="date" id="from" value="${shift(wk, -7)}"></div><p class="pg-hint" id="cmsg"></p><div style="display:flex;gap:10px"><button class="pg-btn primary" id="docp" type="button">Copy</button><button class="pg-btn" id="cx" type="button">Close</button></div>`);
+    d.s.querySelector('#cx').onclick = d.close;
+    d.s.querySelector('#docp').onclick = async () => { const m = d.s.querySelector('#cmsg'); try { const r = await api('/api/allotments?a=copy', { method: 'POST', body: { from: d.s.querySelector('#from').value, to: wk } }); m.textContent = `Copied ${r.copied} allotment${r.copied === 1 ? '' : 's'}.`; m.className = 'pg-ok'; await loadWeek(wk); } catch (e) { m.textContent = e.message; m.className = 'pg-err'; } };
+  };
+  const csvCell = v => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  $('#export').onclick = () => { const cols = ['Member ID', 'Name', 'Grade', 'House', 'Committee', 'Portfolio', 'Round', 'Position', 'Partner', 'Room', 'Motion', 'When', 'Venue', 'Note'], keys = ['', '', '', '', 'committee', 'portfolio', 'round', 'position', 'partner', 'room', 'motion', 'when', 'venue', 'note'], out = [cols];
+    for (const m of data.members) for (const h of ['mun', 'du']) { const o = cur(m, h); if (has(o)) out.push([m.memberId, m.name, m.grade + (m.section ? '-' + m.section : ''), h.toUpperCase(), ...keys.slice(4).map(k => o[k] || '')]); }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv' })); a.download = `diadem-allotments-${wk}.csv`; a.click(); };
+
+  // tabs
+  const tab = which => { const m = which === 'manage'; $('#view-look').hidden = m; $('#view-manage').hidden = !m; $('#tab-look').setAttribute('aria-selected', String(!m)); $('#tab-manage').setAttribute('aria-selected', String(m));
+    $('#lead').textContent = m ? 'Set the weekly MUN and Debate Union allotments. Members only see a week once you publish it.' : 'Enter your member ID to see your MUN and Debate Union allotments for the week. Your ID is on the member card you downloaded when you registered.';
+    if (m && !loaded) { loaded = true; api('/api/allotments?a=weeks').then(j => { serverToday = j.today || ''; }).catch(() => {}).finally(() => loadWeek(isoToday())); } };
+  $('#tab-look').onclick = () => tab('look'); $('#tab-manage').onclick = () => tab('manage');
+  fetch('/api/account?a=me', { credentials: 'same-origin', cache: 'no-store' }).then(r => r.json()).then(j => { if (j.user && j.user.role === 'sg') { $('#tabs').hidden = false; if (location.hash === '#manage') { tab('manage'); } } }).catch(() => {});
+})();
+</script>
+</body>
+</html>

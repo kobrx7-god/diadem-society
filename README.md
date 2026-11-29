@@ -1,6 +1,6 @@
 # DIADEM Society site
 
-A public DIADEM Society site and staff workspace for Render or Vercel, using one shared PostgreSQL database for sign-ins, applications and editable content.
+A public DIADEM Society site and staff workspace, deployed on Render (the Vercel files are kept for reference only and are not updated), using one shared PostgreSQL database for sign-ins, applications and editable content.
 
 ## Included
 
@@ -11,7 +11,7 @@ A public DIADEM Society site and staff workspace for Render or Vercel, using one
 - **Committees page:** committees live in their own subdirectory, `/committees/` (the list) and `/committees/<slug>/` (one page each). The homepage only shows a "See committees" button. The Secretariat edits them in **Admin → Committees**.
 - **Editable site content:** SGs can edit committees, debate topics, documents and custom pages, hide built-in pages or homepage sections, and use the visual block editor, phone/desktop previews and version restore. Unpublished custom pages are removed from navigation, search and the sitemap.
 - **Search and operations:** search and the sitemap reflect hidden pages; `/health` reports whether the database is connected; and the SG Activity view logs important changes.
-- **DIADEM.ai:** a small public-site chat launcher answers questions using public site information. It is rate-limited by visitor IP and requires `GEMINI_API_KEYS`; without that setting, the chat explains that it is not configured.
+- **DIADEM.ai:** a small public-site chat launcher answers questions using public site information. It is rate-limited by visitor IP and needs at least one key. Paste Gemini and/or OpenRouter keys into `lib/ai-keys.json` (or set `GEMINI_API_KEYS` / `OPENROUTER_API_KEYS`); providers are tried in the order set under `order`, falling back to the next key, model and provider on errors. Visitors are rate-limited per IP (`limits` in the same file: per minute, hour and day, plus a global daily cap). Open `/api/ai` in a browser to see what the server loaded (it never shows the keys).
 - **Graceful public fallback:** homepage content, training and seeded custom pages continue to render from bundled content if the database is unavailable. Sign-in, applications and saving edits do require the database.
 
 ## Staff accounts and passwords
@@ -60,7 +60,8 @@ Committees are no longer part of the homepage. The homepage section is a heading
 ## Configuration
 
 - `DATABASE_URL` — the single required connection setting for persistent accounts, applications and shared edits.
-- `GEMINI_API_KEYS` — optional server-side Google AI keys.
+- `DATABASE_URL` — Postgres connection string (Supabase, Neon, Render…). `SUPABASE_DB_URL`, `POSTGRES_URL` and a few other names are also recognised, or put the URL in `lib/database.json`. For Supabase on Render use the Session pooler string. Open `/health` to see whether the database is connected.
+- `GEMINI_API_KEYS` — optional server-side Google AI keys (comma-separated), merged with `lib/ai-keys.json`. `OPENROUTER_API_KEYS` / `OPENROUTER_MODELS` work the same way.
 - `GEMINI_MODELS` — optional model preference list.
 
 Registration information includes personal details. Publish the privacy information and consent text required by your school before accepting sign-ups.
@@ -109,3 +110,27 @@ Secretaries-General see an **Edit site** button in the top bar. Switching it on 
 - **Menu** edits the top navigation.
 
 Notices already have their own Edit / New notice buttons for USG and SG. Everything saves through `/api/admin`, so only an SG account can change things even if someone loads `edit.js` by hand. The editor is `public/assets/edit.js`; it loads only when Edit site is switched on. Pages mark what is editable with `data-oe` attributes, which only the Secretariat is sent. Admin still works for everything else, such as accounts, applications and history.
+
+### Edit everything, copy / cut / paste, and page paths
+
+With **Edit site** on, every public page (Society page, committees, Training, Notices, Allotments, Apply and custom pages) is editable, not just the parts marked up for the editor:
+
+- **Any text, link, button or picture.** Hover it and choose Edit (or double-click text). **Clicking a link or button edits it instead of following it**; hold Ctrl, Cmd or Shift to follow it, and the menu pills still navigate. Change the wording, the destination path or address (with a "choose a page on this site" picker), a picture and its description, a box's hint text, or make a plain button open an address. Choose *This page only* or *Every page*, and *Only this one* when identical text appears several times. **Back to original** removes the change. Select parent steps up from text to its block or card.
+- Text and links inside a **page block** are written into the block itself, exactly as if you had used the block's Edit form. Everything else is saved as an **override** (stored in the settings, edited through `/api/admin?e=override`, applied in every visitor's browser by `onediadem.js`). Overrides match the original value, so they survive the page re-rendering. Wording on the Society page that has a translation key still uses the language-aware editor.
+- **Copy, Cut and Paste** on blocks, committees, documents and training modules, via the toolbar or **Ctrl/Cmd + C, X, V** while hovering. The clipboard lives in the browser (and is also written to the system clipboard as JSON, so it can be pasted on another device). Paste adds after the hovered item, fixes duplicate committee slugs and abbreviations automatically, and a copied block can be pasted onto any custom page. Cut keeps the item on the clipboard so Paste puts it back.
+- **Paths** (dock button) moves a built-in page, for example Notices to `/bulletin/`. The old address redirects, and the menu, header buttons, search index and sitemap follow. Names must be one word of lowercase letters, numbers and dashes, and cannot clash with a custom page or another built-in.
+- The staff tools (Admin, Placards, Registrations, Applications, Sessions) are never altered by overrides.
+
+## Allotments (`/allotments/`)
+
+Members enter their **member ID** (the `DIA-0007` number on their card) and see their **MUN** and **Debate Union** allotment for the week. Nothing else about the member is returned, and unknown IDs look identical to members with nothing allotted, so the form cannot be used to find out who is registered (lookups are also rate-limited per address).
+
+Secretaries-General get a **Manage** tab on the same page: pick a week (Monday to Sunday, measured in `SOCIETY_TZ`, default `Asia/Kolkata`), fill in MUN committee/portfolio and DU position (OG/OO/CG/CO)/round/room per member, plus More for when, venue, partner, motion and a note. **Import CSV** (header row with `Member ID`, `House`, then any fields; Check shows problems before importing), **Export CSV**, **Copy from another week**, **Clear week**, and a note shown above the week. A week is invisible to members until you press **Publish**. If this week is not published, members see the next published week. Data lives in `allotments` and `allotment_weeks`; the API is `api/allotments.js`, rules and CSV parsing are in `lib/allot.js`. Allotments are removed automatically when a member is deleted.
+
+## Member registry checks
+
+`lib/registry.js` is the single definition of a valid registration. The form submission is validated on the server (name characters and length, email shape, phone digits, grade list, section, experience, counts, consent), control and hidden characters are stripped, and the same name with the same email cannot be registered twice (a retry of the same submission still returns the same ID). The duplicate message never reveals the existing ID. Staff get **Validate registry** on the Registrations page: missing or invalid emails, people registered twice, shared emails and phones, odd grades, stray spacing and capitals, and allotments left behind by deleted members. Secretaries-General can apply the safe mechanical fixes in one click, edit a member, and every CSV export neutralises spreadsheet formulas.
+
+## Secretaries-General creating Secretaries-General
+
+Accounts > **+ Secretary-General** creates another SG account with the next free `diadem-sec-NN` handle (or one you choose) and a generated one-time password that must be changed at first sign-in. The acting SG must type their **own password** to confirm, and the same confirmation is required to promote an existing account to SG. Both are written to the Activity log. An SG can also delete another SG account; the last SG account can never be removed.

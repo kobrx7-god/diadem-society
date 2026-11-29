@@ -2,13 +2,13 @@
    Public pages (<html data-od="inline">) have the pill strip built into their own header; this script keeps it current.
    Staff tool pages have no header of their own, so they get a slim fixed bar instead. */
 (() => {
-  const PRIVATE = [['training', 'Training'], ['sessions', 'Sessions'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['applications', 'Applications'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
+  const PRIVATE = [['training', 'Training'], ['sessions', 'Sessions'], ['allotments', 'Allotments'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['applications', 'Applications'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
   const TYPES = { eb: 'Executive Board', adj: 'Adjudicator', usg: 'Under-Secretary-General', sg: 'Secretary-General' };
   const CK = 'onediadem.user', NK = 'onediadem.nav', LEG = ['diadem.pl.who', 'diadem.cr.who', 'diadem.nt.who', 'diadem.nt.key'];
   const FONT = '"SF Pro DU","SF Pro Text","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
   const root = document.documentElement, INLINE = root.dataset.od === 'inline';
   const ACCENT = '#a81d2c'; // DIADEM Red, taken from the badge
-  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Sessions', '/sessions/', 'nav.sessions'], ['Committees', '/committees/', 'nav.com'],
+  const fallback = [['Home', '/#top', 'nav.home'], ['About Us', '/#about', 'nav.about'], ['Schedule', '/schedule/', 'nav.schedule'], ['Training', '/training/', 'nav.training'], ['Notices', '/notices/', 'nav.notices'], ['Sessions', '/sessions/', 'nav.sessions'], ['Allotments', '/allotments/', 'nav.allotments'], ['Committees', '/committees/', 'nav.com'],
     ['Secretariat', '/#secretariat', 'nav.secretariat'], ['Executive Board', '/executive-board/', 'nav.executive'], ['Register', '/#register', 'nav.register'], ['Resources', '/resources/', 'nav.resources'], ['Policies', '/#policies', 'nav.policies']]
     .map(([label, href, i18n]) => ({ label, href, i18n }));
   const withRequiredNav = items => { const nav = (Array.isArray(items) ? items.filter(x => x && typeof x === 'object') : []).map(x => String(x.href || '').replace(/\/+$/, '') === '/#committee-list' ? { ...x, href: '/committees/' } : x);
@@ -17,8 +17,8 @@
       const path = x.href.replace(/\/+$/, ''), i = nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === path);
       if (i >= 0) { nav[i] = { ...nav[i], ...x, hidden: false }; prev = i; } else { const after = prev >= 0 ? prev : nav.findIndex(n => String(n.href || '').split('#')[0].replace(/\/+$/, '') === '/schedule'), at = after >= 0 ? after + 1 : nav.length; nav.splice(at, 0, x); prev = at; }
     } return nav; };
-  const LABELS = { fr: { 'nav.training': 'Formation', 'nav.notices': 'Annonces', 'nav.home': 'Accueil', 'nav.about': 'À propos', 'nav.schedule': 'Programme', 'nav.com': 'Comités', 'nav.secretariat': 'Secrétariat', 'nav.executive': 'Bureau exécutif', 'nav.register': "S'inscrire", 'nav.resources': 'Ressources', 'nav.policies': 'Politiques' },
-    hi: { 'nav.training': 'प्रशिक्षण', 'nav.notices': 'सूचनाएँ', 'nav.home': 'होम', 'nav.about': 'परिचय', 'nav.schedule': 'कार्यक्रम', 'nav.com': 'कमेटियाँ', 'nav.secretariat': 'सचिवालय', 'nav.executive': 'कार्यकारी बोर्ड', 'nav.register': 'पंजीकरण', 'nav.resources': 'संसाधन', 'nav.policies': 'नीतियाँ' } };
+  const LABELS = { fr: { 'nav.training': 'Formation', 'nav.notices': 'Annonces', 'nav.allotments': 'Affectations', 'nav.home': 'Accueil', 'nav.about': 'À propos', 'nav.schedule': 'Programme', 'nav.com': 'Comités', 'nav.secretariat': 'Secrétariat', 'nav.executive': 'Bureau exécutif', 'nav.register': "S'inscrire", 'nav.resources': 'Ressources', 'nav.policies': 'Politiques' },
+    hi: { 'nav.training': 'प्रशिक्षण', 'nav.notices': 'सूचनाएँ', 'nav.allotments': 'आवंटन', 'nav.home': 'होम', 'nav.about': 'परिचय', 'nav.schedule': 'कार्यक्रम', 'nav.com': 'कमेटियाँ', 'nav.secretariat': 'सचिवालय', 'nav.executive': 'कार्यकारी बोर्ड', 'nav.register': 'पंजीकरण', 'nav.resources': 'संसाधन', 'nav.policies': 'नीतियाँ' } };
   const labelFor = x => { const lang = (root.lang || 'en').slice(0, 2); return (x.i18n && LABELS[lang] && LABELS[lang][x.i18n]) || x.label; };
   const t = f => { try { return f(); } catch { return null; } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,6 +37,51 @@
   let user = t(() => JSON.parse(localStorage.getItem(CK))), cached = t(() => JSON.parse(localStorage.getItem(NK))) || {};
   let navData = withRequiredNav(Array.isArray(cached.nav) && cached.nav.length ? cached.nav : fallback), bannerData = null, applyRoles = cached.apply || [], hiddenPages = Array.isArray(cached.hiddenPages) ? cached.hiddenPages : [], offline = false;
   window.OD_TEXT = cached.text || {};
+  // ---- Site overrides: wording, links and pictures an SG changed in Edit mode, matched by their original value so they survive re-rendering,
+  // plus moved built-in page paths (Edit mode > Paths). Runs on the public pages (<html data-od="inline">); the staff tools are never touched.
+  const ov = window.ODOverlay = (() => {
+    const S = { rules: [], paths: {}, tmap: new Map(), amap: new Map(), started: false, timer: 0 };
+    const SKIP = 'script,style,noscript,textarea,option,title,#onediadem,#od-edit,#diadem-ai-host,[data-od-acct],[data-od-nav],[contenteditable="true"],[data-od-skip]';
+    const ATTRS = ['href', 'src', 'alt', 'placeholder', 'title', 'aria-label'];
+    const alias = h => { h = String(h || ''); const m = /^\/([a-z0-9-]+)(\/[^?#]*)?([?#].*)?$/.exec(h); return m && S.paths[m[1]] ? '/' + S.paths[m[1]] + (m[2] || '') + (m[3] || '') : h; };
+    const canon = p => { const m = /^\/([^/]+)(.*)$/.exec(p); if (!m) return p; const hit = Object.keys(S.paths).find(k => S.paths[k] === m[1]); return hit ? '/' + hit + m[2] : p; };
+    const page = () => canon(location.pathname.replace(/index\.html$/, '').replace(/\/+$/, '') || '/');
+    const index = () => { S.tmap = new Map(); S.amap = new Map(); const pg = page();
+      const mine = S.rules.filter(r => r.p === '*' || r.p === pg).sort((a, b) => (a.p === '*') - (b.p === '*'));
+      for (const r of mine) { const m = r.t === 'text' ? S.tmap : S.amap, k = r.t === 'text' ? r.f : r.a + '\u0001' + r.f; (m.get(k) || m.set(k, []).get(k)).push(r); } };
+    const pick = (list, i) => list && (list.find(r => r.n === i) || list.find(r => r.n === undefined));
+    const nodeOrig = n => n.__od && n.data === n.__od.n ? n.__od.o : n.data;
+    const attrOrig = (el, a) => { const st = el.__oa && el.__oa[a]; return st && el.getAttribute(a) === st.n ? st.o : el.getAttribute(a); };
+    const lastGo = new WeakMap();
+    const eligible = n => n.nodeType === 3 && n.parentElement && !n.parentElement.closest(SKIP) && n.data.length < 2200;
+    // One pass over the page. visit(kind, node, key, i) lets the editor ask "which occurrence is this?" with the same counting the rules use.
+    const pass = (visit) => { const cnt = new Map(), walk = el => { for (let c = el.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) { const o = nodeOrig(c), t = o.trim(); if (!t || t.length > 2000) continue; const k = 't\u0001' + t, i = cnt.get(k) || 0; cnt.set(k, i + 1);
+          if (visit) { if (visit('text', c, t, i)) return true; } else applyText(c, o, t, i); }
+        else if (c.nodeType === 1 && !c.matches(SKIP)) {
+          for (const a of ATTRS) { if (!c.hasAttribute(a)) continue; if (a === 'src' && c.tagName !== 'IMG') continue; if ((a === 'alt' || a === 'placeholder') && !['IMG', 'INPUT', 'TEXTAREA'].includes(c.tagName)) continue; if (a === 'href' && c.tagName !== 'A') continue;
+            const o = attrOrig(c, a), t = String(o ?? '').trim(); if (!t) continue; const k = a + '\u0001' + t, i = cnt.get(k) || 0; cnt.set(k, i + 1);
+            if (visit) { if (visit('attr:' + a, c, t, i)) return true; } else applyAttr(c, a, o, t, i); }
+          if (!visit) applyGo(c);
+          if (walk(c)) return true; } } return false; };
+      return walk(document.body); };
+    const applyText = (n, o, t, i) => { const r = pick(S.tmap.get(t), i);
+      if (r) { const lead = /^\s*/.exec(o)[0], trail = /\s*$/.exec(o)[0], next = lead + r.v + trail; if (n.data !== next) { n.data = next; } n.__od = { o, n: n.data }; }
+      else if (n.__od) { if (n.data === n.__od.n) n.data = n.__od.o; n.__od = null; } };
+    const applyAttr = (el, a, o, t, i) => { const r = pick(S.amap.get(a + '\u0001' + t), i); let v = r ? r.v : o; if (a === 'href') v = alias(v);
+      if (v !== o || (el.__oa && el.__oa[a])) { if (el.getAttribute(a) !== v) el.setAttribute(a, v); (el.__oa || (el.__oa = {}))[a] = { o, n: v }; if (v === o) delete el.__oa[a]; } };
+    const applyGo = el => { if (!/^(BUTTON|INPUT)$/.test(el.tagName) && el.getAttribute('role') !== 'button') return; const t = (el.tagName === 'INPUT' ? el.value : el.textContent).trim(); const r = pick(S.amap.get('go\u0001' + t)); if (r) lastGo.set(el, r.v); else lastGo.delete(el); };
+    const run = () => { S.timer = 0; if (!S.rules.length && !Object.keys(S.paths).length && !S.dirty) return; index(); try { mo && mo.disconnect(); pass(); } finally { mo && mo.observe(document.body, MO); } S.dirty = false; };
+    const MO = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS };
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(() => { if (!S.timer) S.timer = setTimeout(run, 120); }) : null;
+    const set = (rules, paths) => { S.rules = Array.isArray(rules) ? rules : []; S.paths = paths && typeof paths === 'object' ? paths : {}; S.dirty = true; if (S.started) { clearTimeout(S.timer); S.timer = 0; run(); } };
+    const start = () => { if (S.started || !INLINE || !document.body) return; S.started = true; run(); mo && mo.observe(document.body, MO); };
+    // Buttons given a new destination in Edit mode: navigate there instead of running their old behaviour.
+    document.addEventListener('click', e => { if (!INLINE || (window.ODEdit && window.ODEdit.on)) return; const b = e.target.closest && e.target.closest('button,[role="button"],input[type="button"],input[type="submit"]'); const v = b && lastGo.get(b);
+      if (v && !/^(javascript|data):/i.test(v)) { e.preventDefault(); e.stopImmediatePropagation(); if (/^https?:\/\//i.test(v) && new URL(v).origin !== location.origin) window.open(v, '_blank', 'noopener'); else location.href = v; } }, true);
+    return { set, start, run, alias, page, canon, SKIP, nodeOrig, attrOrig, eligible, pass, get rules() { return S.rules; }, get paths() { return S.paths; } };
+  })();
+  ov.set(cached.ov, cached.paths);
   // Edit mode (Secretariat): the real site with Edit / Add / Delete controls. The editor itself is /assets/edit.js, loaded only when it is switched on.
   let editOn = t(() => sessionStorage.getItem('od.edit') === '1') === true;
   const canEdit = () => !!(user && user.role === 'sg');
@@ -70,8 +115,8 @@
     else if (user) { user = null; store(null); wipe(); if (!again) reload(); } }).catch(() => {});
   fetch('/api/content?e=settings', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(s => { if (!s) return;
     navData = withRequiredNav(Array.isArray(s.nav) && s.nav.length ? s.nav : fallback); bannerData = s.banner || null; applyRoles = (s.applications && s.applications.roles) || []; const nextText = s.text || {}, textChanged = JSON.stringify(nextText) !== JSON.stringify(window.OD_TEXT || {}); window.OD_TEXT = nextText; if (textChanged) dispatchEvent(new Event('od:text'));
-    hiddenPages = Array.isArray(s.hiddenPages) ? s.hiddenPages : []; hideHomeSections(hiddenPages);
-    root.style.setProperty('--nav-on', ACCENT); t(() => localStorage.setItem(NK, JSON.stringify({ nav: navData, accent: ACCENT, apply: applyRoles, hiddenPages, text: window.OD_TEXT || {} })));
+    hiddenPages = Array.isArray(s.hiddenPages) ? s.hiddenPages : []; hideHomeSections(hiddenPages); ov.set(s.ov, s.paths);
+    root.style.setProperty('--nav-on', ACCENT); t(() => localStorage.setItem(NK, JSON.stringify({ nav: navData, accent: ACCENT, apply: applyRoles, hiddenPages, text: window.OD_TEXT || {}, ov: s.ov || [], paths: s.paths || {} })));
     if (ui.draw) ui.draw(); }).catch(() => {});
 
   const q = new URLSearchParams(location.search), qtype = (q.get('type') || '').toLowerCase(), wantLogin = q.get('login') === 'True' && q.get('dragon') === 'ok' && TYPES[qtype];
@@ -83,9 +128,9 @@
   const pills = () => { const ctl = user && Array.isArray(user.controls) && user.controls.length ? user.controls[0] : null, onCtl = here() === '/sessions' && /^#controls/.test(location.hash);
     const isSessions = x => String(x.href || '').split('#')[0].replace(/\/+$/, '') === '/sessions';
     const out = []; let placed = false;
-    navData.filter(x => !x.hidden).forEach(x => { out.push({ href: x.href, label: labelFor(x), on: navOn(x.href) && !(onCtl && isSessions(x)) });
-      if (ctl && isSessions(x)) { out.push({ href: '/sessions/#controls-' + ctl, label: 'Controls', on: onCtl }); placed = true; } });
-    if (ctl && !placed) out.push({ href: '/sessions/#controls-' + ctl, label: 'Controls', on: onCtl });
+    navData.filter(x => !x.hidden).forEach(x => { out.push({ href: ov.alias(x.href), label: labelFor(x), on: navOn(ov.alias(x.href)) && !(onCtl && isSessions(x)) });
+      if (ctl && isSessions(x)) { out.push({ href: ov.alias('/sessions/#controls-' + ctl), label: 'Controls', on: onCtl }); placed = true; } });
+    if (ctl && !placed) out.push({ href: ov.alias('/sessions/#controls-' + ctl), label: 'Controls', on: onCtl });
     return out.map(x => `<a href="${esc(x.href)}"${x.on ? ' class="on" aria-current="page"' : ''}>${esc(x.label)}</a>`).join(''); };
   const GEAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   const extras = () => { const it = bar.items; if (!it) return '';
@@ -96,7 +141,7 @@
   const ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const tools = cls => { const n = user && user.newApplications ? `<i class="${cls}dot" title="${user.newApplications} new applications">${user.newApplications}</i>` : '';
     return `<button type="button" class="${cls}btn ${cls}icon" data-od="search" aria-label="Search the site" title="Search (Ctrl K)">${ICON}</button>`
-      + (applyRoles.length && !user ? `<a class="${cls}btn ${cls}gold" href="/apply/">Apply</a>` : '')
+      + (applyRoles.length && !user ? `<a class="${cls}btn ${cls}gold" href="${esc(ov.alias('/apply/'))}">Apply</a>` : '')
       + (canEdit() ? `<button type="button" class="${cls}btn" data-od="edit" aria-pressed="${editOn}" style="${editOn ? 'background:#d4a94a;color:#0e0608;border-color:#d4a94a' : ''}">${editOn ? 'Done editing' : 'Edit site'}</button>` : '')
       + (user ? `<button type="button" class="${cls}btn" data-od="me">${esc(user.name.split(' ')[0])} · ${esc(user.role.toUpperCase())}${n} ▾</button>` : `<button type="button" class="${cls}btn" data-od="staff">Staff sign in</button>`); };
 
@@ -159,7 +204,7 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
       }
       // 2. overlays
       if (user && menu) h += `<div class="menu" style="top:${menuTop()}"><p class="who"><b>${esc(user.name)}</b><span>${esc(user.title)} · ${esc(user.handle)}</span></p>
-        <nav class="priv">${PRIVATE.filter(([p]) => user.access && user.access.includes(p)).map(([p, n]) => `<a href="/${p}/">${n}${p === 'applications' && user.newApplications ? ` <i>· ${user.newApplications} new</i>` : ''}</a>`).join('')}</nav>
+        <nav class="priv">${PRIVATE.filter(([p]) => user.access && user.access.includes(p)).map(([p, n]) => `<a href="${esc(ov.alias('/' + p + '/'))}">${n}${p === 'applications' && user.newApplications ? ` <i>· ${user.newApplications} new</i>` : ''}</a>`).join('')}</nav>
         ${user.mustChange ? '<p class="note">You are using a first-time password. Choose your own now.</p>' : ''}<h4>Change password</h4>
         <form id="pw"><input name="current" type="password" placeholder="Current password" autocomplete="current-password" required><input name="next" type="password" placeholder="New password (12+ characters)" autocomplete="new-password" minlength="12" required>
         ${err ? `<p class="err">${esc(err)}</p>` : ''}${okMsg ? `<p class="ok">${esc(okMsg)}</p>` : ''}<button class="go">Update password</button></form><button class="out" id="out">Sign out</button></div>`;
@@ -235,6 +280,6 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
     };
     draw();
   };
-  const boot = () => { start(); mountAssistant(); };
+  const boot = () => { start(); mountAssistant(); ov.start(); };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', boot) : boot();
 })();

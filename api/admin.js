@@ -24,11 +24,24 @@ module.exports = async (req, res) => {
       const [users, pages, committees, motions, training, registrations, applications] = await Promise.all(['users', 'pages', 'committees', 'motions', 'training', 'registrations', 'applications'].map(n));
       const applicationStatus = (await D.query('select status,count(*)::int total from applications group by status')).rows;
       const roles = (await D.query('select role, count(*)::int total, count(*) filter (where last_login is not null)::int used, count(*) filter (where preset and email is null and last_login is null)::int free from users where active group by role')).rows;
-      return send(200, { database: 'connected', host: process.env.VERCEL ? 'Vercel' : process.env.RENDER ? 'Render' : 'Node', ai: !!process.env.GEMINI_API_KEYS, counts: { users, pages, committees, motions, training, registrations, applications }, applicationStatus, roles }); }
+      return send(200, { database: 'connected', host: process.env.VERCEL ? 'Vercel' : process.env.RENDER ? 'Render' : 'Node', ai: require('./ai').configured(), counts: { users, pages, committees, motions, training, registrations, applications }, applicationStatus, roles }); }
     if (e === 'audit') return send(200, (await D.query('select id,actor,action,detail,created_at from audit order by id desc limit 300')).rows);
     if (e === 'accounts') {
       if (req.method === 'GET') return send(200, (await D.query('select id,handle,name,email,role,active,must_change,preset,last_login,created_at from users order by role desc, handle')).rows);
       const sgLeft = async skip => (await D.query("select count(*)::int n from users where role='sg' and active and id<>$1", [skip])).rows[0].n;
+      // Giving someone Secretary-General power is the most sensitive thing an account can do, so it needs the acting SG's own password again.
+      const confirmSg = async () => { if (C.limited('sgconfirm:' + me.id, 8, 15 * 60e3)) return 'Too many attempts. Try again in a few minutes.'; return (await C.checkPw(String(b.confirm || ''), me.pass)) ? '' : 'Your own password is needed to give Secretary-General access, and it was not correct.'; };
+      if (req.method === 'POST' && b.role === 'sg') {
+        const bad = await confirmSg(); if (bad) return send(403, { error: bad });
+        const name = String(b.name || '').trim(); if (!name) return send(400, { error: 'Enter the new Secretary-General\'s name.' });
+        let handle = String(b.handle || '').trim().toLowerCase().replace(/^@/, '');
+        if (!handle) { const used = new Set((await D.query("select handle from users where handle like 'diadem-sec-%'")).rows.map(r => r.handle)); let n = 1; while (used.has('diadem-sec-' + String(n).padStart(2, '0'))) n++; handle = 'diadem-sec-' + String(n).padStart(2, '0'); }
+        if (!/^[a-z0-9][a-z0-9-]{2,30}$/.test(handle)) return send(400, { error: 'Handle: 3-31 characters, lowercase letters, numbers and dashes.' });
+        const given = String(b.password || ''), password = given || C.newPassword(); if (password.length < C.MIN_PW) return send(400, { error: `Password must be ${C.MIN_PW}+ characters.` });
+        try { const { rows: [u] } = await D.query("insert into users(handle,email,name,pass,role,must_change) values($1,$2,$3,$4,'sg',true) returning id", [handle, String(b.email || '').trim() || null, name, await C.hashPw(password)]);
+          C.audit(me.handle, 'sg-created', '@' + handle + ' (#' + u.id + ')'); return send(200, { id: u.id, handle, password: given ? undefined : password }); }
+        catch (x) { if (x.code === '23505') return send(409, { error: 'That handle is taken.' }); throw x; }
+      }
       if (req.method === 'POST') {
         const handle = String(b.handle || '').trim().toLowerCase().replace(/^@/, ''), name = String(b.name || '').trim(), pw = String(b.password || '');
         if (!/^[a-z0-9][a-z0-9-]{2,30}$/.test(handle)) return send(400, { error: 'Handle: 3-31 characters, lowercase letters, numbers and dashes.' });
@@ -41,6 +54,7 @@ module.exports = async (req, res) => {
         await D.query('delete from users where id=$1', [id]); C.audit(me.handle, 'account-deleted', '#' + id); return send(200, { ok: true }); }
       if (req.method === 'PUT') {
         const role = C.ROLES.includes(b.role) ? b.role : null, active = b.active !== false;
+        if (role === 'sg') { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role !== 'sg') { const bad = await confirmSg(); if (bad) return send(403, { error: bad }); C.audit(me.handle, 'sg-promoted', '#' + id); } }
         if (id === me.id && (!active || (role && role !== 'sg'))) return send(400, { error: "You can't deactivate or demote yourself." });
         if ((!active || (role && role !== 'sg')) && !(await sgLeft(id))) { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role === 'sg') return send(400, { error: 'At least one active Secretary-General must remain.' }); }
         await D.query('update users set name=coalesce(nullif($2,\'\'),name), email=nullif($3,\'\'), role=coalesce($4,role), active=$5 where id=$1', [id, String(b.name || '').trim(), String(b.email || '').trim(), role, active]);
@@ -56,8 +70,25 @@ module.exports = async (req, res) => {
     if (e === 'settings') {
       if (req.method === 'GET') return send(200, await C.getSettings());
       if (req.method !== 'PUT' && req.method !== 'POST') return send(405, { error: 'Method not allowed.' });
+      if (b.paths !== undefined) {
+        const pc = C.checkPaths(b.paths); if (pc.error) return send(400, { error: pc.error });
+        for (const a of Object.values(pc.value)) if ((await D.query('select 1 from pages where slug=$1 or slug like $2 limit 1', [a, a + '/%'])).rowCount) return send(409, { error: `"${a}" is already the path of one of your custom pages. Pick another path.` });
+      }
       const old = await C.getSettings(), next = C.cleanSettings(b, old); await C.saveSettings(next);
       await C.remember('settings', 1, 'Site appearance', old, me.handle); return send(200, next);
+    }
+    if (e === 'override') {
+      if (req.method === 'GET') return send(200, (await C.getSettings()).ov);
+      if (req.method !== 'POST') return send(405, { error: 'Method not allowed.' });
+      // One change at a time under a row lock: add or replace a rule, remove one, or reset everything on a page.
+      if (b.remove) {
+        const raw = b.remove, rk = [C.ovPage(raw.p), raw.t, raw.t === 'attr' ? String(raw.a || '') : '', String(raw.f ?? '').trim(), Number.isInteger(raw.n) ? raw.n : ''].join('\u0001');
+        const next = await C.updateSettings(cur => ({ ...cur, ov: cur.ov.filter(r => C.ovKey(r) !== rk) })); C.audit(me.handle, 'override-removed', String(raw.f ?? '').slice(0, 120)); return send(200, { ov: next.ov }); }
+      if (b.reset) { const pg = C.ovPage(b.reset.p); if (!pg) return send(400, { error: 'Bad page.' });
+        const next = await C.updateSettings(cur => ({ ...cur, ov: cur.ov.filter(r => r.p !== pg) })); C.audit(me.handle, 'override-reset', pg); return send(200, { ov: next.ov }); }
+      const rule = C.cleanRule(b.rule); if (!rule) return send(400, { error: 'That change is not allowed. Links must start with https://, / or #, and pictures must be https:// links or uploaded files.' });
+      const next = await C.updateSettings(cur => ({ ...cur, ov: C.cleanOverrides([...cur.ov.filter(r => C.ovKey(r) !== C.ovKey(rule)), rule]) }));
+      C.audit(me.handle, 'override-saved', (rule.a || 'text') + ' on ' + rule.p + ': ' + rule.f.slice(0, 100)); return send(200, { ov: next.ov, rule });
     }
     if (e === 'history') {
       if (req.method === 'GET') { const ent = String(q.entity || ''), rid = parseInt(q.id) || null;
@@ -82,6 +113,7 @@ module.exports = async (req, res) => {
         const old=isNew?null:(await D.query('select * from pages where id=$1',[id])).rows[0]; if(!isNew&&!old)return send(404,{error:'Page not found.'});
         const title=String(b.title||'').trim().slice(0,120), slug=C.pageSlug(b.slug||title), data={description:String(b.data&&b.data.description||'').trim().slice(0,300),blocks:require('../public/assets/blocks').clean(b.data&&b.data.blocks)};
         if(!title||!C.slugOk(slug))return send(400,{error:'Enter a title and a safe page path. Paths use lowercase letters, numbers and dashes.'});
+        if(Object.values((await C.getSettings()).paths||{}).includes(slug.split('/')[0]))return send(409,{error:'That path is used by one of the built-in pages. Pick another.'});
         const published=!!b.published,sort=parseInt(b.sort)||0;
         try {
           if(isNew){const r=await D.query('insert into pages(slug,title,data,published,sort,updated_by) values($1,$2,$3,$4,$5,$6) returning id',[slug,title,data,published,sort,me.handle]); await C.remember('pages',r.rows[0].id,title,{slug,title,data,published,sort},me.handle); await syncPageLink(slug,published);return send(200,{id:r.rows[0].id});}

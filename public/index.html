@@ -1767,7 +1767,7 @@ async function send(payload){
   const url = DIADEM_CONFIG.endpoint.trim();
   // Simple request (text/plain) avoids a CORS preflight; Apps Script replies with JSON.
   try {
-    const res = await fetch(url, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" });
+    const res = await fetch(url, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "application/json" }, redirect: "follow" });
     const data = await res.json();
     if (!data.ok) throw Object.assign(new Error("server"), { server: true, serverMessage: data && data.code && data.error ? String(data.error) : "" });
     return data;

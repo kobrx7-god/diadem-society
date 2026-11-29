@@ -14,7 +14,7 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   next();
 });
-app.use(express.json({ limit: '2mb', type: ['application/json', 'application/*+json'] }));
+app.use(express.json({ limit: '2mb', type: ['application/json', 'application/*+json', 'text/plain'] }));   // text/plain too: the public registration form posts JSON that way
 app.use(express.static(path.join(root, 'public'), { index: false, maxAge: '5m', fallthrough: true }));
 const mount = (url, file, method = 'all', adapt) => app[method](url, (req, res, next) => {
   if (adapt) adapt(req);

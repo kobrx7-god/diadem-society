@@ -1,7 +1,7 @@
 {
   "_help": "Put API keys inside the [ ] brackets as quoted strings, comma-separated. Use either provider or both. A provider can also be written as {\"keys\": [...], \"models\": [...]} to choose models. Keys stay on the server and are never sent to the browser. Keep this repo PRIVATE: public repos get keys auto-revoked.",
-  "gemini": [],
-  "openrouter": [],
+  "gemini": ["AQ.Ab8RN6KLBxe0Q0fVklc9zZz_PAZDK3Ri0bf_SnobSioEPNMd3A", "AQ.Ab8RN6KgoQWCMkpiWHTSPtxI72eH-_lRx55OsmOvDq5I4ZjAxg", "AQ.Ab8RN6JhJNy2QTCtStrAxVKfRvjkaEYbp_Z08WyV9AxnOig2PQ"],
+  "openrouter": ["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", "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", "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"],
   "order": ["gemini", "openrouter"],
   "limits": { "perMinute": 6, "perHour": 40, "perDay": 150, "globalPerDay": 1500 }
 }

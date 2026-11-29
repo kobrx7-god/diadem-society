@@ -10,7 +10,7 @@ const isUrlish = t => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}([\/?#]\S*)?$/i.te
 const validate = (d, role, roles, consent) => {
   const e = {}, digits = d.phone.replace(/\D/g, '').length;
   if (!roles.includes(role)) e.role = role ? 'Applications for that role are closed. Please choose one of the open roles.' : 'Please choose the role you are applying for.';
-  if (d.name.length < 2 || !isNaN(d.name)) e.name = 'Enter your full name, as it appears at school.';
+  if (!String(d.name || '').trim()) e.name = 'Enter your full name';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) e.email = 'Enter a valid email address, like name@example.com.';
   if (!GRADES.includes(d.grade)) e.grade = 'Choose your grade, from 6 to 12.';
   if (!SECTIONS.includes(d.section)) e.section = 'Choose your section: A, B, C or D.';

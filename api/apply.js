@@ -1,5 +1,5 @@
 // Team applications: anyone can apply for USG, Executive Board or Adjudicator; Secretaries-General review them at /applications/.
-const crypto = require('crypto'), C = require('../lib/core');
+const crypto = require('crypto'), C = require('../lib/core'), RC = require('../lib/recaptcha');
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const STATUSES = ['new', 'shortlisted', 'interview', 'accepted', 'declined', 'withdrawn'];
 const PUBLIC_STATUS = { new: 'Received', shortlisted: 'Under review', interview: 'Interview stage', accepted: 'Accepted', declined: 'Not selected this time', withdrawn: 'Withdrawn' };
@@ -38,6 +38,7 @@ module.exports = async (req, res) => {
       const b = await C.bodyOf(req);
       if (b.website) return send(200, { ok: true, ref: null });                                    // honeypot
       if (C.limited('apply:' + C.ipOf(req), 6, 3600e3)) return send(429, { error: 'Too many submissions from this connection. Try again in an hour.' });
+      if (!(await RC.gate(req, res, b.captcha, 'apply'))) return;
       const state = C.applyState(await C.getSettings()), role = clip(b.role, 8);
       const d = { name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 30), grade: clip(b.grade, 20), section: clip(b.section, 20).toUpperCase(),
         preference: clip(b.preference, 200), experience: clip(b.experience, 3000), statement: clip(b.statement, 4000), scenario: clip(b.scenario, 3000), availability: clip(b.availability, 400), links: clip(b.links, 600) };

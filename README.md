@@ -134,3 +134,12 @@ Secretaries-General get a **Manage** tab on the same page: pick a week (Monday t
 ## Secretaries-General creating Secretaries-General
 
 Accounts > **+ Secretary-General** creates another SG account with the next free `diadem-sec-NN` handle (or one you choose) and a generated one-time password that must be changed at first sign-in. The acting SG must type their **own password** to confirm, and the same confirmation is required to promote an existing account to SG. Both are written to the Activity log. An SG can also delete another SG account; the last SG account can never be removed.
+
+
+## reCAPTCHA v3 and `/restricted/`
+
+- **Keys:** `lib/recaptcha.json` holds the site key (public) and secret key (server only; keep the repo private). `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` and `RECAPTCHA_MIN_SCORE` env vars override it. `minScore` defaults to 0.5.
+- **Where it runs:** staff sign-in (`login`), the home-page registration (`register`) and the team application (`apply`). The browser side is `public/assets/recaptcha.js`; the server check is `lib/recaptcha.js`. If Google cannot be reached, the visitor sees a retry message instead of being blocked.
+- **Bots:** a failed or missing check answers 403, sets a one-year cookie, and from then on every page sends that browser to `/restricted/`. The block is logged in SG Activity.
+- **Banned accounts:** in **Admin > Accounts** tick **Banned**. After a correct password the person is sent to `/restricted/`, and every page they open redirects there until an SG unticks it. SGs cannot ban themselves or the last active SG.
+- **`/restricted/`:** reachable only by banned accounts and flagged bots. Secretaries-General can open it to preview (`?r=bot` for the bot version); everyone else is bounced to `/`. `/restriced/` redirects to it. The **Appeal this decision** button is a `mailto:` link to secretariat.diadem.society@gmail.com with a prefilled subject and body.

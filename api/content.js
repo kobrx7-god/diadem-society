@@ -28,9 +28,10 @@ module.exports = async (req, res) => {
     if (e === 'health') { let ok = false, note = '';
       try { await C.init(); await C.db().query('select 1'); ok = true; } catch (x) { note = x.message; }
       res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ ok: true, database: ok ? 'connected' : C.hasDb() ? 'unreachable' : 'not configured', note: ok ? undefined : [note, C.dbHint()].filter(Boolean).join(' '), source: C.dbSource() || undefined, time: new Date().toISOString() }); }
+    if (e === 'recaptcha') { res.setHeader('Cache-Control', 'public, max-age=300'); return res.status(200).json({ siteKey: require('../lib/recaptcha').config().siteKey }); }   // the site key is public; the secret never leaves the server
     const settings = await C.settingsOrDefault();
     if (e === 'robots') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=3600');
-      return res.status(200).end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /applications/\nDisallow: /registrations/\nDisallow: /sessions/\nDisallow: /allotments/\nDisallow: /placards/\nDisallow: /ai/\nSitemap: ${origin(req, settings)}/sitemap.xml\n`); }
+      return res.status(200).end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /restricted/\nDisallow: /applications/\nDisallow: /registrations/\nDisallow: /sessions/\nDisallow: /allotments/\nDisallow: /placards/\nDisallow: /ai/\nSitemap: ${origin(req, settings)}/sitemap.xml\n`); }
     if (e === 'sitemap') { const o = origin(req, settings), pages = await C.content('pages'), committees = await C.content('committees'), hidden = new Set(settings.hiddenPages || []);
       const P = n => C.pathFor(settings, n), urls = ['/', ...(!hidden.has('committees') ? [P('committees'), ...committees.map(c => P('committees') + c.slug + '/')] : []), ...(!hidden.has('training') ? [P('training')] : []), ...(!hidden.has('apply') ? [P('apply')] : []), ...(!hidden.has('notices') ? [P('notices')] : []), ...pages.map(p => '/' + p.slug + '/')];
       res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=600');

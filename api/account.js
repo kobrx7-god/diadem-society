@@ -1,4 +1,4 @@
-const C = require('../lib/core');
+const C = require('../lib/core'), RC = require('../lib/recaptcha');
 const BAD = { error: 'Handle or password is incorrect.' };
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -6,12 +6,13 @@ module.exports = async (req, res) => {
   try {
     try { await C.init(); } catch (e) { const a0 = (req.query && req.query.a); if (a0 === 'me') return send(200, { user: null, offline: true }); return send(503, { error: 'Staff sign-in is unavailable: ' + e.message }); }
     const b = req.method === 'POST' ? await C.bodyOf(req) : {}, a = (req.query && req.query.a) || b.a, D = C.db();
-    if (a === 'me') { const u = await C.userOf(req), o = C.pub(u); if (u && u.role === 'sg') o.newApplications = (await D.query("select count(*)::int n from applications where status='new'")).rows[0].n; return send(200, { user: o }); }
+    if (a === 'me') { const u = await C.userOf(req); if (!u && await C.bannedUser(req)) return send(200, { user: null, restricted: 'banned' }); const o = C.pub(u); if (u && u.role === 'sg') o.newApplications = (await D.query("select count(*)::int n from applications where status='new'")).rows[0].n; return send(200, { user: o }); }
     if (a === 'logout') { C.setCookie(res, '', 0); return send(200, { ok: true }); }
     if (a === 'login') {
       const handle = String(b.login || '').trim().toLowerCase().replace(/^@/, ''), pw = String(b.password || ''), type = String(b.type || '');
       if ((type && !C.ROLES.includes(type)) || !handle || !pw) return send(400, { error: 'Enter your handle and password.' });
       if (C.limited('login:' + C.ipOf(req), 30, 15 * 60e3)) return send(429, { error: 'Too many attempts. Try again later.' });
+      if (!(await RC.gate(req, res, b.captcha, 'login'))) return;
       const { rows: [u] } = await D.query('select * from users where handle=$1', [handle]);
       if (!u || !u.active) { await C.checkPw(pw, C.DUMMY); return send(401, BAD); }
       if (u.locked_until && new Date(u.locked_until) > new Date()) return send(429, { error: 'Account locked for 15 minutes after repeated failures.' });
@@ -19,6 +20,7 @@ module.exports = async (req, res) => {
         const f = u.fails + 1; await D.query('update users set fails=$2, locked_until=$3 where id=$1', [u.id, f >= 5 ? 0 : f, f >= 5 ? new Date(Date.now() + 15 * 60e3) : null]);
         return send(401, BAD);
       }
+      if (u.banned) { C.audit(u.handle, 'banned-sign-in-blocked', ''); C.startSession(res, u); return send(403, { restricted: 'banned', error: 'This account has been restricted.' }); }   // session kept only so every page sends them back to /restricted/
       await D.query('update users set fails=0, locked_until=null, last_login=now() where id=$1', [u.id]); C.audit(u.handle, 'sign-in', '');
       C.startSession(res, u); return send(200, { user: C.pub(u) });
     }

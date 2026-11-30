@@ -27,8 +27,8 @@ module.exports = async (req, res) => {
       return send(200, { database: 'connected', host: process.env.VERCEL ? 'Vercel' : process.env.RENDER ? 'Render' : 'Node', ai: require('./ai').configured(), counts: { users, pages, committees, motions, training, registrations, applications }, applicationStatus, roles }); }
     if (e === 'audit') return send(200, (await D.query('select id,actor,action,detail,created_at from audit order by id desc limit 300')).rows);
     if (e === 'accounts') {
-      if (req.method === 'GET') return send(200, (await D.query('select id,handle,name,email,role,active,must_change,preset,last_login,created_at from users order by role desc, handle')).rows);
-      const sgLeft = async skip => (await D.query("select count(*)::int n from users where role='sg' and active and id<>$1", [skip])).rows[0].n;
+      if (req.method === 'GET') return send(200, (await D.query('select id,handle,name,email,role,active,banned,must_change,preset,last_login,created_at from users order by role desc, handle')).rows);
+      const sgLeft = async skip => (await D.query("select count(*)::int n from users where role='sg' and active and not banned and id<>$1", [skip])).rows[0].n;
       // Giving someone Secretary-General power is the most sensitive thing an account can do, so it needs the acting SG's own password again.
       const confirmSg = async () => { if (C.limited('sgconfirm:' + me.id, 8, 15 * 60e3)) return 'Too many attempts. Try again in a few minutes.'; return (await C.checkPw(String(b.confirm || ''), me.pass)) ? '' : 'Your own password is needed to give Secretary-General access, and it was not correct.'; };
       if (req.method === 'POST' && b.role === 'sg') {
@@ -53,11 +53,14 @@ module.exports = async (req, res) => {
       if (req.method === 'DELETE') { if (id === me.id) return send(400, { error: "You can't delete your own account." }); if (!(await sgLeft(id))) return send(400, { error: 'At least one active Secretary-General must remain.' });
         await D.query('delete from users where id=$1', [id]); C.audit(me.handle, 'account-deleted', '#' + id); return send(200, { ok: true }); }
       if (req.method === 'PUT') {
-        const role = C.ROLES.includes(b.role) ? b.role : null, active = b.active !== false;
+        const role = C.ROLES.includes(b.role) ? b.role : null, active = b.active !== false, banned = typeof b.banned === 'boolean' ? b.banned : null;
+        if (banned && id === me.id) return send(400, { error: "You can't ban your own account." });
+        if (banned && !(await sgLeft(id))) { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role === 'sg') return send(400, { error: 'At least one active Secretary-General must remain.' }); }
         if (role === 'sg') { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role !== 'sg') { const bad = await confirmSg(); if (bad) return send(403, { error: bad }); C.audit(me.handle, 'sg-promoted', '#' + id); } }
         if (id === me.id && (!active || (role && role !== 'sg'))) return send(400, { error: "You can't deactivate or demote yourself." });
         if ((!active || (role && role !== 'sg')) && !(await sgLeft(id))) { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role === 'sg') return send(400, { error: 'At least one active Secretary-General must remain.' }); }
-        await D.query('update users set name=coalesce(nullif($2,\'\'),name), email=nullif($3,\'\'), role=coalesce($4,role), active=$5 where id=$1', [id, String(b.name || '').trim(), String(b.email || '').trim(), role, active]);
+        await D.query('update users set name=coalesce(nullif($2,\'\'),name), email=nullif($3,\'\'), role=coalesce($4,role), active=$5, banned=coalesce($6,banned), pv=case when $6 is true then pv+1 else pv end where id=$1', [id, String(b.name || '').trim(), String(b.email || '').trim(), role, active, banned]);
+        if (banned !== null) C.audit(me.handle, banned ? 'account-banned' : 'account-unbanned', '#' + id);
         let issued;
         if (b.reset) { issued = C.newPassword(); b.password = issued; }
         if (b.password) { if (String(b.password).length < C.MIN_PW) return send(400, { error: `Password must be ${C.MIN_PW}+ characters.` });

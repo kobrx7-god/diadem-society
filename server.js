@@ -4,6 +4,7 @@ const compression = require('compression');
 const path = require('path');
 const app = express();
 const root = __dirname;
+const C = require('./lib/core');
 const api = file => require(path.join(root, 'api', file));
 const setQuery = (req, add) => Object.defineProperty(req, 'query', { value: { ...req.query, ...add }, configurable: true, writable: true });
 app.disable('x-powered-by');
@@ -16,6 +17,15 @@ app.use((req, res, next) => {
 });
 app.use(express.json({ limit: '2mb', type: ['application/json', 'application/*+json', 'text/plain'] }));   // text/plain too: the public registration form posts JSON that way
 app.use(express.static(path.join(root, 'public'), { index: false, maxAge: '5m', fallthrough: true }));
+// Banned accounts and bots (failed reCAPTCHA) are sent to /restricted/ from every page. Assets and the API are exempt.
+app.use(async (req, res, next) => {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || /^\/(api\/|restric(ted|ed)(\/|$)|health|robots\.txt)/.test(req.path)) return next();
+  try {
+    if (/od_(restricted|session)=/.test(req.headers.cookie || '')) await C.init().catch(() => {});
+    if (C.botFlag(req) || await C.bannedUser(req)) { res.setHeader('Cache-Control', 'no-store'); return res.redirect(302, '/restricted/'); }
+  } catch {}
+  next();
+});
 const mount = (url, file, method = 'all', adapt) => app[method](url, (req, res, next) => {
   if (adapt) adapt(req);
   return Promise.resolve(api(file)(req, res)).catch(next);
@@ -40,7 +50,8 @@ app.get(['/apply', '/apply/*', '/apply.html'], (req, res, next) => { setQuery(re
 const privatePage = (name, method = 'get') => app[method]([`/${name}`, `/${name}/*`], (req, res, next) => {
   setQuery(req, { name }); return Promise.resolve(api('page')(req, res)).catch(next);
 });
-for (const name of ['training', 'sessions', 'allotments', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
+app.get(['/restriced', '/restriced/*'], (req, res) => res.redirect(302, '/restricted/'));   // common misspelling
+for (const name of ['restricted', 'training', 'sessions', 'allotments', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
 app.get(['/committees', '/committees/*'], (req, res, next) => {
   let slug = ''; try { slug = decodeURIComponent(req.path).replace(/^\/committees\/?/, '').replace(/\/+$/, ''); } catch { return res.status(404).type('text').send('Not found'); }
   setQuery(req, { name: 'committees', slug }); return Promise.resolve(api('page')(req, res)).catch(next);

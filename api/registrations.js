@@ -5,7 +5,7 @@
 //          PUT  ?id=        correct one member (SG).
 //          POST ?a=fix      apply the safe mechanical repairs the audit offers (SG).
 //          DELETE ?id=      remove a member and their allotments (SG).
-const C = require('../lib/core'), R = require('../lib/registry');
+const C = require('../lib/core'), R = require('../lib/registry'), RC = require('../lib/recaptcha');
 const LOCK = 7342020;
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -16,6 +16,7 @@ module.exports = async (req, res) => {
       const b = await C.bodyOf(req);
       if (b.website) return send(200, { ok: true, memberId: null });                       // honeypot
       if (C.limited('reg:' + C.ipOf(req), 8, 3600e3)) return send(429, { ok: false, error: 'Too many submissions. Please try again later.', code: 'rate' });
+      if (!(await RC.gate(req, res, b.captcha, 'register'))) return;
       const v = R.cleanSubmission(b);
       if (!v.ok) return send(400, { ok: false, code: 'invalid', errors: v.errors, error: Object.values(v.errors)[0] });
       const sid = R.sidOk(b.sid) ? b.sid : null, d = v.data;

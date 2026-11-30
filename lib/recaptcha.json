@@ -1,0 +1,6 @@
+{
+  "_help": "reCAPTCHA v3. siteKey is public (sent to the browser). secretKey stays on the server only: keep this repo PRIVATE. Env vars RECAPTCHA_SITE_KEY / RECAPTCHA_SECRET_KEY / RECAPTCHA_MIN_SCORE override this file. minScore: 0.0 (bot) to 1.0 (human); below it a visitor is sent to /restricted/.",
+  "siteKey": "6LelHjouAAAAAH0zQw6hiB5Sa3L8YBr_PSylp6G2",
+  "secretKey": "6LelHjouAAAAANK9PtBOyf4x7u1wsOu3noi_Oi7B",
+  "minScore": 0.5
+}

@@ -103,6 +103,20 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','SAMEORIGIN');
     res.setHeader('Content-Type','text/html; charset=utf-8'); return res.end(fs.readFileSync(path.join(__dirname,'..','private','apply-public.html')));
   }
+  if (name === 'restricted') {
+    // Banned accounts and bots are always here. Secretaries-General may open it to preview (?r=bot or ?r=banned). Everyone else is bounced back to the site.
+    try { await C.init(); } catch {}
+    const handle = await C.bannedUser(req).catch(() => null), viewer = handle ? null : await C.userOf(req).catch(() => null);
+    let reason = handle ? 'banned' : C.botFlag(req) ? 'bot' : null, preview = false;
+    if (!reason && viewer && viewer.role === 'sg') { reason = (req.query || {}).r === 'bot' ? 'bot' : 'banned'; preview = true; }
+    if (!reason) { res.statusCode = 302; res.setHeader('Location', '/'); res.setHeader('Cache-Control', 'no-store'); return res.end(); }
+    const mail = `mailto:${C.SEC_EMAIL}?subject=${encodeURIComponent('Appeal: ' + (reason === 'banned' ? 'account restriction' : 'blocked as a bot'))}&body=${encodeURIComponent(`Hello Secretariat,\n\nI would like to appeal the restriction on my ${reason === 'banned' ? 'account' + (handle ? ' (@' + handle + ')' : '') : 'access to the DIADEM Society site'}.\n\nMy full name:\nMy grade and section:\nWhat happened, in my words:\n\nThank you.`)}`;
+    const T = reason === 'banned' ? ['Your account has been restricted', 'An administrator has restricted this account, so the DIADEM Society site is closed to it. If you think this is a mistake, you can appeal to the Secretariat.']
+      : ['We could not confirm you are human', 'Our security check marked this visit as automated, so the site is closed to it. If you are a real person, you can appeal to the Secretariat and we will look at it.'];
+    res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Robots-Tag', 'noindex'); res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    return res.end(fs.readFileSync(path.join(__dirname, '..', 'private', 'restricted.html'), 'utf8').replace('{{TITLE}}', esc(T[0])).replace('{{BODY}}', esc(T[1])).replace('{{MAIL}}', esc(mail))
+      .replace('{{CODE}}', reason === 'banned' ? 'ACCOUNT RESTRICTED' : 'ACCESS RESTRICTED').replace('{{PREVIEW}}', preview ? '<p class="pv">Secretariat preview: only you can see this. Add <code>?r=bot</code> to preview the bot version.</p>' : ''));
+  }
   if (!C.ACCESS[name]) return res.status(404).end('Not found');
   const u = await C.userOf(req).catch(() => null);
   if (!u || !C.ACCESS[name].includes(u.role)) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }

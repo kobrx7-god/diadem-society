@@ -109,7 +109,7 @@
   // Pages (the Sessions controls) can add their own controls to this bar: window.ODBar.set([{kind:'seg'|'link'|'btn'|'status', ...}]).
   // Buttons come back as a 'od:bar' event on window with detail.id.
   const bar = window.ODBar = Object.assign(window.ODBar || {}, { set(items) { const list = Array.isArray(items) && items.length ? items : null, key = JSON.stringify(list); if (key === this._k) return; this._k = key; this.items = list; if (ui.draw) ui.draw(); } });
-  api('me').then(r => { if (!('user' in r)) return; offline = !!r.offline; if (offline) { user = null; store(null); wipe(); if (ui.draw) ui.draw(); return; }
+  api('me').then(r => { if (r.restricted && !/^\/restric/.test(location.pathname)) return location.replace('/restricted/'); if (!('user' in r)) return; offline = !!r.offline; if (offline) { user = null; store(null); wipe(); if (ui.draw) ui.draw(); return; }
     if (r.user) { const changed = !user || user.who !== r.user.who || user.role !== r.user.role || JSON.stringify(user.access) !== JSON.stringify(r.user.access);
       user = r.user; store(user); seed(user); if (changed && !again) reload(); else { if (ui.draw) ui.draw(); syncEditor(); } }
     else if (user) { user = null; store(null); wipe(); if (!again) reload(); } }).catch(() => {});
@@ -235,7 +235,10 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % Math.max(L.length, 1); r.getElementById('res').innerHTML = resHtml(); const s = r.querySelector('.res .sel'); if (s) s.scrollIntoView({ block: 'nearest' }); }
       else if (e.key === 'Enter' && L[sel]) { find = false; ui.draw(); location.href = L[sel].u; } });
     r.addEventListener('submit', async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); err = ''; okMsg = '';
-      try { if (e.target.id === 'login') { const j = await api('login', { login: d.login, password: d.password, type: d.type || '' });
+      try { if (e.target.id === 'login') { const tok = await (window.DiademCaptcha ? DiademCaptcha.token('login') : Promise.reject()).catch(() => null);
+          if (tok === null) { err = 'We could not verify that you are human. Check your connection or content blocker and try again.'; return ui.draw(); }
+          const j = await api('login', { login: d.login, password: d.password, type: d.type || '', captcha: tok });
+          if (j.restricted) return location.assign('/restricted/');
           if (!j.ok) { err = j.error || 'Sign-in failed.'; return ui.draw(); }
           store(j.user); user = j.user; seed(user); t(() => sessionStorage.setItem('od.rl', '1')); if (wantLogin) location.replace('/'); else location.reload(); }
         else { const j = await api('password', { current: d.current, next: d.next }); if (!j.ok) { err = j.error || 'Could not update.'; return ui.draw(); }
@@ -283,3 +286,5 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
   const boot = () => { start(); mountAssistant(); ov.start(); };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', boot) : boot();
 })();
+
+;if(!window.DiademCaptcha){const s=document.createElement('script');s.src='/assets/recaptcha.js';document.head.appendChild(s)}

@@ -48,7 +48,7 @@
     .honeypot{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
     @media(max-width:620px){.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.apply-wrap{padding-top:24px}}
   </style>
-</head>
+<script src="/assets/recaptcha.js"></script></head>
 <body>
   <header class="sx-head"><div class="sx-row"><a class="sx-brand" href="/" aria-label="DIADEM home"><span class="sx-logo" aria-hidden="true"></span><span>DIADEM<small>Society</small></span></a><div class="sx-actions" data-od-acct aria-label="Site tools"></div></div><nav class="sx-strip" aria-label="Main"><div class="sx-pills" data-od-nav></div></nav></header>
   <main class="apply-wrap">
@@ -160,7 +160,9 @@ dds.role.set(roles.map(r=>({v:r,t:TITLES[r]||r})));$('#submit-apply').disabled=!
 $('#apply-form').addEventListener('submit',async e=>{e.preventDefault();tried=true;msg('#apply-message','');const form=e.target,b=collect(form),consent=$('#consent').checked,err=check(b,consent),n=Object.keys(err).length;
   if(n){paintErrors(err,form);msg('#apply-message',`Please fix the ${n} highlighted ${n===1?'field':'fields'} and submit again.`,'err');return}
   b.consent=consent;const btn=$('#submit-apply');btn.disabled=true;btn.textContent='Submitting…';
-  try{const r=await fetch('/api/apply',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{}
+  try{if(window.DiademCaptcha){try{b.captcha=await DiademCaptcha.token('apply')}catch{msg('#apply-message',DiademCaptcha.NOTE,'err');return}}
+    const r=await fetch('/api/apply',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{}
+    if(window.DiademCaptcha&&DiademCaptcha.check(j))return;
     if(!r.ok){if(j.fields){paintErrors(j.fields,form);msg('#apply-message',j.error||'Please fix the highlighted fields.','err')}else msg('#apply-message',j.error||'We could not submit your application. Please try again.','err');return}
     $('#apply-message').className='';$('#apply-message').innerHTML=`<div class="form-msg ok"><div>Your application was received. Save this reference to check your status:</div><div class="ref" id="new-ref">${esc(j.ref||'')}</div><button type="button" class="btn ghost" id="copy-ref" style="margin-top:10px">Copy reference</button></div>`;
     $('#ref').value=j.ref||'';$('#status-email').value=b.email;form.reset();Object.values(dds).forEach(d=>d.reset());tried=false;ORDER.forEach(clearErr);

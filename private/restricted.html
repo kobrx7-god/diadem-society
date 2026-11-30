@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0e0608"><meta name="color-scheme" content="dark">
+<title>Restricted · DIADEM Society</title>
+<link rel="stylesheet" href="/assets/cursors.css"><script defer src="/assets/cursors.js"></script>
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--ink:#0e0608;--paper:#f4ece4;--mute:#b9a9a3;--brass:#d4a94a;--red:#a81d2c;--line:rgba(244,236,228,.16)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:grid;place-items:center;padding:24px;color:var(--paper);font:16px/1.6 "SF Pro DU",system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,rgba(168,29,44,.35),transparent 70%),var(--ink)}
+main{max-width:560px;text-align:center}
+img{width:72px;height:72px;object-fit:contain;margin-bottom:18px}
+.code{display:inline-block;font:700 12px/1 "SF Pro DU",system-ui,sans-serif;letter-spacing:.18em;color:var(--red);border:1px solid rgba(168,29,44,.6);border-radius:999px;padding:8px 14px}
+h1{font:800 clamp(30px,6vw,46px)/1.1 "Anthropic Serif Display DU",Georgia,serif;margin:18px 0 12px}
+p{color:var(--mute);margin:0 0 26px}
+.btn{display:inline-block;background:var(--brass);color:var(--ink);font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px;cursor:var(--cur-pointer,pointer)}
+.btn:hover,.btn:focus-visible{filter:brightness(1.1);outline:2px solid var(--paper);outline-offset:3px}
+small{display:block;margin-top:14px;color:var(--mute);font-size:13px}
+.pv{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;font-size:13px;margin:0 0 22px}
+code{color:var(--brass)}
+</style></head>
+<body><main>
+<img src="/assets/logo.png" alt="DIADEM Society">
+<div class="code">{{CODE}}</div>
+<h1>{{TITLE}}</h1>
+{{PREVIEW}}
+<p>{{BODY}}</p>
+<a class="btn" id="appeal" href="{{MAIL}}">Appeal this decision</a>
+<small>Opens an email to the Secretariat. Please include your full name and what happened.</small>
+</main></body></html>

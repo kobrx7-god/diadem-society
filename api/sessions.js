@@ -38,9 +38,12 @@ module.exports = async (req, res) => {
     try { await C.init(); } catch (e) { return send(503, { error: 'The sessions ledger is unavailable: ' + e.message, offline: true }); }
     const D = C.db(), u = await C.userOf(req).catch(() => null);
     const can = { mun: !!u && C.canControl(u.role, 'mun'), bp: !!u && C.canControl(u.role, 'bp') };
-    const me = u ? { sid: C.sid(u.handle), name: u.name, title: TITLE[u.role] || u.name, role: u.role, ctl: can } : null;
-    const users = (await D.query("select handle,name,role from users where active and role in ('eb','adj','sg') order by name")).rows;
-    const roster = users.map(x => ({ id: C.sid(x.handle), name: x.name, title: TITLE[x.role], account: true }));
+    const me = u ? { sid: C.sid(u.sid_key || u.handle), name: u.name, title: TITLE[u.role] || u.name, role: u.role, ctl: can } : null;
+    const users = (await D.query("select handle,sid_key,name,role from users where active and not banned and role in ('eb','adj','sg') order by name")).rows;
+    const roster = users.map(x => ({ id: C.sid(x.sid_key || x.handle), name: x.name, title: TITLE[x.role], role: x.role, account: true }));
+    // Executive Board belong to MUNSoc and Adjudicators to the Debate Union: each only sees the other's wing as nothing (the SG sees everyone).
+    const roleOf = new Map(roster.map(x => [x.id, x.role])), mine = u ? u.role : '';
+    const visible = roster.filter(x => mine === 'sg' || !((mine === 'eb' && x.role === 'adj') || (mine === 'adj' && x.role === 'eb')));
 
     if (req.method === 'GET') {
       const since = Math.max(0, parseInt((req.query || {}).since) || 0), v = await maxV(D);
@@ -48,7 +51,7 @@ module.exports = async (req, res) => {
       const snap = await snapshot(D, can, roster);
       // Names for the panel: everyone can see who sits on a panel, but only staff see the full roster.
       const used = new Set(); Object.values(snap.events).forEach(e => Object.keys(e.panel || {}).forEach(k => used.add(k)));
-      return send(200, { v, ...snap, roster: (can.mun || can.bp) ? roster : roster.filter(x => used.has(x.id)).map(x => ({ ...x })), me });
+      return send(200, { v, ...snap, roster: (can.mun || can.bp) ? visible : roster.filter(x => used.has(x.id)).map(x => ({ ...x })), me });
     }
     if (req.method !== 'POST') return send(405, { error: 'Method not allowed.' });
     if (!u || !(can.mun || can.bp)) return send(403, { error: 'Only the Secretary-General, the Executive Board (MUN) and Adjudicators (BP) can use session controls.' });
@@ -74,6 +77,7 @@ module.exports = async (req, res) => {
         if (!h.next && !h.prev) { if (doc) return send(409, { error: 'That round or committee has not been saved yet.' }); }
         if ((h.next && !can[h.next]) || (h.prev && !can[h.prev])) return send(403, { error: 'Your account cannot change ' + (h.prev || h.next).toUpperCase() + ' sessions.' });
         if (kind === 'events' && doc && !['mun', 'bp'].includes(doc.kind)) return send(400, { error: 'Bad event.' });
+        if (kind === 'events' && doc && doc.panel && typeof doc.panel === 'object') { const bar = doc.kind === 'mun' ? 'adj' : 'eb'; for (const k of Object.keys(doc.panel)) if (roleOf.get(k) === bar) delete doc.panel[k]; }   // no Adjudicators on MUN panels, no EB on BP panels
       }
       if (doc) await D.query("insert into session_docs(kind,id,data,deleted,v) values($1,$2,$3,false,nextval('session_seq')) on conflict(kind,id) do update set data=$3, deleted=false, v=nextval('session_seq')", [kind, id, JSON.stringify(doc)]);
       else await D.query("update session_docs set data=null, deleted=true, v=nextval('session_seq') where kind=$1 and id=$2", [kind, id]);

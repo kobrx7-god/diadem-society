@@ -1,9 +1,57 @@
+/* graphics:start - ?graphics=simple|full|auto. Weak devices are switched to simple automatically; the choice sticks across pages. */
+(() => {
+  const KEY = 'od_graphics', BY = 'od_graphics_by', root = document.documentElement;
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
+  const url = new URL(location.href), q = url.searchParams.get('graphics');
+  let mode = '', by = '';
+  if (q === 'simple' || q === 'full') { mode = q; by = 'user'; ls.set(KEY, q); ls.set(BY, 'user'); }          // an explicit choice always wins
+  else if (q === 'auto') { ls.del(KEY); ls.del(BY); }                                                         // forget it and re-detect
+  if (!mode && (ls.get(KEY) === 'simple' || ls.get(KEY) === 'full')) { mode = ls.get(KEY); by = ls.get(BY) || 'auto'; }
+  // Instant hints that the device is weak: data saver, 2 GB of memory or less, two CPU cores or fewer.
+  const nav = navigator, c = nav.connection || {};
+  const weakNow = !!(c.saveData || (nav.deviceMemory && nav.deviceMemory <= 2) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2));
+  if (!mode) { mode = weakNow ? 'simple' : 'full'; by = 'auto'; }
+  const withParam = v => { const u = new URL(location.href); u.searchParams.set('graphics', v); return u.pathname + u.search + u.hash; };
+  window.ODGraphics = { mode, by, simple: mode === 'simple' };
+  if (mode !== 'simple') {
+    // Full graphics: on the homepage, measure the real frame rate once per visit and fall back to simple when it is poor.
+    const goSimple = why => { ls.set(KEY, 'simple'); ls.set(BY, 'auto'); try { sessionStorage.setItem('od_probe', why); } catch {} location.replace(withParam('simple')); };
+    addEventListener('load', () => {
+      if (by === 'user' || !document.getElementById('bg')) return;
+      try { if (sessionStorage.getItem('od_probe')) return; } catch {}
+      try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+        if (!gl) return goSimple('no-webgl');
+        const ex = gl.getExtension('WEBGL_debug_renderer_info'), r = ex ? String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)) : '';
+        const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+        if (/swiftshader|llvmpipe|software|basic render/i.test(r)) return goSimple('software-gpu'); } catch {}
+      setTimeout(() => { const t = []; let last = 0;
+        const step = now => { if (document.hidden) return; if (last) t.push(now - last); last = now;
+          if (t.length < 40) return requestAnimationFrame(step);
+          try { sessionStorage.setItem('od_probe', 'ok'); } catch {}
+          t.sort((a, b) => a - b); if (t[20] > 45) goSimple('slow-frames'); };
+        requestAnimationFrame(step); }, 1200);
+    });
+    return;
+  }
+  root.dataset.graphics = 'simple';
+  const st = document.createElement('style'); st.textContent = 'html[data-graphics=simple] *,html[data-graphics=simple] *::before,html[data-graphics=simple] *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}'
+    + 'html[data-graphics=simple] #bg,html[data-graphics=simple] #sparks,html[data-graphics=simple] .grain{display:none!important}'
+    + 'html[data-graphics=simple] .pre{opacity:1!important;transform:none!important}'
+    + 'html[data-graphics=simple]:has(#bg) body{background:radial-gradient(1100px 620px at 50% 0,rgba(168,29,44,.28),transparent 70%),var(--ink,#0e0608)!important}'
+    + 'html[data-graphics=simple] .nav{background:color-mix(in srgb,var(--ink,#0e0608) 96%,transparent)!important}';
+  (document.head || root).appendChild(st);
+  // Page scripts already skip their animations when the user prefers reduced motion; simple mode asks for the same.
+  const mm = window.matchMedia.bind(window);
+  window.matchMedia = qy => /prefers-reduced-motion\s*:\s*reduce/.test(String(qy)) ? { matches: true, media: String(qy), onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false } : mm(qy);
+  if (url.searchParams.get('graphics') !== 'simple') { try { history.replaceState(history.state, '', withParam('simple')); } catch {} }   // show the mode in the address bar
+})();
+/* graphics:end */
 /* OneDIADEM: the pill navigation, site search, staff sign-in and password changes.
    Public pages (<html data-od="inline">) have the pill strip built into their own header; this script keeps it current.
    Staff tool pages have no header of their own, so they get a slim fixed bar instead. */
 (() => {
   const PRIVATE = [['training', 'Training'], ['sessions', 'Sessions'], ['allotments', 'Allotments'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['applications', 'Applications'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
-  const TYPES = { eb: 'Executive Board', adj: 'Adjudicator', usg: 'Under-Secretary-General', sg: 'Secretary-General' };
+  const TYPES = { member: 'Member', eb: 'Executive Board', adj: 'Adjudicator', usg: 'Under-Secretary-General', sg: 'Secretary-General' };
   const CK = 'onediadem.user', NK = 'onediadem.nav', LEG = ['diadem.pl.who', 'diadem.cr.who', 'diadem.nt.who', 'diadem.nt.key'];
   const FONT = '"SF Pro DU","SF Pro Text","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
   const root = document.documentElement, INLINE = root.dataset.od === 'inline';
@@ -205,13 +253,13 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
       // 2. overlays
       if (user && menu) h += `<div class="menu" style="top:${menuTop()}"><p class="who"><b>${esc(user.name)}</b><span>${esc(user.title)} · ${esc(user.handle)}</span></p>
         <nav class="priv">${PRIVATE.filter(([p]) => user.access && user.access.includes(p)).map(([p, n]) => `<a href="${esc(ov.alias('/' + p + '/'))}">${n}${p === 'applications' && user.newApplications ? ` <i>· ${user.newApplications} new</i>` : ''}</a>`).join('')}</nav>
-        ${user.mustChange ? '<p class="note">You are using a first-time password. Choose your own now.</p>' : ''}<h4>Change password</h4>
+        ${user.mustChange ? '<p class="note">You are using a first-time password. Choose your own now.</p>' : ''}${user.memberId ? '<nav class="priv"><a href="/?card=1">Download my member card</a></nav>' : ''}<h4>Your handle</h4><form id="hd"><input name="handle" value="${esc(String(user.handle).replace(/^@/, ''))}" autocapitalize="none" autocomplete="username" minlength="3" maxlength="31" required><button class="go">Change handle</button></form><h4>Change password</h4>
         <form id="pw"><input name="current" type="password" placeholder="Current password" autocomplete="current-password" required><input name="next" type="password" placeholder="New password (12+ characters)" autocomplete="new-password" minlength="12" required>
         ${err ? `<p class="err">${esc(err)}</p>` : ''}${okMsg ? `<p class="ok">${esc(okMsg)}</p>` : ''}<button class="go">Update password</button></form><button class="out" id="out">Sign out</button></div>`;
-      if (login && !user) h += `<div class="menu" style="top:${menuTop()}"><h4>Staff sign in</h4>${offline ? '<p class="err">Sign-in is unavailable until the site database is connected.</p>' : ''}
+      if (login && !user) h += `<div class="menu" style="top:${menuTop()}"><h4>Sign in</h4>${offline ? '<p class="err">Sign-in is unavailable until the site database is connected.</p>' : ''}
         <form id="login"><input name="login" placeholder="Handle, e.g. eb-07" autocomplete="username" autocapitalize="none" spellcheck="false" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
-        ${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button></form>${hiddenPages.includes('apply') ? '' : '<p class=\"hint\" style=\"margin-top:8px\">Want to join the team? <a href=\"/apply/\" style=\"color:#d4a94a\">Apply here</a>.</p>'}<button class="out" id="cancel">Cancel</button></div>`;
-      if (wantLogin && !user && !login) h += `<div class="scrim"><form class="dlg" id="login"><h3>${TYPES[qtype]}</h3><p>OneDIADEM sign-in</p><input name="type" value="${qtype}" type="hidden"><input name="login" placeholder="Handle" autocomplete="username" autocapitalize="none" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button></form></div>`;
+        ${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button><p class="hint" style="font-size:11px;opacity:.7;margin:10px 0 0">${window.DiademCaptcha?DiademCaptcha.noteHtml():''}</p></form>${hiddenPages.includes('apply') ? '' : '<p class=\"hint\" style=\"margin-top:8px\">Want to join the team? <a href=\"/apply/\" style=\"color:#d4a94a\">Apply here</a>.</p>'}<button class="out" id="cancel">Cancel</button></div>`;
+      if (wantLogin && !user && !login) h += `<div class="scrim"><form class="dlg" id="login"><h3>${TYPES[qtype]}</h3><p>OneDIADEM sign-in</p><input name="type" value="${qtype}" type="hidden"><input name="login" placeholder="Handle" autocomplete="username" autocapitalize="none" required><input name="password" type="password" placeholder="Password" autocomplete="current-password" required>${err ? `<p class="err">${esc(err)}</p>` : ''}<button class="go">Sign in</button><p class="hint" style="font-size:11px;opacity:.7;margin:10px 0 0">${window.DiademCaptcha?DiademCaptcha.noteHtml():''}</p></form></div>`;
       if (find) h += `<div class="scrim top" id="findscrim"><div class="find" role="dialog" aria-label="Search the site"><input id="findq" type="search" placeholder="Search committees, motions, training, pages…" value="${esc(findQ)}" autocomplete="off" spellcheck="false"><div class="res" id="res">${resHtml()}</div></div></div>`;
       const focusId = r.activeElement && r.activeElement.name, focusForm = r.activeElement && r.activeElement.form && r.activeElement.form.id, vals = [...r.querySelectorAll('form input')].map(i => [i.form.id + '.' + i.name, i.value]);
       r.innerHTML = h;
@@ -235,12 +283,13 @@ h4{margin:0 0 8px;color:#d4a94a;font-weight:600;letter-spacing:.06em;text-transf
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % Math.max(L.length, 1); r.getElementById('res').innerHTML = resHtml(); const s = r.querySelector('.res .sel'); if (s) s.scrollIntoView({ block: 'nearest' }); }
       else if (e.key === 'Enter' && L[sel]) { find = false; ui.draw(); location.href = L[sel].u; } });
     r.addEventListener('submit', async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); err = ''; okMsg = '';
-      try { if (e.target.id === 'login') { const tok = await (window.DiademCaptcha ? DiademCaptcha.token('login') : Promise.reject()).catch(() => null);
-          if (tok === null) { err = 'We could not verify that you are human. Check your connection or content blocker and try again.'; return ui.draw(); }
-          const j = await api('login', { login: d.login, password: d.password, type: d.type || '', captcha: tok });
+      try { if (e.target.id === 'login') { const j = await api('login', { login: d.login, password: d.password, type: d.type || '' });
           if (j.restricted) return location.assign('/restricted/');
+          if (j.needsCheck && window.DiademCaptcha) DiademCaptcha.check(j);
           if (!j.ok) { err = j.error || 'Sign-in failed.'; return ui.draw(); }
           store(j.user); user = j.user; seed(user); t(() => sessionStorage.setItem('od.rl', '1')); if (wantLogin) location.replace('/'); else location.reload(); }
+        else if (e.target.id === 'hd') { const j = await api('handle', { handle: d.handle }); if (!j.user) { err = j.error || 'Could not update.'; return ui.draw(); }
+          user = { ...j.user, newApplications: user.newApplications }; store(user); okMsg = 'Handle updated.'; menu = true; ui.draw(); }
         else { const j = await api('password', { current: d.current, next: d.next }); if (!j.ok) { err = j.error || 'Could not update.'; return ui.draw(); }
           user = { ...j.user, newApplications: user.newApplications }; store(user); okMsg = 'Password updated.'; menu = true; r.querySelectorAll('#pw input').forEach(i => { i.value = ''; }); ui.draw(); } }
       catch { err = 'Could not reach the account service.'; ui.draw(); } });

@@ -53,3 +53,5 @@ body.pg::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;o
 @keyframes pgskel{from{background-position:120% 0}to{background-position:-60% 0}}
 @media (prefers-reduced-motion:reduce){.pg *{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media print{body.pg::after{display:none}}
+
+.grecaptcha-badge{visibility:hidden!important}

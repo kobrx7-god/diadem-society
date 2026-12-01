@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
     if (e === 'health') { let ok = false, note = '';
       try { await C.init(); await C.db().query('select 1'); ok = true; } catch (x) { note = x.message; }
       res.setHeader('Cache-Control', 'no-store'); return res.status(200).json({ ok: true, database: ok ? 'connected' : C.hasDb() ? 'unreachable' : 'not configured', note: ok ? undefined : [note, C.dbHint()].filter(Boolean).join(' '), source: C.dbSource() || undefined, time: new Date().toISOString() }); }
-    if (e === 'recaptcha') { res.setHeader('Cache-Control', 'public, max-age=300'); return res.status(200).json({ siteKey: require('../lib/recaptcha').config().siteKey }); }   // the site key is public; the secret never leaves the server
+    if (e === 'recaptcha') { res.setHeader('Cache-Control', 'public, max-age=300'); return res.status(200).json((({ siteKey, notice }) => ({ siteKey, notice }))(require('../lib/recaptcha').config())); }   // the site key is public; the secret never leaves the server
     const settings = await C.settingsOrDefault();
     if (e === 'robots') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=3600');
       return res.status(200).end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /restricted/\nDisallow: /applications/\nDisallow: /registrations/\nDisallow: /sessions/\nDisallow: /allotments/\nDisallow: /placards/\nDisallow: /ai/\nSitemap: ${origin(req, settings)}/sitemap.xml\n`); }

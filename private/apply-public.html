@@ -78,7 +78,7 @@
         </div>
         <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="consent fld" data-f="consent"><input id="consent" type="checkbox" name="consent"><div><label for="consent">I agree that the information I submit may be reviewed by DIADEM Secretary-Generals for recruitment. I understand the team may contact me about this application, and I can request withdrawal or deletion by contacting the Secretariat. *</label><p class="fe" id="e-consent" role="alert"></p></div></div>
-        <button class="btn" id="submit-apply" type="submit">Submit application</button><div id="apply-message" aria-live="polite"></div>
+        <p class="rc-note">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p><button class="btn" id="submit-apply" type="submit">Submit application</button><div id="apply-message" aria-live="polite"></div>
       </form>
     </section>
     <section class="card apply-card" id="status-panel" role="tabpanel" hidden>
@@ -160,8 +160,7 @@ dds.role.set(roles.map(r=>({v:r,t:TITLES[r]||r})));$('#submit-apply').disabled=!
 $('#apply-form').addEventListener('submit',async e=>{e.preventDefault();tried=true;msg('#apply-message','');const form=e.target,b=collect(form),consent=$('#consent').checked,err=check(b,consent),n=Object.keys(err).length;
   if(n){paintErrors(err,form);msg('#apply-message',`Please fix the ${n} highlighted ${n===1?'field':'fields'} and submit again.`,'err');return}
   b.consent=consent;const btn=$('#submit-apply');btn.disabled=true;btn.textContent='Submitting…';
-  try{if(window.DiademCaptcha){try{b.captcha=await DiademCaptcha.token('apply')}catch{msg('#apply-message',DiademCaptcha.NOTE,'err');return}}
-    const r=await fetch('/api/apply',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{}
+  try{const r=await fetch('/api/apply',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(b)});let j={};try{j=await r.json()}catch{}
     if(window.DiademCaptcha&&DiademCaptcha.check(j))return;
     if(!r.ok){if(j.fields){paintErrors(j.fields,form);msg('#apply-message',j.error||'Please fix the highlighted fields.','err')}else msg('#apply-message',j.error||'We could not submit your application. Please try again.','err');return}
     $('#apply-message').className='';$('#apply-message').innerHTML=`<div class="form-msg ok"><div>Your application was received. Save this reference to check your status:</div><div class="ref" id="new-ref">${esc(j.ref||'')}</div><button type="button" class="btn ghost" id="copy-ref" style="margin-top:10px">Copy reference</button></div>`;

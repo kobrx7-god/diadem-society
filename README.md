@@ -138,8 +138,27 @@ Accounts > **+ Secretary-General** creates another SG account with the next free
 
 ## reCAPTCHA v3 and `/restricted/`
 
-- **Keys:** `lib/recaptcha.json` holds the site key (public) and secret key (server only; keep the repo private). `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY` and `RECAPTCHA_MIN_SCORE` env vars override it. `minScore` defaults to 0.5.
-- **Where it runs:** staff sign-in (`login`), the home-page registration (`register`) and the team application (`apply`). The browser side is `public/assets/recaptcha.js`; the server check is `lib/recaptcha.js`. If Google cannot be reached, the visitor sees a retry message instead of being blocked.
-- **Bots:** a failed or missing check answers 403, sets a one-year cookie, and from then on every page sends that browser to `/restricted/`. The block is logged in SG Activity.
-- **Banned accounts:** in **Admin > Accounts** tick **Banned**. After a correct password the person is sent to `/restricted/`, and every page they open redirects there until an SG unticks it. SGs cannot ban themselves or the last active SG.
-- **`/restricted/`:** reachable only by banned accounts and flagged bots. Secretaries-General can open it to preview (`?r=bot` for the bot version); everyone else is bounced to `/`. `/restriced/` redirects to it. The **Appeal this decision** button is a `mailto:` link to secretariat.diadem.society@gmail.com with a prefilled subject and body.
+- **Keys:** `lib/recaptcha.json` holds the site key (public), the secret key (server only; keep the repo private), `minScore` and the editable `notice` line. `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`, `RECAPTCHA_MIN_SCORE` and `RECAPTCHA_NOTICE` env vars override the file.
+- **Entry check only:** the check runs once when a visit starts (`public/assets/recaptcha.js` posts to `/api/gate`). A pass sets a signed 12-hour `od_human` cookie. Sign-in, registration and applications require that cookie (otherwise they answer "still verifying, try again"); they no longer run a check of their own.
+- **Bots:** a failed entry check sets a one-year `od_restricted` cookie, is logged in SG Activity, and from then on every page sends that browser to `/restricted/`.
+- **Badge and notice:** the floating badge is hidden by CSS (also in the site stylesheets). Google requires a notice instead, shown under the sign-in, registration and application forms. Edit it in `notice` (`{privacy}` and `{terms}` become Google's links; missing ones are added automatically).
+- **Banned accounts (staff and members):** in **Admin > Accounts** tick **Banned**. After a correct password the person is sent to `/restricted/`, and every page they open redirects there until an SG unticks it. SGs cannot ban themselves or the last active SG.
+- **`/restricted/`:** reachable only by banned accounts and flagged bots. Secretaries-General can open it to preview (`?r=bot` for the bot version); everyone else is bounced to `/`. `/restriced/` redirects to it. **Appeal this decision** is a `mailto:` link to secretariat.diadem.society@gmail.com with a prefilled subject and body.
+
+## Accounts
+
+- **Defaults:** only the two Secretaries-General ship with the code. The old 150 preset EB/Adjudicator/USG logins are removed on the next start (any that were already handed out are kept). Create accounts in **Admin > Accounts**, or accept an application, which creates one.
+- **Wings:** Executive Board accounts belong to MUNSoc and Adjudicators to the Debate Union. In Sessions, EB can only run and see MUN panels, Adjudicators only BP (Debate Union), and each is kept off the other's panels. The SG sees everything.
+- **Members:** registering creates a `DIA-XXXXXX` member account (handle `dia-000007`, shown once with a one-time password on the success screen). **Admin > Accounts > Create member accounts** does the same for people who registered earlier and downloads a CSV of their one-time passwords. Members can sign in from the top bar, change their handle and password, and download their card again. Members have no staff pages. They can be banned and unbanned like anyone else.
+- **Handles are customisable:** by the person (account menu) and by an SG (Admin). 3-31 characters, lowercase letters, numbers and dashes; names that look like member IDs are reserved. Session panel assignments survive a rename.
+- **Member card:** portrait card (54 x 85.6 mm PDF) built in `public/index.html`: a frame of the homepage live background, the DIADEM logo in the centre, the mirrored "member" word, `Name: Full Name (8C)`, `Member ID: DIA-XXXXXX`, a QR of the ID and "DIADEM Society" at the bottom.
+
+## Graphics modes (`?graphics=simple`)
+
+Heavy visuals (the WebGL live background, click sparks, the rotating globe, count-up and typing animations, hover tilt, blur) can be switched off with a URL parameter. The logic is the block at the top of `public/assets/onediadem.js`, which loads first on every page.
+
+- `?graphics=simple`: static gradient background, no canvases, no animations, no blur.
+- `?graphics=full`: always full graphics, even on a weak device (the choice is remembered).
+- `?graphics=auto`: forget any saved choice and detect again.
+- **Automatic switch:** with no parameter, a device with data saver on, 2 GB of memory or less, or two CPU cores or fewer starts in simple mode, and the address becomes `?graphics=simple`. On the homepage, a device with no WebGL, a software renderer, or a poor measured frame rate (median frame over about 45 ms during the first seconds) is redirected once to `?graphics=simple`. The mode is saved in the browser so other pages stay simple.
+- Simple mode reuses the site's existing reduced-motion behaviour, so private pages calm down too. The member card still renders the live-background frame when it is downloaded.

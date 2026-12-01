@@ -1,6 +1,7 @@
 {
-  "_help": "reCAPTCHA v3. siteKey is public (sent to the browser). secretKey stays on the server only: keep this repo PRIVATE. Env vars RECAPTCHA_SITE_KEY / RECAPTCHA_SECRET_KEY / RECAPTCHA_MIN_SCORE override this file. minScore: 0.0 (bot) to 1.0 (human); below it a visitor is sent to /restricted/.",
+  "_help": "reCAPTCHA v3. siteKey is public (sent to the browser). secretKey stays on the server only: keep this repo PRIVATE. notice is the small line shown under the sign-in, registration and application forms: write it your way; {privacy} and {terms} become Google's links (added automatically if left out, as Google requires). Env vars RECAPTCHA_SITE_KEY / RECAPTCHA_SECRET_KEY / RECAPTCHA_MIN_SCORE override this file. minScore: 0.0 (bot) to 1.0 (human); below it a visitor is sent to /restricted/.",
   "siteKey": "6LelHjouAAAAAH0zQw6hiB5Sa3L8YBr_PSylp6G2",
   "secretKey": "6LelHjouAAAAANK9PtBOyf4x7u1wsOu3noi_Oi7B",
-  "minScore": 0.5
+  "minScore": 0.5,
+  "notice": "This site is protected by reCAPTCHA and the Google {privacy} and {terms} apply."
 }

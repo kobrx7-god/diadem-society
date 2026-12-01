@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
       const b = await C.bodyOf(req);
       if (b.website) return send(200, { ok: true, ref: null });                                    // honeypot
       if (C.limited('apply:' + C.ipOf(req), 6, 3600e3)) return send(429, { error: 'Too many submissions from this connection. Try again in an hour.' });
-      if (!(await RC.gate(req, res, b.captcha, 'apply'))) return;
+      if (!RC.requireHuman(req, res)) return;
       const state = C.applyState(await C.getSettings()), role = clip(b.role, 8);
       const d = { name: clip(b.name, 120), email: clip(b.email, 160).toLowerCase(), phone: clip(b.phone, 30), grade: clip(b.grade, 20), section: clip(b.section, 20).toUpperCase(),
         preference: clip(b.preference, 200), experience: clip(b.experience, 3000), statement: clip(b.statement, 4000), scenario: clip(b.scenario, 3000), availability: clip(b.availability, 400), links: clip(b.links, 600) };
@@ -89,7 +89,7 @@ module.exports = async (req, res) => {
       if (status !== cur.status) C.audit(me.handle, 'application-' + status, cur.ref);
       return send(200, row(r));
     }
-    // Accept: hand the applicant one of the unused preset accounts for that role (or a fresh one when all 50 are taken) with a new one-time password.
+    // Accept: create the applicant's account (a leftover unused preset login is reused if one exists) with a new one-time password.
     if (req.method === 'POST' && q.a === 'accept') {
       if (cur.account) return send(409, { error: 'This application already has an account: @' + cur.account });
       const password = C.newPassword(), hash = await C.hashPw(password), cl = await D.connect(); let handle;

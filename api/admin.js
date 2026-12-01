@@ -27,10 +27,18 @@ module.exports = async (req, res) => {
       return send(200, { database: 'connected', host: process.env.VERCEL ? 'Vercel' : process.env.RENDER ? 'Render' : 'Node', ai: require('./ai').configured(), counts: { users, pages, committees, motions, training, registrations, applications }, applicationStatus, roles }); }
     if (e === 'audit') return send(200, (await D.query('select id,actor,action,detail,created_at from audit order by id desc limit 300')).rows);
     if (e === 'accounts') {
-      if (req.method === 'GET') return send(200, (await D.query('select id,handle,name,email,role,active,banned,must_change,preset,last_login,created_at from users order by role desc, handle')).rows);
+      if (req.method === 'GET') return send(200, (await D.query('select id,handle,name,email,role,active,banned,reg_id,must_change,preset,last_login,created_at from users order by role desc, handle')).rows);
       const sgLeft = async skip => (await D.query("select count(*)::int n from users where role='sg' and active and not banned and id<>$1", [skip])).rows[0].n;
       // Giving someone Secretary-General power is the most sensitive thing an account can do, so it needs the acting SG's own password again.
       const confirmSg = async () => { if (C.limited('sgconfirm:' + me.id, 8, 15 * 60e3)) return 'Too many attempts. Try again in a few minutes.'; return (await C.checkPw(String(b.confirm || ''), me.pass)) ? '' : 'Your own password is needed to give Secretary-General access, and it was not correct.'; };
+      if (req.method === 'POST' && b.sync === 'members') {   // give every registered member without one a DIA-XXXXXX account
+        const todo = "select r.id, r.data from registrations r where not exists (select 1 from users u where u.reg_id=r.id)";
+        const made = []; for (const r of (await D.query(todo + ' order by r.id limit 40')).rows) { const d = r.data || {};
+          const acc = await C.memberAccount(D, r.id, String(d.name || 'Member').slice(0, 120), d.email);
+          if (acc) made.push({ memberId: 'DIA-' + String(r.id).padStart(6, '0'), name: d.name || '', email: d.email || '', handle: acc.handle, password: acc.password }); }
+        const left = (await D.query(todo.replace('r.id, r.data', 'count(*)::int n'))).rows[0].n;
+        C.audit(me.handle, 'member-accounts-created', String(made.length)); return send(200, { made, left });
+      }
       if (req.method === 'POST' && b.role === 'sg') {
         const bad = await confirmSg(); if (bad) return send(403, { error: bad });
         const name = String(b.name || '').trim(); if (!name) return send(400, { error: 'Enter the new Secretary-General\'s name.' });
@@ -44,7 +52,7 @@ module.exports = async (req, res) => {
       }
       if (req.method === 'POST') {
         const handle = String(b.handle || '').trim().toLowerCase().replace(/^@/, ''), name = String(b.name || '').trim(), pw = String(b.password || '');
-        if (!/^[a-z0-9][a-z0-9-]{2,30}$/.test(handle)) return send(400, { error: 'Handle: 3-31 characters, lowercase letters, numbers and dashes.' });
+        { const bad = C.handleCheck(handle); if (bad) return send(400, { error: bad }); }
         if (!name || !C.ROLES.includes(b.role) || pw.length < C.MIN_PW) return send(400, { error: `Name, role and an initial password (${C.MIN_PW}+ characters) are required.` });
         try { const { rows: [u] } = await D.query('insert into users(handle,email,name,pass,role,must_change) values($1,$2,$3,$4,$5,true) returning id', [handle, String(b.email || '').trim() || null, name, await C.hashPw(pw), b.role]); return send(200, { id: u.id }); }
         catch (x) { if (x.code === '23505') return send(409, { error: 'That handle is taken.' }); throw x; }
@@ -54,6 +62,12 @@ module.exports = async (req, res) => {
         await D.query('delete from users where id=$1', [id]); C.audit(me.handle, 'account-deleted', '#' + id); return send(200, { ok: true }); }
       if (req.method === 'PUT') {
         const role = C.ROLES.includes(b.role) ? b.role : null, active = b.active !== false, banned = typeof b.banned === 'boolean' ? b.banned : null;
+        if (typeof b.handle === 'string') {   // handles are customisable
+          const nh = b.handle.trim().toLowerCase().replace(/^@/, ''), cur = (await D.query('select handle,reg_id from users where id=$1', [id])).rows[0];
+          if (!cur) return send(404, { error: 'No such account.' });
+          if (nh && nh !== cur.handle) { const bad = C.handleCheck(nh, cur.reg_id ? C.memberHandle(cur.reg_id) : ''); if (bad) return send(400, { error: bad });
+            try { await D.query('update users set handle=$2, sid_key=coalesce(sid_key,$3) where id=$1', [id, nh, cur.handle]); C.audit(me.handle, 'handle-changed', '#' + id + ' @' + cur.handle + ' -> @' + nh); }
+            catch (x) { if (x.code === '23505') return send(409, { error: 'That handle is taken.' }); throw x; } } }
         if (banned && id === me.id) return send(400, { error: "You can't ban your own account." });
         if (banned && !(await sgLeft(id))) { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role === 'sg') return send(400, { error: 'At least one active Secretary-General must remain.' }); }
         if (role === 'sg') { const t = (await D.query('select role from users where id=$1', [id])).rows[0]; if (t && t.role !== 'sg') { const bad = await confirmSg(); if (bad) return send(403, { error: bad }); C.audit(me.handle, 'sg-promoted', '#' + id); } }

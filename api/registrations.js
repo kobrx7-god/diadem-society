@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
       const b = await C.bodyOf(req);
       if (b.website) return send(200, { ok: true, memberId: null });                       // honeypot
       if (C.limited('reg:' + C.ipOf(req), 8, 3600e3)) return send(429, { ok: false, error: 'Too many submissions. Please try again later.', code: 'rate' });
-      if (!(await RC.gate(req, res, b.captcha, 'register'))) return;
+      if (!RC.requireHuman(req, res)) return;
       const v = R.cleanSubmission(b);
       if (!v.ok) return send(400, { ok: false, code: 'invalid', errors: v.errors, error: Object.values(v.errors)[0] });
       const sid = R.sidOk(b.sid) ? b.sid : null, d = v.data;
@@ -27,7 +27,9 @@ module.exports = async (req, res) => {
         const same = (await cl.query("select id, data->>'name' as name from registrations where lower(data->>'email')=$1 limit 50", [d.email])).rows;
         if (same.some(r => R.nameKey(r.name) === R.nameKey(d.name))) { await cl.query('rollback'); return send(409, { ok: false, code: 'duplicate', error: `You are already registered with this name and email. Your Member ID was shown when you registered; if you have lost it, email ${C.SEC_EMAIL}.` }); }
         const ins = await cl.query('insert into registrations(sid,data) values($1,$2) returning id', [sid, d]);
-        await cl.query('commit'); return send(200, { ok: true, memberId: R.memberId(ins.rows[0].id) });
+        await cl.query('commit'); const rid = ins.rows[0].id; let account = null;
+        try { account = await C.memberAccount(D, rid, d.name, d.email); } catch (e) { console.error('member account:', e.message); }   // the registration stands even if this fails
+        return send(200, { ok: true, memberId: R.memberId(rid), ...(account ? { account } : {}) });
       } catch (e) { await cl.query('rollback').catch(() => {}); throw e; } finally { cl.release(); }
     }
     const u = await C.guard(req, res, C.ACCESS.registrations); if (!u) return;

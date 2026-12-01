@@ -65,7 +65,7 @@
     <section id="view-look" aria-labelledby="tab-look">
       <form class="al-look" id="lookup" novalidate>
         <div class="pg-field"><label for="mid">Member ID</label>
-          <div class="al-row"><input id="mid" name="id" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="e.g. DIA-0007" aria-describedby="mid-msg"><button class="pg-btn primary" type="submit" id="go">Show my allotment</button></div>
+          <div class="al-row"><input id="mid" name="id" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="e.g. DIA-000007" aria-describedby="mid-msg"><button class="pg-btn primary" type="submit" id="go">Show my allotment</button></div>
           <p class="pg-err" id="mid-msg" role="alert"></p></div>
       </form>
       <div id="result" aria-live="polite"></div>
@@ -129,7 +129,7 @@
     catch (e) { result.replaceChildren(); msg.textContent = e.message; }
     finally { btn.disabled = false; btn.textContent = 'Show my allotment'; }
   };
-  $('#lookup').addEventListener('submit', e => { e.preventDefault(); const v = midBox.value.trim(); if (!v) { msg.textContent = 'Enter your member ID, like DIA-0007.'; midBox.focus(); return; } look(v); });
+  $('#lookup').addEventListener('submit', e => { e.preventDefault(); const v = midBox.value.trim(); if (!v) { msg.textContent = 'Enter your member ID, like DIA-000007.'; midBox.focus(); return; } look(v); });
   result.addEventListener('click', e => { const b = e.target.closest('[data-week]'); if (b) look(midBox.value.trim(), b.dataset.week); });
   const qid = new URLSearchParams(location.search).get('id'); if (qid) { midBox.value = qid.slice(0, 14); look(qid.slice(0, 14)); }
 
@@ -194,7 +194,7 @@
   $('#import').onclick = () => {
     if (unsaved()) return toast('Save your changes before importing.', true);
     const d = dialog(`<h2>Import allotments</h2><p class="pg-hint">Paste CSV or upload a file. The first row names the columns: <code>Member ID</code>, <code>House</code> (MUN or DU), then any of <code>Committee</code>, <code>Portfolio</code>, <code>Round</code>, <code>Position</code> (OG/OO/CG/CO), <code>Partner</code>, <code>Room</code>, <code>Motion</code>, <code>When</code>, <code>Venue</code>, <code>Note</code>. Imports into ${esc(data.label)}.</p>
-      <div class="pg-field" style="margin-top:14px"><textarea id="csv" rows="8" placeholder="Member ID,House,Committee,Portfolio&#10;DIA-0001,MUN,UNSC,France&#10;DIA-0002,DU,,,OG"></textarea><input type="file" id="csvf" accept=".csv,.tsv,.txt,text/csv"></div>
+      <div class="pg-field" style="margin-top:14px"><textarea id="csv" rows="8" placeholder="Member ID,House,Committee,Portfolio&#10;DIA-000001,MUN,UNSC,France&#10;DIA-000002,DU,,,OG"></textarea><input type="file" id="csvf" accept=".csv,.tsv,.txt,text/csv"></div>
       <label class="pg-check"><input type="checkbox" id="rep"> Replace everything already allotted for this week</label><p class="pg-hint" id="imsg"></p><ul class="al-probs" id="iprob" hidden></ul>
       <div class="nb-form-act" style="display:flex;gap:10px;margin-top:14px"><button class="pg-btn" id="chk" type="button">Check</button><button class="pg-btn primary" id="doimp" type="button">Import</button><button class="pg-btn" id="cx" type="button">Close</button></div>`);
     const csv = d.s.querySelector('#csv'), msg = d.s.querySelector('#imsg'), pr = d.s.querySelector('#iprob');

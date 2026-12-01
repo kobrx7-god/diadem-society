@@ -132,3 +132,5 @@ a.b-link:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--brass) 8
 .dp-draft{position:sticky;top:calc(var(--od-h,0px) + 108px);z-index:40;justify-self:center;background:var(--ember);color:#fff;font:600 13px var(--body);padding:7px 14px;border-radius:999px}
 .dp-404{text-align:center;justify-items:center;padding-block:12vh}.dp-404 h1{font-size:clamp(64px,12vw,140px)}
 @media print{.sx-head,.sx-banner,.sx-foot{display:none}}
+
+.grecaptcha-badge{visibility:hidden!important}

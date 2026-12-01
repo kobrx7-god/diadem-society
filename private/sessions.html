@@ -1163,7 +1163,7 @@ function welcome(){
 
 /* ---- shared setup pieces ---- */
 function panelEditor(e){
-  const st = staff(); const J = judgesOf(e).length, mun = e.kind === "mun";
+  const st = staff().filter(s => s.role !== (e.kind === "mun" ? "adj" : "eb")); const J = judgesOf(e).length, mun = e.kind === "mun";
   return `<div class="pe">${st.map(s => { const r = roleOf(e, s.id) || "";
     return `<div class="pe-row"><div class="who-n"><b>${esc(s.name)}${s.id === me ? ' <span class="muted" style="font-weight:400">· you</span>' : ""}</b><span>${s.account ? esc(s.title || "Account") : mun ? "No login · sits on the EB, doesn't mark" : "No login · panelist only"}</span></div>
       <div class="seg sm" role="group" aria-label="Role for ${esc(s.name)}">

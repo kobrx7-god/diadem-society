@@ -856,6 +856,7 @@ footer{border-top:1px solid var(--line)}
             <div class="field"><label for="f-why" data-i18n="f.why">Why do you want to join? (optional)</label><textarea id="f-why" name="why" maxlength="600" data-i18n-ph="ph.why" placeholder="A sentence or two is plenty."></textarea></div>
             <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
             <div id="fw-consent"><label class="check"><input type="checkbox" id="f-consent" name="consent"><span data-i18n="f.consent">DIADEM can contact me about sessions and events.</span></label><span class="err-line" id="e-consent" role="alert"></span></div>
+            <p class="rc-note">This site is protected by reCAPTCHA and the Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms of Service</a> apply.</p>
             <div id="formMsg" hidden=""></div>
             <div class="form-foot">
               <button class="btn shine magnet" type="submit" id="submitBtn"><span id="submitLabel" data-i18n="submit">Submit registration</span><span class="arrow" aria-hidden="true">→</span></button>
@@ -1765,7 +1766,6 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "s" + Date.now().t
 
 async function send(payload){
   const url = DIADEM_CONFIG.endpoint.trim();
-  if (window.DiademCaptcha) { try { payload.captcha = await DiademCaptcha.token('register'); } catch { throw Object.assign(new Error('captcha'), { server: true, serverMessage: DiademCaptcha.NOTE }); } }
   // Simple request (text/plain) avoids a CORS preflight; Apps Script replies with JSON.
   try {
     const res = await fetch(url, { method: "POST", body: JSON.stringify(payload), headers: { "Content-Type": "application/json" }, redirect: "follow" });
@@ -1811,8 +1811,11 @@ form.addEventListener("submit", async e => {
   const id = result.memberId || ("REF-" + vcode);
   $("#cId").textContent = id; $("#successId").textContent = id;
   $("#stamp").classList.add("on"); updateCard();
-  lastCard = { name: payload.name, grade: payload.grade + (payload.section ? "-" + payload.section : ""), id, vcode, issued: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) };
+  lastCard = { name: payload.name, klass: klassOf(payload.grade, payload.section), id, vcode, issued: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) };
   $("#pdfNote").textContent = t("success.pdfNote");
+  { let ab = $("#acctBox"); if (ab) ab.remove();
+    if (result.account) { ab = document.createElement("div"); ab.id = "acctBox"; ab.style.cssText = "margin:14px 0;padding:14px 16px;border:1px solid rgba(212,169,74,.5);border-radius:14px;font-size:14px;line-height:1.6;text-align:left";
+      ab.innerHTML = "Your DIADEM account is ready. Handle <b></b> and one-time password <b></b>. Sign in from the top bar and choose your own password; you can change the handle there too."; const bs = ab.querySelectorAll("b"); bs[0].textContent = result.account.handle; bs[1].textContent = result.account.password; $("#pdfNote").after(ab); } }
   saveCard().then(ok => { if (!ok) $("#pdfNote").textContent = t("success.pdfFail"); }).catch(() => { $("#pdfNote").textContent = t("success.pdfFail"); });
   const sm = $("#successMsg"); if (demo) showMsg(sm, "demo", t("demo")); else sm.hidden = true;
   form.hidden = true; $("#success").hidden = false;
@@ -2179,8 +2182,8 @@ addEventListener("popstate", () => route());
 
 /* ------------------------------ BACKGROUND (WebGL silk) ------------------------------ */
 (function silk(){
-  const cv = $("#bg"); const gl = cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false });
-  if (!gl) { cv.remove(); return; }
+  const cv = $("#bg"), simple = !!(window.ODGraphics && ODGraphics.simple); const gl = simple ? null : cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false });
+  if (!gl) { cv.remove(); if (!simple) return; }
   const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const fs = `precision mediump float;uniform vec2 r;uniform float t;uniform vec2 m;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -2197,6 +2200,8 @@ addEventListener("popstate", () => route());
    c+=gold*smoothstep(.035,0.,th)*.10*smoothstep(.35,.75,f);
    c*=.45+.55*smoothstep(1.25,.15,length((uv-vec2(.5,.62))*vec2(1.,1.3)));
    gl_FragColor=vec4(c,1.);}`;
+  window.__silk = { vs, fs };   // the card generator renders one frame of this same shader
+  if (simple) return;   // simple graphics: no live background (a static gradient is used instead)
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
@@ -2221,50 +2226,66 @@ let lastCard = null;
 function logoImage(){
   return new Promise(res => { const raw = getComputedStyle(document.documentElement).getPropertyValue("--logo"); const m = raw.match(/url\(["']?(.*?)["']?\)/); if (!m) return res(null); const img = new Image(); img.onload = () => res(img); img.onerror = () => res(null); img.src = m[1]; });
 }
-async function buildCardCanvas(d){
-  const W = 1600, H = 1010; const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
-  try { await Promise.all(['400 100px "Anthropic Serif Display DU"', '600 40px "SF Pro DU"', '400 40px "SF Pro DU"', '560 60px "New York DU"'].map(f => document.fonts.load(f))); } catch {}
-  const SF = '"SF Pro DU",sans-serif', FR = '"Anthropic Serif Display DU","Anthropic Serif Text DU",serif';
-  const sp = v => { try { x.letterSpacing = v; } catch {} };
-  let g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2c0d15"); g.addColorStop(1, "#0d0507"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  g = x.createRadialGradient(W, 0, 40, W, 0, 1000); g.addColorStop(0, "rgba(216,38,59,.55)"); g.addColorStop(1, "rgba(216,38,59,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.strokeStyle = "rgba(243,233,214,.05)"; x.lineWidth = 2; for (let r = 30; r < 1500; r += 24) { x.beginPath(); x.arc(0, H, r, 0, Math.PI * 2); x.stroke(); }
-  x.strokeStyle = "#d4a94a"; x.lineWidth = 6; x.strokeRect(30, 30, W - 60, H - 60); x.lineWidth = 1.5; x.strokeStyle = "rgba(212,169,74,.6)"; x.strokeRect(46, 46, W - 92, H - 92);
-  const logo = await logoImage(); if (logo) { const lw = 230, lh = lw * logo.height / logo.width; x.drawImage(logo, 90, 88, lw, lh); }
-  x.fillStyle = "#f3e9d6"; x.font = `600 46px ${SF}`; sp("10px"); x.fillText("DIADEM SOCIETY", 350, 150);
-  x.fillStyle = "#b49c9a"; x.font = `400 24px ${SF}`; sp("1px");
-  x.fillText("Society for Diplomacy, International Affairs,", 350, 200); x.fillText("Development, Engagement & Multilateralism", 350, 234);
-  // tag
-  x.font = `600 24px ${SF}`; sp("6px"); const tag = "MEMBER CREDENTIAL"; const tw = x.measureText(tag).width + 50;
-  x.strokeStyle = "#d4a94a"; x.lineWidth = 2; x.beginPath(); x.roundRect ? x.roundRect(W - 90 - tw, 108, tw, 56, 28) : x.rect(W - 90 - tw, 108, tw, 56); x.stroke();
-  x.fillStyle = "#d4a94a"; x.fillText(tag, W - 90 - tw + 25, 145);
-  // QR (member ID) in gold
-  const qs = 250, qx = W - 90 - qs, qy = 270;
+const klassOf = (g, sec) => { g = String(g || "").trim(); sec = String(sec || "").trim().toUpperCase(); return /^\d+$/.test(g) ? g + sec : g + (sec ? " " + sec : ""); };
+// One frame of the homepage live background (the same WebGL shader), drawn offscreen.
+function silkFrame(w, h){
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
   try {
-    const q = QR.encode(d.id); const n = q.length; const cell = qs / (n + 4);
-    x.fillStyle = "#f6edd9"; x.beginPath(); x.roundRect ? x.roundRect(qx - 12, qy - 12, qs + 24, qs + 24, 18) : x.rect(qx - 12, qy - 12, qs + 24, qs + 24); x.fill();
-    x.strokeStyle = "#d4a94a"; x.lineWidth = 4; x.stroke();
-    x.fillStyle = "#a87820";
-    for (let r = 0; r < n; r++) for (let c2 = 0; c2 < n; c2++) if (q[r][c2]) x.fillRect(qx + (c2 + 2) * cell, qy + (r + 2) * cell, cell + 0.6, cell + 0.6);
-    x.fillStyle = "#d4a94a"; x.font = `600 18px ${SF}`; sp("5px"); x.textAlign = "center"; x.fillText("SCAN · MEMBER ID", qx + qs / 2, qy + qs + 48); x.textAlign = "left";
+    const gl = c.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: true }), S = window.__silk; if (!gl || !S) return null;
+    const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, S.vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, S.fs)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
+    const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    gl.viewport(0, 0, w, h); gl.uniform2f(gl.getUniformLocation(pr, "r"), w, h); gl.uniform1f(gl.getUniformLocation(pr, "t"), 95); gl.uniform2f(gl.getUniformLocation(pr, "m"), .5, .5);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); return c;
+  } catch { return null; }
+}
+// Portrait member card (54 x 85.6 mm): live-background frame, DIADEM logo in the centre, mirrored "member" word, name (class) and member ID labels.
+async function buildCardCanvas(d){
+  const W = 1012, H = 1606; const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  try { await Promise.all(['800 60px "SF Pro DU"', '600 40px "SF Pro DU"', '400 60px "Anthropic Serif Display DU"'].map(f => document.fonts.load(f))); } catch {}
+  const SF = '"SF Pro DU",system-ui,sans-serif', FR = '"Anthropic Serif Display DU","Anthropic Serif Text DU",Georgia,serif';
+  const sp = v => { try { x.letterSpacing = v; } catch {} };
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  rr(0, 0, W, H, 64); x.save(); x.clip();
+  const bg = silkFrame(W, H);
+  if (bg) x.drawImage(bg, 0, 0); else { const g0 = x.createLinearGradient(0, 0, W, H); g0.addColorStop(0, "#3a0b16"); g0.addColorStop(1, "#0d0507"); x.fillStyle = g0; x.fillRect(0, 0, W, H); }
+  let g = x.createLinearGradient(0, H * .42, 0, H); g.addColorStop(0, "rgba(8,3,5,0)"); g.addColorStop(.55, "rgba(8,3,5,.72)"); g.addColorStop(1, "rgba(8,3,5,.92)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createRadialGradient(W / 2, 640, 20, W / 2, 640, 430); g.addColorStop(0, "rgba(255,226,170,.30)"); g.addColorStop(1, "rgba(255,226,170,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.restore();
+  rr(22, 22, W - 44, H - 44, 46); x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 2; x.stroke();
+  // lanyard slot
+  rr(W / 2 - 95, 64, 190, 46, 23); x.fillStyle = "#07030a"; x.fill(); x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 3; x.stroke();
+  // DIADEM logo, centred
+  const logo = await logoImage();
+  if (logo) { const k = Math.min(500 / logo.width, 520 / logo.height), lw = logo.width * k, lh = logo.height * k; x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 40; x.drawImage(logo, W / 2 - lw / 2, 640 - lh / 2, lw, lh); x.restore(); }
+  // QR (member ID), top right
+  try { const q = QR.encode(d.id), n = q.length, S = 164, qx = W - 64 - S, qy = 64, cell = S / (n + 4);
+    rr(qx, qy, S, S, 18); x.fillStyle = "#f4efe8"; x.fill(); x.fillStyle = "#14070b";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q[r][k]) x.fillRect(qx + (k + 2) * cell, qy + (r + 2) * cell, cell + .6, cell + .6);
   } catch {}
-  // name
-  sp("0px"); x.fillStyle = "#f3e9d6"; let fs = 112; do { x.font = `400 ${fs}px ${FR}`; fs -= 4; } while (x.measureText(d.name).width > W - 90 - qs - 140 && fs > 40);
-  x.fillText(d.name, 90, 520);
-  // fields
-  const cols = [["GRADE", d.grade], ["MEMBERSHIP", "Debate Union + MUNSoc"], ["MEMBER ID", d.id], ["ISSUED", d.issued]];
-  const xs = [90, 380, 900, 1220];
-  cols.forEach(([k, v], i) => { x.fillStyle = "#b49c9a"; x.font = `600 22px ${SF}`; sp("5px"); x.fillText(k, xs[i], 680);
-    x.fillStyle = i === 2 ? "#efc56b" : "#f3e9d6"; x.font = `600 ${i === 2 ? 46 : 40}px ${SF}`; sp(i === 2 ? "3px" : "0px"); x.fillText(v, xs[i], 736); });
-  x.strokeStyle = "rgba(243,233,214,.2)"; x.setLineDash([8, 8]); x.beginPath(); x.moveTo(90, 800); x.lineTo(W - 90, 800); x.stroke(); x.setLineDash([]);
-  x.fillStyle = "#b49c9a"; x.font = `400 24px ${SF}`; sp("1px");
-  x.fillText("Verification code", 90, 860); x.fillStyle = "#efc56b"; x.font = `600 34px ${SF}`; sp("6px"); x.fillText(d.vcode, 90, 905);
-  x.fillStyle = "#b49c9a"; x.font = `400 22px ${SF}`; sp("0px");
-  x.textAlign = "right"; x.fillText("Show this card at DIADEM sessions and conferences.", W - 90, 862); x.fillText("Verified against the DIADEM member register.", W - 90, 898); x.textAlign = "left";
+  // "member" with its mirrored copy underneath
+  x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `800 96px ${SF}`; sp("-2px"); const y1 = 1120;
+  x.fillText("member", W - 64, y1);
+  x.save(); x.translate(0, 2 * (y1 + 10)); x.scale(1, -1); x.globalAlpha = .92; x.fillText("member", W - 64, y1); x.restore(); x.textAlign = "left";
+  // label rows
+  const row = (y, label, text, mono) => {
+    x.font = `800 50px ${SF}`; sp("-1px"); x.fillStyle = "#fff"; const lw = x.measureText(label).width; x.fillText(label, 64, y + 66);
+    const bx = 64 + lw + 26, bw = W - 64 - bx; rr(bx, y, bw, 92, 16); x.fillStyle = "#f4efe8"; x.fill();
+    sp(mono ? "4px" : "0px"); let fs = mono ? 54 : 62; const font = z => mono ? `700 ${z}px ${SF}` : `400 ${z}px ${FR}`;
+    do { x.font = font(fs); fs -= 2; } while (x.measureText(text).width > bw - 44 && fs > 24);
+    x.fillStyle = "#14070b"; x.fillText(text, bx + 22, y + 66); sp("0px");
+  };
+  row(1250, "Name:", d.klass ? `${d.name} (${d.klass})` : d.name, false);
+  row(1366, "Member ID:", d.id, true);
+  if (d.vcode) { x.font = `500 24px ${SF}`; sp("3px"); x.fillStyle = "rgba(255,255,255,.55)"; x.fillText("VERIFICATION " + d.vcode, 64, 1496); }
+  sp("1px"); x.font = `600 44px ${SF}`; x.fillStyle = "#fff"; x.fillText("DIADEM Society", 64, 1560);
+  if (d.issued) { x.font = `400 24px ${SF}`; sp("0px"); x.fillStyle = "rgba(255,255,255,.55)"; x.textAlign = "right"; x.fillText("Issued " + d.issued, W - 64, 1556); x.textAlign = "left"; }
   return c;
 }
-function jpegToPdf(bytes, w, h){
-  const pw = 243, ph = +(pw * h / w).toFixed(2); const enc = new TextEncoder(); const parts = []; const offs = []; let len = 0;
+function jpegToPdf(bytes, w, h, pw = 243){
+  const ph = +(pw * h / w).toFixed(2); const enc = new TextEncoder(); const parts = []; const offs = []; let len = 0;
   const push = b => { if (typeof b === "string") b = enc.encode(b); parts.push(b); len += b.length; };
   const obj = (n, f) => { offs[n] = len; push(n + " 0 obj\n"); f(); push("\nendobj\n"); };
   push("%PDF-1.4\n");
@@ -2282,7 +2303,7 @@ async function saveCard(){
   if (!lastCard) return false;
   const c = await buildCardCanvas(lastCard);
   const jpg = await new Promise(r => c.toBlob(r, "image/jpeg", 0.93));
-  const pdf = jpegToPdf(new Uint8Array(await jpg.arrayBuffer()), c.width, c.height);
+  const pdf = jpegToPdf(new Uint8Array(await jpg.arrayBuffer()), c.width, c.height, 153);
   const filename = `DIADEM-member-card-${lastCard.id}.pdf`;
   if (window.claude && typeof window.claude.use === "function") {
     try { const dl = await window.claude.use("downloads"); if (dl) { await dl.save({ filename, data: pdf }); return true; } }
@@ -2292,6 +2313,10 @@ async function saveCard(){
   setTimeout(() => URL.revokeObjectURL(url), 5000); return true;
 }
 $("#pdfBtn").addEventListener("click", async () => { const b = $("#pdfBtn"); b.disabled = true; await saveCard(); b.disabled = false; });
+// Signed-in members re-download their card from the account menu (/?card=1).
+(async () => { if (new URLSearchParams(location.search).get("card") !== "1") return;
+  try { const j = await (await fetch("/api/account?a=card", { cache: "no-store" })).json(); if (!j.card) { alert(j.error || "Sign in with your member account to download your card."); return; }
+    lastCard = j.card; await saveCard(); history.replaceState(null, "", location.pathname + location.hash); } catch {} })();
 
 /* ------------------------------ QR CODE (byte mode, ECC M, versions 1–6) ------------------------------ */
 const QR = (() => {

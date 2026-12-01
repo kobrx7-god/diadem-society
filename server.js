@@ -30,6 +30,7 @@ const mount = (url, file, method = 'all', adapt) => app[method](url, (req, res, 
   if (adapt) adapt(req);
   return Promise.resolve(api(file)(req, res)).catch(next);
 });
+mount('/api/gate', 'gate', 'post');
 mount('/api/account', 'account');
 mount('/api/admin', 'admin');
 mount('/api/content', 'content');

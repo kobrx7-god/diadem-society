@@ -2237,51 +2237,57 @@ function silkFrame(w, h){
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,3,-1,-1,3]), gl.STATIC_DRAW);
     const l = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-    gl.viewport(0, 0, w, h); gl.uniform2f(gl.getUniformLocation(pr, "r"), w, h); gl.uniform1f(gl.getUniformLocation(pr, "t"), 95); gl.uniform2f(gl.getUniformLocation(pr, "m"), .5, .5);
+    gl.viewport(0, 0, w, h); gl.uniform2f(gl.getUniformLocation(pr, "r"), w, h); gl.uniform1f(gl.getUniformLocation(pr, "t"), 60); gl.uniform2f(gl.getUniformLocation(pr, "m"), .5, .5);
     gl.drawArrays(gl.TRIANGLES, 0, 3); return c;
   } catch { return null; }
 }
-// Portrait member card (54 x 85.6 mm): live-background frame, DIADEM logo in the centre, mirrored "member" word, name (class) and member ID labels.
+// Portrait member card (54 x 85.6 mm): bold flat shapes over a brightened frame of the homepage live background, the DIADEM logo in the centre,
+// the mirrored "member" word, then "Name: Full Name (8C)" and "Member ID" on white label strips.
 async function buildCardCanvas(d){
   const W = 1012, H = 1606; const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   try { await Promise.all(['800 60px "SF Pro DU"', '600 40px "SF Pro DU"', '400 60px "Anthropic Serif Display DU"'].map(f => document.fonts.load(f))); } catch {}
   const SF = '"SF Pro DU",system-ui,sans-serif', FR = '"Anthropic Serif Display DU","Anthropic Serif Text DU",Georgia,serif';
   const sp = v => { try { x.letterSpacing = v; } catch {} };
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect ? x.roundRect(X, Y, w, h, r) : x.rect(X, Y, w, h); };
+  const grad = (y0, y1, c0, c1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c0); g.addColorStop(1, c1); return g; };
   rr(0, 0, W, H, 64); x.save(); x.clip();
+  // background: the live-background frame, brightened (it is very dark on its own)
+  x.fillStyle = "#0e0608"; x.fillRect(0, 0, W, H);
   const bg = silkFrame(W, H);
-  if (bg) x.drawImage(bg, 0, 0); else { const g0 = x.createLinearGradient(0, 0, W, H); g0.addColorStop(0, "#3a0b16"); g0.addColorStop(1, "#0d0507"); x.fillStyle = g0; x.fillRect(0, 0, W, H); }
-  let g = x.createLinearGradient(0, H * .42, 0, H); g.addColorStop(0, "rgba(8,3,5,0)"); g.addColorStop(.55, "rgba(8,3,5,.72)"); g.addColorStop(1, "rgba(8,3,5,.92)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  g = x.createRadialGradient(W / 2, 640, 20, W / 2, 640, 430); g.addColorStop(0, "rgba(255,226,170,.30)"); g.addColorStop(1, "rgba(255,226,170,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  if (bg) { x.drawImage(bg, 0, 0); x.globalCompositeOperation = "lighter"; x.drawImage(bg, 0, 0); x.drawImage(bg, 0, 0); x.globalCompositeOperation = "source-over"; }
+  else { x.fillStyle = grad(0, H, "#2a0b12", "#0e0608"); x.fillRect(0, 0, W, H); }
+  // bold flat shapes (the photo's triangle and two side blobs, in DIADEM's palette)
+  x.fillStyle = grad(0, 730, "#f6d98f", "#c9972f"); x.beginPath(); x.moveTo(W * .13, 0); x.lineTo(W * .87, 0); x.lineTo(W / 2, 730); x.closePath(); x.fill();
+  x.fillStyle = grad(420, 960, "#ee4458", "#7a0f20"); x.beginPath(); x.arc(-45, 690, 270, 0, 7); x.fill();
+  x.fillStyle = grad(560, 1100, "#dcac40", "#5a3c0c"); x.beginPath(); x.arc(W + 45, 830, 270, 0, 7); x.fill();
+  // keep the lower half dark so the white text reads
+  x.fillStyle = grad(H * .66, H, "rgba(8,3,5,0)", "rgba(8,3,5,.78)"); x.fillRect(0, H * .66, W, H * .34);
   x.restore();
-  rr(22, 22, W - 44, H - 44, 46); x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 2; x.stroke();
-  // lanyard slot
-  rr(W / 2 - 95, 64, 190, 46, 23); x.fillStyle = "#07030a"; x.fill(); x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 3; x.stroke();
-  // DIADEM logo, centred
+  // DIADEM logo, centred under the triangle's point
   const logo = await logoImage();
-  if (logo) { const k = Math.min(500 / logo.width, 520 / logo.height), lw = logo.width * k, lh = logo.height * k; x.save(); x.shadowColor = "rgba(0,0,0,.55)"; x.shadowBlur = 40; x.drawImage(logo, W / 2 - lw / 2, 640 - lh / 2, lw, lh); x.restore(); }
-  // QR (member ID), top right
-  try { const q = QR.encode(d.id), n = q.length, S = 164, qx = W - 64 - S, qy = 64, cell = S / (n + 4);
-    rr(qx, qy, S, S, 18); x.fillStyle = "#f4efe8"; x.fill(); x.fillStyle = "#14070b";
+  if (logo) { const k = Math.min(410 / logo.width, 410 / logo.height), lw = logo.width * k, lh = logo.height * k; x.save(); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 36; x.drawImage(logo, W / 2 - lw / 2, 915 - lh / 2, lw, lh); x.restore(); }
+  // QR (member ID), small, top right
+  try { const q = QR.encode(d.id), n = q.length, S = 104, qx = W - 36 - S, qy = 36, cell = S / (n + 4);
+    rr(qx, qy, S, S, 14); x.fillStyle = "#f4efe8"; x.fill(); x.fillStyle = "#14070b";
     for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q[r][k]) x.fillRect(qx + (k + 2) * cell, qy + (r + 2) * cell, cell + .6, cell + .6);
   } catch {}
   // "member" with its mirrored copy underneath
-  x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `800 96px ${SF}`; sp("-2px"); const y1 = 1120;
+  x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `800 96px ${SF}`; sp("-2px"); const y1 = 1190;
   x.fillText("member", W - 64, y1);
   x.save(); x.translate(0, 2 * (y1 + 10)); x.scale(1, -1); x.globalAlpha = .92; x.fillText("member", W - 64, y1); x.restore(); x.textAlign = "left";
   // label rows
   const row = (y, label, text, mono) => {
-    x.font = `800 50px ${SF}`; sp("-1px"); x.fillStyle = "#fff"; const lw = x.measureText(label).width; x.fillText(label, 64, y + 66);
-    const bx = 64 + lw + 26, bw = W - 64 - bx; rr(bx, y, bw, 92, 16); x.fillStyle = "#f4efe8"; x.fill();
-    sp(mono ? "4px" : "0px"); let fs = mono ? 54 : 62; const font = z => mono ? `700 ${z}px ${SF}` : `400 ${z}px ${FR}`;
+    x.font = `800 50px ${SF}`; sp("-1px"); x.fillStyle = "#fff"; const lw = x.measureText(label).width; x.fillText(label, 64, y + 62);
+    const bx = 64 + lw + 26, bw = W - 64 - bx; rr(bx, y, bw, 86, 16); x.fillStyle = "#f4efe8"; x.fill();
+    sp(mono ? "4px" : "0px"); let fs = mono ? 52 : 60; const font = z => mono ? `700 ${z}px ${SF}` : `400 ${z}px ${FR}`;
     do { x.font = font(fs); fs -= 2; } while (x.measureText(text).width > bw - 44 && fs > 24);
-    x.fillStyle = "#14070b"; x.fillText(text, bx + 22, y + 66); sp("0px");
+    x.fillStyle = "#14070b"; x.fillText(text, bx + 22, y + 62); sp("0px");
   };
-  row(1250, "Name:", d.klass ? `${d.name} (${d.klass})` : d.name, false);
-  row(1366, "Member ID:", d.id, true);
-  if (d.vcode) { x.font = `500 24px ${SF}`; sp("3px"); x.fillStyle = "rgba(255,255,255,.55)"; x.fillText("VERIFICATION " + d.vcode, 64, 1496); }
+  row(1300, "Name:", d.klass ? `${d.name} (${d.klass})` : d.name, false);
+  row(1400, "Member ID:", d.id, true);
   sp("1px"); x.font = `600 44px ${SF}`; x.fillStyle = "#fff"; x.fillText("DIADEM Society", 64, 1560);
-  if (d.issued) { x.font = `400 24px ${SF}`; sp("0px"); x.fillStyle = "rgba(255,255,255,.55)"; x.textAlign = "right"; x.fillText("Issued " + d.issued, W - 64, 1556); x.textAlign = "left"; }
+  if (d.vcode) { x.font = `500 22px ${SF}`; sp("3px"); x.fillStyle = "rgba(255,255,255,.55)"; x.textAlign = "right"; x.fillText("VERIFY " + d.vcode, W - 64, 1556); x.textAlign = "left"; }
+  sp("0px");
   return c;
 }
 function jpegToPdf(bytes, w, h, pw = 243){

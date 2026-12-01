@@ -162,3 +162,10 @@ Heavy visuals (the WebGL live background, click sparks, the rotating globe, coun
 - `?graphics=auto`: forget any saved choice and detect again.
 - **Automatic switch:** with no parameter, a device with data saver on, 2 GB of memory or less, or two CPU cores or fewer starts in simple mode, and the address becomes `?graphics=simple`. On the homepage, a device with no WebGL, a software renderer, or a poor measured frame rate (median frame over about 45 ms during the first seconds) is redirected once to `?graphics=simple`. The mode is saved in the browser so other pages stay simple.
 - Simple mode reuses the site's existing reduced-motion behaviour, so private pages calm down too. The member card still renders the live-background frame when it is downloaded.
+
+## DIADEM.ai providers
+
+`api/ai.js` tries providers in the order given by `order` in `lib/ai-keys.json` (default `groq`, `gemini`, `openrouter`). A provider with no real key is skipped. Within a provider it tries each model, then each key, and moves on when one is rate-limited, revoked, decommissioned or slow.
+
+- **Groq:** put a key from console.groq.com/keys (starts with `gsk_`) under `"groq"`, or set `GROQ_API_KEYS`. Default models: `llama-3.3-70b-versatile`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`; override with `{"keys": [...], "models": [...]}` or `GROQ_MODELS`. Groq publishes its current model list at console.groq.com/docs/models.
+- Open `/api/ai` to see which providers loaded and how many keys each has (never the keys). The Render logs print an `ai:` line for each failed attempt.

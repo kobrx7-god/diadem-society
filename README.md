@@ -169,3 +169,14 @@ Heavy visuals (the WebGL live background, click sparks, the rotating globe, coun
 
 - **Groq:** put a key from console.groq.com/keys (starts with `gsk_`) under `"groq"`, or set `GROQ_API_KEYS`. Default models: `llama-3.3-70b-versatile`, `openai/gpt-oss-120b`, `llama-3.1-8b-instant`; override with `{"keys": [...], "models": [...]}` or `GROQ_MODELS`. Groq publishes its current model list at console.groq.com/docs/models.
 - Open `/api/ai` to see which providers loaded and how many keys each has (never the keys). The Render logs print an `ai:` line for each failed attempt.
+
+## Publications, Awards & Recognition, Knowledge Library
+
+Three public sections, added to the main navigation and the sitemap. They use the existing accounts, database, file store (`/api/files`, public files up to 4 MB), nav and styling. All writes need an SG account (checked on the server); visitors only ever see published content. SGs manage everything in **Editorial studio** (`/editorial/`, also in the staff menu).
+
+- **Publications** (`/publications/`): an editorial journal with eight editable categories, a lead story and side columns, signed articles with cover, subtitle, author, date, markdown body, a photo gallery with captions, credits and a lightbox (shown first for Photojournalism), and drafts that only SGs can preview.
+- **Awards & Recognition** (`/awards/`): a roll of honour grouped by year, with search and category, event and year filters, optional certificates (image or PDF), editable categories, and a tool to rename an event or recipient across all records.
+- **Knowledge Library** (`/library/`, books at `/library/<slug>/`): bookcases with spines, shelf plates and a shelf view of covers, a reading interface with chapters, references, related books and progress, and **the Librarian**. Departments, categories (each starts with Shelf 01), shelves, books and tags are all managed in the studio.
+- **The Librarian** (`lib/librarian.js`) is a plain algorithm, no AI service: it drops filler words, stems the rest, expands shortcuts (BP, RoP, IHL, POI...), scores each published book by where the words appear (title, tags, section names, chapter titles, description, text) with phrase and typo bonuses, and answers with `Department → Category → Shelf NN`. Locations are read from the database on every search, so moving a book or renumbering a shelf changes the answer at once, and new or edited books are searchable immediately. "Show on shelf" walks the visitor to the book's spine.
+- **Starter content:** the first start adds 4 departments, 20 books and the category lists, plus one introductory article, only into an empty library (`lib/editorial-seed.js`). SGs can edit or delete all of it. No awards are pre-filled.
+- Data lives in `ed_*` and `lib_*` tables, created automatically.

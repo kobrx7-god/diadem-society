@@ -32,6 +32,7 @@ const mount = (url, file, method = 'all', adapt) => app[method](url, (req, res, 
 });
 mount('/api/gate', 'gate', 'post');
 mount('/api/account', 'account');
+mount('/api/editorial', 'editorial');
 mount('/api/admin', 'admin');
 mount('/api/content', 'content');
 mount('/api/apply', 'apply');
@@ -51,8 +52,13 @@ app.get(['/apply', '/apply/*', '/apply.html'], (req, res, next) => { setQuery(re
 const privatePage = (name, method = 'get') => app[method]([`/${name}`, `/${name}/*`], (req, res, next) => {
   setQuery(req, { name }); return Promise.resolve(api('page')(req, res)).catch(next);
 });
+// Publications, Awards and the Knowledge Library are public; their SG studio is the private /editorial/ page.
+app.get(['/publications', '/publications/*', '/awards', '/awards/*', '/library', '/library/*'], (req, res, next) => {
+  const [section, ...rest] = req.path.replace(/^\/+|\/+$/g, '').split('/'); let slug = ''; try { slug = decodeURIComponent(rest.join('/')); } catch { return res.status(404).type('text').send('Not found'); }
+  setQuery(req, { page: section, slug }); return Promise.resolve(api('editorial')(req, res)).catch(next);
+});
 app.get(['/restriced', '/restriced/*'], (req, res) => res.redirect(302, '/restricted/'));   // common misspelling
-for (const name of ['restricted', 'training', 'sessions', 'allotments', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin']) privatePage(name);
+for (const name of ['restricted', 'training', 'sessions', 'allotments', 'placards', 'notices', 'registrations', 'applications', 'ai', 'admin', 'editorial']) privatePage(name);
 app.get(['/committees', '/committees/*'], (req, res, next) => {
   let slug = ''; try { slug = decodeURIComponent(req.path).replace(/^\/committees\/?/, '').replace(/\/+$/, ''); } catch { return res.status(404).type('text').send('Not found'); }
   setQuery(req, { name: 'committees', slug }); return Promise.resolve(api('page')(req, res)).catch(next);

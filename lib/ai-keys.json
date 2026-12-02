@@ -22,8 +22,6 @@
     "globalPerDay": 1500
   },
   "groq": [
-    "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",
-    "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",
-    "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"
+    "paste-your-groq-key-here"
   ]
 }

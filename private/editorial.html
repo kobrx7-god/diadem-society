@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en"><head><link rel="stylesheet" href="/assets/cursors.css"><script defer src="/assets/cursors.js"></script><link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/assets/onediadem.js"></script><link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/ui.css"><link rel="stylesheet" href="/assets/site.css">
+<title>DIADEM · Editorial studio</title>
+<style>
+.wrap{max-width:1400px;padding-top:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}.top .actions{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:wrap}.tabs button.on{background:var(--brass);color:var(--ink)}
+#notice .note{padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;margin:8px 0}#notice .ok{color:#5fd39a;border-color:rgba(95,211,154,.4)}#notice .err{color:#ff8b8b;border-color:rgba(255,139,139,.45)}
+.st-grid{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:14px;align-items:start}.st-list{max-height:72vh;overflow:auto;display:grid;gap:6px}
+.st-item{all:unset;box-sizing:border-box;cursor:pointer;display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}.st-item:hover,.st-item.on{border-color:var(--brass);background:rgba(212,169,74,.07)}.st-item b{display:block;font-weight:600}.st-item small{color:var(--muted)}
+.chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;border:1px solid var(--line-2);color:var(--muted);margin-right:6px}.chip.live{color:#5fd39a;border-color:rgba(95,211,154,.5)}
+.st label{display:block;margin:12px 0 4px;font-size:13px;color:var(--muted)}.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.tb{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.tb button{padding:4px 10px;font-size:12px}.prev{border:1px dashed var(--line-2);border-radius:10px;padding:14px;margin-top:8px;max-height:340px;overflow:auto}.prev h3,.prev h4{font-family:var(--display)}.prev img{max-width:100%}
+.thumb{width:96px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--line-2);background:var(--ink-2)}
+.ph{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;margin-top:8px}.ph .f{display:grid;gap:6px}
+.ch{border:1px solid var(--line-2);border-radius:12px;padding:12px;margin-top:12px}.ch header{display:flex;gap:8px;align-items:center}.ch header input{flex:1}
+.tree{display:grid;gap:12px}.dept{border:1px solid var(--line-2);border-radius:12px;padding:14px}.cat{margin:10px 0 0 14px;padding-left:12px;border-left:2px solid var(--line-2)}.shelves{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sh{display:inline-flex;gap:6px;align-items:center;padding:3px 4px 3px 10px;border:1px solid var(--line-2);border-radius:99px;font-size:12px}.sh button{padding:1px 7px;font-size:12px}
+.dlgbg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:grid;place-items:center;padding:16px}.dlg{background:var(--ink-2);border:1px solid var(--brass);border-radius:14px;padding:20px;width:min(460px,100%)}.dlg h3{margin:0 0 6px;font-family:var(--display)}
+.empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed var(--line-2);border-radius:12px}
+@media(max-width:900px){.st-grid{grid-template-columns:1fr}.row2,.row3{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap st">
+<header class="top"><div><span class="kicker">Secretary-General</span><h1>Editorial studio</h1></div><div class="actions"><a class="btn ghost" href="/publications/" target="_blank">Publications</a><a class="btn ghost" href="/awards/" target="_blank">Awards</a><a class="btn ghost" href="/library/" target="_blank">Library</a></div></header>
+<p class="lead">Write and publish articles, record honours, and run the Knowledge Library: its departments, categories, shelves and books. Visitors only ever see what is published.</p>
+<div class="tabs" id="tabs" role="tablist"></div><div id="notice" aria-live="polite"></div><div id="app"><p class="empty">Loading…</p></div></div>
+<script>
+(() => {
+const $ = s => document.querySelector(s), app = $('#app');
+const h = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else if (k === 'value') e.value = v; else if (k === 'checked') e.checked = !!v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } kids.flat().forEach(c => c != null && c !== false && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+const say = (m, kind = 'ok') => { const n = $('#notice'); n.replaceChildren(h('div', { class: 'note ' + kind, role: kind === 'err' ? 'alert' : 'status', text: m })); if (kind === 'ok') setTimeout(() => { if (n.textContent === m) n.replaceChildren(); }, 5000); };
+const req = async (url, o) => { const r = await fetch(url, { cache: 'no-store', ...o }); const j = await r.json().catch(() => ({})); if (r.status === 401 || r.status === 403) throw new Error('Sign in with a Secretary-General account to use the studio.'); if (!r.ok) throw new Error(j.error || 'Request failed (' + r.status + ')'); return j; };
+const api = (op, body) => req('/api/editorial', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ op, ...body }) });
+const load = kind => req('/api/editorial?e=admin&kind=' + kind);
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+let dirty = false; addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+const guard = () => !dirty || confirm('You have unsaved changes. Leave them behind?');
+const run = async (fn) => { try { return await fn(); } catch (e) { say(e.message || 'Something went wrong.', 'err'); } };
+const fld = (label, input, help) => h('div', null, h('label', null, label), input, help ? h('p', { class: 'field-help', text: help }) : null);
+
+// ---- small form dialog
+const dlg = (title, fields, ok = 'Save') => new Promise(res => { const inputs = fields.map(f => f.type === 'textarea' ? h('textarea', { value: f.value || '' }) : h('input', { type: f.type || 'text', value: f.value ?? '', placeholder: f.ph || '', min: f.min, max: f.max }));
+  const bg = h('div', { class: 'dlgbg', onclick: e => { if (e.target === bg) done(null); } }, h('form', { class: 'dlg', onsubmit: e => { e.preventDefault(); done(inputs.map(i => i.value)); } }, h('h3', { text: title }), fields.map((f, i) => fld(f.label, inputs[i], f.help)), h('div', { class: 'bar' }, h('button', { class: 'btn', type: 'submit', text: ok }), h('button', { class: 'btn ghost', type: 'button', onclick: () => done(null), text: 'Cancel' }))));
+  const done = v => { bg.remove(); res(v); }; document.body.append(bg); inputs[0].focus(); });
+
+// ---- uploads (images are shrunk in the browser when large; the server stores them as public files)
+const shrink = async f => { if (!/^image\/(png|jpeg|webp)$/.test(f.type) || (f.size < 3.2e6)) return f; try { const bm = await createImageBitmap(f), k = Math.min(1, 2600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); return new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }); } catch { return f; } };
+const upload = async (file, kinds = 'image') => { file = await shrink(file); const okType = kinds === 'any' ? /^(image\/(png|jpeg|webp|avif)|application\/pdf)$/ : /^image\/(png|jpeg|webp|avif)$/;
+  if (!okType.test(file.type)) throw new Error(kinds === 'any' ? 'Choose a PNG, JPG, WebP or PDF file.' : 'Choose a PNG, JPG or WebP image.'); if (file.size > 4 * 1024 * 1024) throw new Error('That file is over 4 MB. Please use a smaller one.');
+  const j = await req('/api/files', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: file.name, type: file.type, size: file.size, public: true }) });
+  await req('/api/files/' + j.id + '/0', { method: 'PUT', headers: { 'content-type': 'application/octet-stream' }, body: file }); await req('/api/files/' + j.id + '/complete', { method: 'POST' }); return { id: j.id, type: file.type }; };
+const pick = (accept, multiple) => new Promise(res => { const i = h('input', { type: 'file', accept, multiple, style: 'display:none' }); i.onchange = () => { res([...i.files]); i.remove(); }; document.body.append(i); i.click(); });
+const imgUrl = (id, w = 240) => '/api/files/' + id + '?w=' + w;
+
+// ---- markdown helpers
+const tools = ta => { const wrap = (a, b = a, ph = 'text') => { const s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, sel = v.slice(s, e) || ph; ta.value = v.slice(0, s) + a + sel + b + v.slice(e); ta.focus(); ta.setSelectionRange(s + a.length, s + a.length + sel.length); ta.dispatchEvent(new Event('input')); };
+  const line = p => { const s = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1; ta.value = ta.value.slice(0, s) + p + ta.value.slice(s); ta.focus(); ta.dispatchEvent(new Event('input')); };
+  const b = (t, f, title) => h('button', { type: 'button', class: 'btn ghost', title, onclick: f, text: t });
+  return h('div', { class: 'tb' }, b('B', () => wrap('**'), 'Bold'), b('I', () => wrap('*'), 'Italic'), b('H', () => line('## '), 'Heading'), b('“ ”', () => line('> '), 'Quote or pull quote'), b('• List', () => line('- '), 'Bulleted list'), b('1. List', () => line('1. '), 'Numbered list'),
+    b('Link', () => { const u = prompt('Link address (https://…)'); if (u) wrap('[', '](' + u.trim() + ')', 'link text'); }, 'Link'),
+    b('Image', () => run(async () => { const [f] = await pick('image/*'); if (!f) return; const up = await upload(f); wrap('![', '](/api/files/' + up.id + '?w=1400)', 'describe the image'); say('Image added to the text.'); }), 'Insert an uploaded image'),
+    b('Table', () => wrap('\n| Column | Column |\n|---|---|\n| ', ' | |\n', 'cell'), 'Table')); };
+const preview = (ta, box) => async () => { if (!box.hidden) { box.hidden = true; return; } box.hidden = false; box.textContent = 'Rendering…'; try { const j = await api('preview', { md: ta.value }); box.innerHTML = j.html || '<p class="subtle">Nothing to preview yet.</p>'; } catch (e) { box.textContent = e.message; } };
+const mdArea = (value, rows = 14) => { const ta = h('textarea', { value, rows, oninput: () => { dirty = true; } }), box = h('div', { class: 'prev', hidden: true }); return { ta, box, node: h('div', null, tools(ta), ta, h('div', { class: 'bar', style: 'margin-top:6px' }, h('button', { type: 'button', class: 'btn ghost', onclick: preview(ta, box), text: 'Preview' }), h('span', { class: 'field-help', text: 'Markdown: **bold**, *italic*, ## heading, > quote, - list, [text](link).' })), box) }; };
+
+// ---- category manager (publications and awards)
+const catPanel = (kind, cats, refresh) => { const list = h('div', { class: 'st-list', style: 'max-height:none' });
+  const draw = () => list.replaceChildren(...cats.map((c, i) => h('div', { class: 'ph', style: 'grid-template-columns:1fr auto' }, h('b', { text: c }), h('div', { class: 'controls' },
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const j = await api('cat.move', { kind, name: c, dir: -1 }); cats.splice(0, cats.length, ...j.cats); draw(); refresh(); }), text: '↑', disabled: i === 0 }),
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const j = await api('cat.move', { kind, name: c, dir: 1 }); cats.splice(0, cats.length, ...j.cats); draw(); refresh(); }), text: '↓', disabled: i === cats.length - 1 }),
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const v = await dlg('Rename category', [{ label: 'Name', value: c }]); if (!v || !v[0].trim()) return; const j = await api('cat.save', { kind, old: c, name: v[0] }); cats.splice(0, cats.length, ...j.cats); draw(); refresh(); say('Category renamed everywhere it is used.'); }), text: 'Rename' }),
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { if (!confirm('Delete the category "' + c + '"?')) return; const j = await api('cat.delete', { kind, name: c }); cats.splice(0, cats.length, ...j.cats); draw(); refresh(); say('Category deleted.'); }), text: 'Delete' })))));
+  draw(); const add = h('input', { placeholder: 'New category name' });
+  return h('details', { class: 'card', style: 'margin-top:14px' }, h('summary', { text: 'Manage categories' }), h('div', { style: 'margin-top:10px' }, list, h('div', { class: 'bar' }, add, h('button', { class: 'btn', type: 'button', onclick: () => run(async () => { if (!add.value.trim()) return; const j = await api('cat.save', { kind, name: add.value }); cats.splice(0, cats.length, ...j.cats); add.value = ''; draw(); refresh(); say('Category added.'); }), text: 'Add category' })))); };
+
+// =================== PUBLICATIONS ===================
+const pubs = async () => {
+  const d = await load('pubs'); let cur = null, filter = 'all', cats = d.cats;
+  const view = () => {
+    const items = d.items.filter(x => filter === 'all' || (filter === 'live' ? x.published : !x.published));
+    const left = h('div', { class: 'card' }, h('div', { class: 'controls' }, h('button', { class: 'btn', onclick: () => { if (guard()) { dirty = false; cur = {}; view(); } }, text: '+ New publication' }),
+      h('select', { onchange: e => { filter = e.target.value; view(); } }, [['all', 'All'], ['live', 'Published'], ['draft', 'Drafts']].map(([v, t]) => h('option', { value: v, selected: filter === v }, t)))),
+      h('div', { class: 'st-list' }, items.length ? items.map(x => h('button', { class: 'st-item' + (cur && cur.id === x.id ? ' on' : ''), onclick: () => { if (guard()) { dirty = false; cur = x; view(); } } }, h('b', { text: x.title }), h('small', null, h('span', { class: 'chip' + (x.published ? ' live' : ''), text: x.published ? 'Published' : 'Draft' }), x.category || 'No category', ' · ', fmtDate(x.published_at || x.updated_at))))
+        : h('p', { class: 'empty', text: d.items.length ? 'Nothing in this view.' : 'No publications yet. Start with “New publication”.' })), catPanel('pub', cats, view));
+    app.replaceChildren(h('div', { class: 'st-grid' }, left, cur ? editor() : h('div', { class: 'empty', text: 'Choose an article on the left, or start a new one.' })));
+  };
+  const editor = () => {
+    const p = cur, photos = (p.photos || []).map(x => ({ ...x })); let cover = p.cover || '';
+    const f = { title: h('input', { value: p.title || '', maxlength: 200, oninput: () => dirty = true }), sub: h('input', { value: p.subtitle || '', maxlength: 300, oninput: () => dirty = true }), au: h('input', { value: p.author || '', maxlength: 120, oninput: () => dirty = true }),
+      cat: h('select', { onchange: () => dirty = true }, h('option', { value: '' }, '— none —'), cats.map(c => h('option', { selected: p.category === c }, c))), date: h('input', { type: 'date', value: p.published_at ? new Date(p.published_at).toISOString().slice(0, 10) : '', oninput: () => dirty = true }),
+      alt: h('input', { value: p.cover_alt || '', placeholder: 'Caption or description of the cover image', oninput: () => dirty = true }), pub: h('input', { type: 'checkbox', checked: p.published, onchange: () => dirty = true }) };
+    const md = mdArea(p.body || '', 18), cvBox = h('div'), phBox = h('div');
+    const drawCover = () => cvBox.replaceChildren(cover ? h('div', { class: 'ph' }, h('img', { class: 'thumb', src: imgUrl(cover), alt: '' }), h('span', { class: 'subtle', text: 'Cover image' }), h('button', { class: 'btn ghost', type: 'button', onclick: () => { cover = ''; dirty = true; drawCover(); }, text: 'Remove' })) : h('p', { class: 'field-help', text: 'No cover image. The article will use a typographic cover.' }));
+    const drawPh = () => phBox.replaceChildren(...photos.map((x, i) => h('div', { class: 'ph' }, h('img', { class: 'thumb', src: imgUrl(x.id), alt: '' }), h('div', { class: 'f' }, h('input', { value: x.caption, placeholder: 'Caption', oninput: e => { x.caption = e.target.value; dirty = true; } }), h('input', { value: x.credit, placeholder: 'Photographer credit', oninput: e => { x.credit = e.target.value; dirty = true; } })),
+      h('div', { class: 'controls' }, h('button', { class: 'btn ghost', type: 'button', disabled: !i, onclick: () => { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; dirty = true; drawPh(); }, text: '↑' }), h('button', { class: 'btn ghost', type: 'button', disabled: i === photos.length - 1, onclick: () => { [photos[i + 1], photos[i]] = [photos[i], photos[i + 1]]; dirty = true; drawPh(); }, text: '↓' }), h('button', { class: 'btn ghost', type: 'button', onclick: () => { photos.splice(i, 1); dirty = true; drawPh(); }, text: 'Remove' })))));
+    drawCover(); drawPh();
+    const body = pub => ({ op: 0, id: p.id, title: f.title.value, subtitle: f.sub.value, author: f.au.value, category: f.cat.value, date: f.date.value, cover, cover_alt: f.alt.value, body: md.ta.value, photos, published: pub });
+    const save = pub => run(async () => { const j = await api('pub.save', body(pub)); const i = d.items.findIndex(x => x.id === j.item.id); if (i < 0) d.items.unshift(j.item); else d.items[i] = j.item; cur = j.item; dirty = false; view(); say(pub ? 'Saved and published.' : 'Saved as a draft.'); });
+    return h('div', { class: 'card' }, h('h2', { class: 'section-title', text: p.id ? 'Edit publication' : 'New publication' }), fld('Title', f.title), fld('Subtitle', f.sub), h('div', { class: 'row3' }, fld('Author / journalist', f.au), fld('Category', f.cat), fld('Publication date', f.date, 'Leave empty to use the day it is published.')),
+      fld('Cover image', h('div', null, cvBox, h('div', { class: 'bar' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const [file] = await pick('image/*'); if (!file) return; cover = (await upload(file)).id; dirty = true; drawCover(); }), text: 'Upload cover' })))), fld('Cover caption', f.alt),
+      fld('Article text', md.node), fld('Photographs', h('div', null, phBox, h('div', { class: 'bar' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const files = await pick('image/*', true); for (const file of files) { photos.push({ id: (await upload(file)).id, caption: '', credit: f.au.value }); drawPh(); } dirty = true; }), text: 'Upload photographs' }))), 'Shown as a gallery under the article (above it for Photojournalism).'),
+      h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;margin-top:16px' }, f.pub, ' Published (visible to everyone)'),
+      h('div', { class: 'bar' }, h('button', { class: 'btn', type: 'button', onclick: () => save(f.pub.checked), text: 'Save' }), !p.published ? h('button', { class: 'btn', type: 'button', onclick: () => save(true), text: 'Save & publish' }) : h('button', { class: 'btn ghost', type: 'button', onclick: () => save(false), text: 'Save & unpublish' }),
+        p.id ? h('a', { class: 'btn ghost', href: '/publications/' + p.slug + '/', target: '_blank', text: 'View' }) : null, p.id ? h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { if (!confirm('Delete “' + p.title + '” and its images? This cannot be undone.')) return; await api('pub.delete', { id: p.id }); d.items = d.items.filter(x => x.id !== p.id); cur = null; dirty = false; view(); say('Publication deleted.'); }), text: 'Delete' }) : null));
+  };
+  view();
+};
+
+// =================== AWARDS ===================
+const awards = async () => {
+  const d = await load('awards'); let cur = null, q = '', cats = d.cats;
+  const view = () => {
+    const items = d.items.filter(x => !q || [x.recipient, x.title, x.event, x.category].join(' ').toLowerCase().includes(q));
+    const events = [...new Set(d.items.map(x => x.event).filter(Boolean))].sort(), people = [...new Set(d.items.map(x => x.recipient))].sort();
+    const left = h('div', { class: 'card' }, h('div', { class: 'controls' }, h('button', { class: 'btn', onclick: () => { if (guard()) { dirty = false; cur = {}; view(); } }, text: '+ Add award record' }), h('input', { placeholder: 'Search records', value: q, oninput: e => { q = e.target.value.toLowerCase(); const p = e.target.selectionStart; view(); const n = app.querySelector('.card input[placeholder="Search records"]'); n.focus(); n.setSelectionRange(p, p); } })),
+      h('div', { class: 'st-list' }, items.length ? items.map(x => h('button', { class: 'st-item' + (cur && cur.id === x.id ? ' on' : ''), onclick: () => { if (guard()) { dirty = false; cur = x; view(); } } }, h('b', { text: x.recipient }), h('small', null, x.title, ' · ', x.date ? fmtDate(x.date) : 'undated', x.published ? '' : ' · hidden'))) : h('p', { class: 'empty', text: d.items.length ? 'No records match.' : 'No award records yet.' })),
+      catPanel('award', cats, view),
+      h('details', { class: 'card', style: 'margin-top:14px' }, h('summary', { text: 'Recipients and events' }), h('p', { class: 'field-help', text: 'Fix a spelling or merge a duplicate across every record at once.' }), h('div', { class: 'bar' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const v = await dlg('Rename an event', [{ label: 'Current name', value: '', ph: events[0] || '', help: events.join(' · ') || 'No events yet' }, { label: 'New name' }], 'Rename'); if (!v) return; const j = await api('award.rename', { field: 'event', from: v[0], to: v[1] }); d.items = (await load('awards')).items; view(); say(j.changed + ' record(s) updated.'); }), text: 'Rename event' }),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const v = await dlg('Rename a recipient', [{ label: 'Current name', help: people.slice(0, 12).join(' · ') }, { label: 'New name' }], 'Rename'); if (!v) return; const j = await api('award.rename', { field: 'recipient', from: v[0], to: v[1] }); d.items = (await load('awards')).items; view(); say(j.changed + ' record(s) updated.'); }), text: 'Rename recipient' }))));
+    app.replaceChildren(h('div', { class: 'st-grid' }, left, cur ? editor(events, people) : h('div', { class: 'empty', text: 'Choose a record, or add a new one.' })));
+  };
+  const editor = (events, people) => {
+    const a = cur; let cert = a.cert || '', certType = a.cert_type || '';
+    const f = { rec: h('input', { value: a.recipient || '', list: 'dl-people', oninput: () => dirty = true }), title: h('input', { value: a.title || '', placeholder: 'e.g. Best Delegate', oninput: () => dirty = true }), cat: h('select', { onchange: () => dirty = true }, h('option', { value: '' }, '— none —'), cats.map(c => h('option', { selected: a.category === c }, c))),
+      fmt: h('input', { value: a.format || '', placeholder: 'e.g. UNSC, British Parliamentary', oninput: () => dirty = true }), ev: h('input', { value: a.event || '', list: 'dl-events', placeholder: 'Conference or event', oninput: () => dirty = true }), date: h('input', { type: 'date', value: a.date || '', oninput: () => dirty = true }),
+      desc: h('textarea', { value: a.description || '', rows: 4, maxlength: 4000, oninput: () => dirty = true }), pub: h('input', { type: 'checkbox', checked: a.id ? a.published : true, onchange: () => dirty = true }) };
+    const cBox = h('div'), drawC = () => cBox.replaceChildren(cert ? h('div', { class: 'ph' }, certType === 'image' ? h('img', { class: 'thumb', src: imgUrl(cert), alt: '' }) : h('span', { class: 'chip', text: 'PDF' }), h('a', { href: '/api/files/' + cert, target: '_blank', rel: 'noopener', text: 'Open certificate' }), h('button', { class: 'btn ghost', type: 'button', onclick: () => { cert = ''; certType = ''; dirty = true; drawC(); }, text: 'Remove' })) : h('p', { class: 'field-help', text: 'No certificate attached.' })); drawC();
+    return h('div', { class: 'card' }, h('h2', { class: 'section-title', text: a.id ? 'Edit award record' : 'New award record' }), h('datalist', { id: 'dl-people' }, people.map(x => h('option', { value: x }))), h('datalist', { id: 'dl-events' }, events.map(x => h('option', { value: x }))),
+      h('div', { class: 'row2' }, fld('Recipient name', f.rec), fld('Award title', f.title)), h('div', { class: 'row3' }, fld('Award category', f.cat), fld('Committee / debate format', f.fmt), fld('Date', f.date)), fld('Conference or event', f.ev), fld('Description', f.desc),
+      fld('Certificate (image or PDF)', h('div', null, cBox, h('div', { class: 'bar' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const [file] = await pick('image/*,application/pdf'); if (!file) return; const up = await upload(file, 'any'); cert = up.id; certType = up.type === 'application/pdf' ? 'pdf' : 'image'; dirty = true; drawC(); }), text: 'Upload certificate' })))),
+      h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;margin-top:16px' }, f.pub, ' Show in the public archive'),
+      h('div', { class: 'bar' }, h('button', { class: 'btn', type: 'button', onclick: () => run(async () => { const j = await api('award.save', { id: a.id, recipient: f.rec.value, title: f.title.value, category: f.cat.value, format: f.fmt.value, event: f.ev.value, date: f.date.value, description: f.desc.value, cert, cert_type: certType, published: f.pub.checked }); const i = d.items.findIndex(x => x.id === j.item.id); if (i < 0) d.items.unshift(j.item); else d.items[i] = j.item; d.items.sort((x, y) => (y.date || '').localeCompare(x.date || '')); cur = j.item; dirty = false; view(); say('Record saved.'); }), text: 'Save record' }),
+        a.id ? h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { if (!confirm('Remove the record for ' + a.recipient + '?')) return; await api('award.delete', { id: a.id }); d.items = d.items.filter(x => x.id !== a.id); cur = null; dirty = false; view(); say('Record removed.'); }), text: 'Remove record' }) : null, h('a', { class: 'btn ghost', href: '/awards/', target: '_blank', text: 'View archive' })));
+  };
+  view();
+};
+
+// =================== LIBRARY ===================
+const library = async () => {
+  let d = await load('library'), sub = 'books', cur = null, q = '', filter = 'all';
+  const shelfLabel = (dp, c, s) => `${dp.name} → ${c.name} → Shelf ${String(s.no).padStart(2, '0')}${s.label ? ' · ' + s.label : ''}`;
+  const reload = async () => { d = await load('library'); view(); };
+  const top = () => h('div', { class: 'tabs' }, [['books', 'Books'], ['structure', 'Departments, categories & shelves']].map(([k, t]) => h('button', { class: 'btn ghost' + (sub === k ? ' on' : ''), onclick: () => { if (guard()) { dirty = false; sub = k; cur = null; view(); } }, text: t })));
+  const view = () => { app.replaceChildren(top(), sub === 'books' ? books() : structure()); };
+  // ---- structure
+  const structure = () => h('div', { class: 'tree' }, d.structure.length ? d.structure.map(dp => h('div', { class: 'dept' }, h('div', { class: 'controls' }, h('h3', { class: 'section-title', style: 'margin:0;flex:1', text: dp.name }),
+      h('button', { class: 'btn ghost', onclick: () => run(async () => { const v = await dlg('Edit department', [{ label: 'Name', value: dp.name }, { label: 'Short description', value: dp.blurb, type: 'textarea' }]); if (!v) return; await api('dept.save', { id: dp.id, name: v[0], blurb: v[1] }); await reload(); say('Department saved.'); }), text: 'Edit' }),
+      h('button', { class: 'btn ghost', onclick: () => run(async () => { if (!confirm('Delete the department “' + dp.name + '” with all its categories and shelves? Its books stay in the library, unshelved.')) return; await api('dept.delete', { id: dp.id }); await reload(); say('Department deleted.'); }), text: 'Delete' })),
+      dp.blurb ? h('p', { class: 'subtle', text: dp.blurb }) : null,
+      dp.cats.map(c => h('div', { class: 'cat' }, h('div', { class: 'controls' }, h('b', { text: c.name }), h('button', { class: 'btn ghost', onclick: () => run(async () => { const v = await dlg('Rename category', [{ label: 'Name', value: c.name }]); if (!v) return; await api('lcat.save', { id: c.id, name: v[0] }); await reload(); say('Category renamed.'); }), text: 'Rename' }),
+          h('button', { class: 'btn ghost', onclick: () => run(async () => { if (!confirm('Delete the category “' + c.name + '” and its shelves? Its books become unshelved.')) return; await api('lcat.delete', { id: c.id }); await reload(); say('Category deleted.'); }), text: 'Delete' })),
+        h('div', { class: 'shelves' }, c.shelves.map(s => h('span', { class: 'sh' }, 'Shelf ' + String(s.no).padStart(2, '0') + (s.label ? ' · ' + s.label : ''),
+          h('button', { class: 'btn ghost', title: 'Edit shelf', onclick: () => run(async () => { const v = await dlg('Edit shelf', [{ label: 'Shelf number', type: 'number', value: s.no, min: 1, max: 99 }, { label: 'Label (optional)', value: s.label }]); if (!v) return; await api('shelf.save', { id: s.id, no: v[0], label: v[1] }); await reload(); say('Shelf saved.'); }), text: '✎' }),
+          h('button', { class: 'btn ghost', title: 'Delete shelf', onclick: () => run(async () => { if (!confirm('Delete Shelf ' + String(s.no).padStart(2, '0') + '? Books on it become unshelved.')) return; await api('shelf.delete', { id: s.id }); await reload(); }), text: '×' }))),
+          h('button', { class: 'btn ghost', onclick: () => run(async () => { const next = Math.max(0, ...c.shelves.map(s => s.no)) + 1, v = await dlg('Add a shelf to ' + c.name, [{ label: 'Shelf number', type: 'number', value: next, min: 1, max: 99 }, { label: 'Label (optional)' }], 'Add shelf'); if (!v) return; await api('shelf.save', { cat_id: c.id, no: v[0], label: v[1] }); await reload(); say('Shelf added.'); }), text: '+ Shelf' })))),
+      h('div', { class: 'bar' }, h('button', { class: 'btn ghost', onclick: () => run(async () => { const v = await dlg('Add a category to ' + dp.name, [{ label: 'Category name' }], 'Add category'); if (!v || !v[0].trim()) return; await api('lcat.save', { dept_id: dp.id, name: v[0] }); await reload(); say('Category added with Shelf 01.'); }), text: '+ Category' })))) : h('p', { class: 'empty', text: 'No departments yet.' }),
+    h('div', null, h('button', { class: 'btn', onclick: () => run(async () => { const v = await dlg('New department', [{ label: 'Name' }, { label: 'Short description', type: 'textarea' }], 'Create'); if (!v || !v[0].trim()) return; await api('dept.save', { name: v[0], blurb: v[1] }); await reload(); say('Department created. Add a category to start shelving.'); }), text: '+ New department' })));
+  // ---- books
+  const books = () => {
+    const items = d.books.filter(b => (filter === 'all' || (filter === 'live' ? b.published : filter === 'draft' ? !b.published : b.shelfId == null)) && (!q || [b.title, b.author, b.tags.join(' ')].join(' ').toLowerCase().includes(q)));
+    const left = h('div', { class: 'card' }, h('div', { class: 'controls' }, h('button', { class: 'btn', onclick: () => { if (guard()) { dirty = false; cur = { chapters: [{ title: 'Chapter 1', body: '' }], tags: [], cover: { tone: 'crimson' } }; view(); } }, text: '+ New book' }),
+      h('select', { onchange: e => { filter = e.target.value; view(); } }, [['all', 'All books'], ['live', 'Published'], ['draft', 'Drafts'], ['unshelved', 'Unshelved']].map(([v, t]) => h('option', { value: v, selected: filter === v }, t)))),
+      h('input', { placeholder: 'Search books', value: q, oninput: e => { q = e.target.value.toLowerCase(); const p = e.target.selectionStart; view(); const n = app.querySelector('input[placeholder="Search books"]'); n.focus(); n.setSelectionRange(p, p); } }),
+      h('div', { class: 'st-list', style: 'margin-top:10px' }, items.length ? items.map(b => h('button', { class: 'st-item' + (cur && cur.id === b.id ? ' on' : ''), onclick: () => { if (guard()) { dirty = false; cur = JSON.parse(JSON.stringify(b)); view(); } } }, h('b', { text: b.title }), h('small', null, h('span', { class: 'chip' + (b.published ? ' live' : ''), text: b.published ? 'Published' : 'Draft' }), b.location.text))) : h('p', { class: 'empty', text: d.books.length ? 'No books in this view.' : 'The library has no books yet.' })));
+    return h('div', { class: 'st-grid' }, left, cur ? bookEditor() : h('div', { class: 'empty', text: 'Choose a book, or create a new one.' }));
+  };
+  const bookEditor = () => {
+    const b = cur, chapters = (b.chapters || []).map(c => ({ ...c })); let cover = (b.cover && b.cover.image) || '';
+    const shelfSel = h('select', { onchange: () => dirty = true }, h('option', { value: '' }, 'Reading desk (not on a shelf)'), d.structure.map(dp => h('optgroup', { label: dp.name }, dp.cats.flatMap(c => c.shelves.map(s => h('option', { value: s.id, selected: b.shelfId === s.id }, `${c.name} → Shelf ${String(s.no).padStart(2, '0')}${s.label ? ' · ' + s.label : ''}`))))));
+    const f = { title: h('input', { value: b.title || '', maxlength: 200, oninput: () => dirty = true }), au: h('input', { value: b.author || '', maxlength: 160, oninput: () => dirty = true }), desc: h('textarea', { value: b.description || '', rows: 3, maxlength: 600, oninput: () => dirty = true }),
+      tags: h('input', { value: (b.tags || []).join(', '), placeholder: 'moderated caucus, procedure, motions', oninput: () => dirty = true }), tone: h('select', { onchange: () => dirty = true }, ['crimson', 'wine', 'gold', 'ink', 'ivory', 'ember'].map(t => h('option', { selected: (b.cover && b.cover.tone) === t }, t))), pub: h('input', { type: 'checkbox', checked: b.published, onchange: () => dirty = true }) };
+    const refs = mdArea(b.refs || '', 5), cvBox = h('div'), chBox = h('div');
+    const drawCover = () => cvBox.replaceChildren(cover ? h('div', { class: 'ph' }, h('img', { class: 'thumb', src: imgUrl(cover), alt: '' }), h('span', { class: 'subtle', text: 'Cover image (optional)' }), h('button', { class: 'btn ghost', type: 'button', onclick: () => { cover = ''; dirty = true; drawCover(); }, text: 'Remove' })) : h('p', { class: 'field-help', text: 'The cover is designed from the colour you choose. Upload an image to replace it.' })); drawCover();
+    const drawCh = () => chBox.replaceChildren(...chapters.map((c, i) => { const m = mdArea(c.body, 10); m.ta.addEventListener('input', () => { c.body = m.ta.value; });
+      return h('div', { class: 'ch' }, h('header', null, h('b', { text: String(i + 1).padStart(2, '0') }), h('input', { value: c.title, placeholder: 'Chapter title', oninput: e => { c.title = e.target.value; dirty = true; } }),
+        h('button', { class: 'btn ghost', type: 'button', disabled: !i, onclick: () => { [chapters[i - 1], chapters[i]] = [chapters[i], chapters[i - 1]]; dirty = true; drawCh(); }, text: '↑' }), h('button', { class: 'btn ghost', type: 'button', disabled: i === chapters.length - 1, onclick: () => { [chapters[i + 1], chapters[i]] = [chapters[i], chapters[i + 1]]; dirty = true; drawCh(); }, text: '↓' }),
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => { if (chapters[i].body.trim() && !confirm('Remove this chapter and its text?')) return; chapters.splice(i, 1); dirty = true; drawCh(); }, text: 'Remove' })), m.node); })); drawCh();
+    const save = pub => run(async () => { const j = await api('book.save', { id: b.id, title: f.title.value, author: f.au.value, description: f.desc.value, tags: f.tags.value, shelf_id: shelfSel.value || null, cover: { tone: f.tone.value, image: cover }, chapters, refs: refs.ta.value, published: pub }); dirty = false; await reload(); cur = d.books.find(x => x.id === j.id) || null; view(); say(pub ? 'Saved. The book is on the shelves and the Librarian will find it.' : 'Saved as a draft (not visible to visitors).'); });
+    return h('div', { class: 'card' }, h('h2', { class: 'section-title', text: b.id ? 'Edit book' : 'New book' }), h('div', { class: 'row2' }, fld('Title', f.title), fld('Author / contributor', f.au)), fld('Description', f.desc, 'One or two sentences. Shown on the cover and searched by the Librarian.'),
+      h('div', { class: 'row2' }, fld('Shelf', shelfSel, 'Moving a book here moves it in the library and in the Librarian’s answers at once.'), fld('Tags', f.tags, 'Comma-separated words people might search for.')),
+      h('div', { class: 'row2' }, fld('Cover colour', f.tone), fld('Cover image', h('div', null, cvBox, h('div', { class: 'bar' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { const [file] = await pick('image/*'); if (!file) return; cover = (await upload(file)).id; dirty = true; drawCover(); }), text: 'Upload cover image' }))))),
+      h('h3', { class: 'section-title', style: 'margin-top:18px', text: 'Chapters' }), chBox, h('div', { class: 'bar' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => { chapters.push({ title: 'Chapter ' + (chapters.length + 1), body: '' }); dirty = true; drawCh(); }, text: '+ Add chapter' })),
+      fld('References and citations', refs.node), h('label', { class: 'check', style: 'display:flex;gap:8px;align-items:center;margin-top:16px' }, f.pub, ' Published (on the shelves and searchable)'),
+      h('div', { class: 'bar' }, h('button', { class: 'btn', type: 'button', onclick: () => save(f.pub.checked), text: 'Save' }), b.published ? h('button', { class: 'btn ghost', type: 'button', onclick: () => save(false), text: 'Save & unpublish' }) : h('button', { class: 'btn', type: 'button', onclick: () => save(true), text: 'Save & publish' }),
+        b.id ? h('a', { class: 'btn ghost', href: '/library/' + b.slug + '/', target: '_blank', text: 'Open in library' }) : null, b.id ? h('button', { class: 'btn ghost', type: 'button', onclick: () => run(async () => { if (!confirm('Delete “' + b.title + '”? This cannot be undone.')) return; await api('book.delete', { id: b.id }); dirty = false; cur = null; await reload(); say('Book deleted.'); }), text: 'Delete' }) : null));
+  };
+  view();
+};
+
+// ---- shell
+const TABS = [['pubs', 'Publications', pubs], ['awards', 'Awards & Recognition', awards], ['library', 'Knowledge Library', library]];
+const show = async key => { if (!guard()) return; dirty = false; sessionStorage.setItem('studio', key); $('#tabs').replaceChildren(...TABS.map(([k, t]) => h('button', { class: 'btn ghost' + (k === key ? ' on' : ''), role: 'tab', 'aria-selected': k === key, onclick: () => show(k) }, t)));
+  app.replaceChildren(h('p', { class: 'empty', text: 'Loading…' })); $('#notice').replaceChildren(); try { await TABS.find(t => t[0] === key)[2](); } catch (e) { app.replaceChildren(h('div', { class: 'empty' }, h('p', { text: e.message || 'Could not load.' }), h('button', { class: 'btn', onclick: () => show(key), text: 'Try again' }))); } };
+show(sessionStorage.getItem('studio') || 'pubs');
+})();
+</script></body></html>

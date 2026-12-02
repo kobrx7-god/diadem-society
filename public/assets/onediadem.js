@@ -50,7 +50,7 @@
    Public pages (<html data-od="inline">) have the pill strip built into their own header; this script keeps it current.
    Staff tool pages have no header of their own, so they get a slim fixed bar instead. */
 (() => {
-  const PRIVATE = [['training', 'Training'], ['sessions', 'Sessions'], ['allotments', 'Allotments'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['applications', 'Applications'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
+  const PRIVATE = [['training', 'Training'], ['sessions', 'Sessions'], ['allotments', 'Allotments'], ['editorial', 'Editorial studio'], ['placards', 'Placards'], ['notices', 'Notices'], ['registrations', 'Registrations'], ['applications', 'Applications'], ['ai', 'DIADEM.ai'], ['admin', 'Admin']];
   const TYPES = { member: 'Member', eb: 'Executive Board', adj: 'Adjudicator', usg: 'Under-Secretary-General', sg: 'Secretary-General' };
   const CK = 'onediadem.user', NK = 'onediadem.nav', LEG = ['diadem.pl.who', 'diadem.cr.who', 'diadem.nt.who', 'diadem.nt.key'];
   const FONT = '"SF Pro DU","SF Pro Text","SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,sans-serif';
